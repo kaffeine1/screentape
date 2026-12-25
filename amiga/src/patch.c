@@ -1,0 +1,137 @@
+/* BeginIO() patch that can always be left behind safely.
+ *
+ * The stub lives in memory of its own, under a public semaphore, and is never
+ * freed (about 150 bytes, once per boot; later runs use it again). The program
+ * itself can go away as soon as patch_drain() says that nobody is in the hook.
+ */
+#include <exec/memory.h>
+#include <exec/semaphores.h>
+#include <proto/exec.h>
+#include <proto/dos.h>
+#include <string.h>
+#include "btsrec.h"
+
+#define LVO_BEGINIO (-30)
+#define PATCH_NAME  "btsrec.beginio.1"      /* change it if PatchMem changes */
+
+extern UBYTE stub_start[], stub_state[], stub_end[];
+
+struct StubState {              /* same layout as in stub.s */
+    volatile ULONG users;
+    volatile PatchHook hook;
+    APTR original;
+};
+
+struct PatchMem {
+    struct SignalSemaphore sem; /* held while a btsrec is recording */
+    char name[sizeof(PATCH_NAME) + 5];  /* 22: keeps code on a longword */
+    struct Device *dev;         /* device the stub is in, or NULL */
+    struct StubState *state;
+    ULONG code[1];
+};
+
+static struct PatchMem *pm;
+
+/* Address in the jump table: JMP abs.l is a word, then the address. */
+static APTR vector(struct Device *dev)
+{
+    return *(APTR *)((UBYTE *)dev + LVO_BEGINIO + 2);
+}
+
+static struct PatchMem *create(void)
+{
+    ULONG len = stub_end - stub_start;
+    struct PatchMem *p = AllocMem(sizeof(*p) + len, MEMF_PUBLIC | MEMF_CLEAR);
+    if (!p)
+        return NULL;
+    memcpy(p->code, stub_start, len);
+    p->state = (struct StubState *)((UBYTE *)p->code + (stub_state - stub_start));
+    strcpy(p->name, PATCH_NAME);
+    p->sem.ss_Link.ln_Name = p->name;
+    CacheClearU();
+    return p;
+}
+
+int patch_install(struct Device *dev, PatchHook hook)
+{
+    struct PatchMem *p, *fresh = create();
+    int rc = PATCH_OK;
+
+    Forbid();
+    p = (struct PatchMem *)FindSemaphore((STRPTR)PATCH_NAME);
+    if (!p && fresh) {
+        p = fresh;
+        fresh = NULL;
+        AddSemaphore(&p->sem);
+    }
+    if (!p)
+        rc = PATCH_NOMEM;
+    else if (!AttemptSemaphore(&p->sem))
+        rc = PATCH_BUSY;
+    else {
+        /* Somebody may have put the original back over our stub. */
+        if (p->dev && p->dev == dev && vector(dev) == p->state->original) {
+            p->dev = NULL;
+            dev->dd_Library.lib_OpenCnt--;
+        }
+        if (!p->dev) {
+            /* Set the original first: the stub can run right after SetFunction(). */
+            p->state->original = vector(dev);
+            SetFunction((struct Library *)dev, LVO_BEGINIO, (APTR)p->code);
+            CacheClearU();
+            p->dev = dev;
+            dev->dd_Library.lib_OpenCnt++;  /* the device stays while the stub is in it */
+        } else if (p->dev != dev) {
+            ReleaseSemaphore(&p->sem);
+            rc = PATCH_CONFUSED;
+        }
+        if (rc == PATCH_OK) {
+            pm = p;
+            p->state->hook = hook;
+        }
+    }
+    Permit();
+
+    if (fresh)
+        FreeMem(fresh, sizeof(*fresh) + (stub_end - stub_start));
+    return rc;
+}
+
+BOOL patch_drain(ULONG ticks)
+{
+    if (!pm)
+        return TRUE;
+    pm->state->hook = NULL;
+    while (pm->state->users) {
+        if (!ticks--)
+            return FALSE;
+        Delay(1);
+    }
+    return TRUE;
+}
+
+BOOL patch_remove(void)
+{
+    struct PatchMem *p = pm;
+    APTR now;
+    BOOL out = FALSE;
+
+    if (!p)
+        return TRUE;
+    Forbid();
+    now = vector(p->dev);
+    if (now == (APTR)p->code) {
+        SetFunction((struct Library *)p->dev, LVO_BEGINIO, p->state->original);
+        CacheClearU();
+        out = TRUE;
+    } else if (now == p->state->original)
+        out = TRUE;
+    if (out) {
+        p->dev->dd_Library.lib_OpenCnt--;
+        p->dev = NULL;
+    }
+    pm = NULL;
+    ReleaseSemaphore(&p->sem);
+    Permit();
+    return out;
+}

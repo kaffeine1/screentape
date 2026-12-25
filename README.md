@@ -10,7 +10,8 @@ sull'Amiga. Nato il 25.12.2026 per il video di auguri con BackToSay sul Vampire.
 - **Video:** legge la finestra con `ReadPixelArray()` di cybergraphics.library e salva solo
   le righe cambiate dal fotogramma prima.
 - **Tempi:** audio e fotogrammi usano lo stesso orologio (`ReadEClock()`).
-- Alla fine rimette la funzione originale e scrive tutto in un file solo.
+- Alla fine toglie la patch, aspetta che nessun programma la stia usando e scrive tutto in
+  un file solo. Come funziona la patch: [docs/architettura.md](docs/architettura.md).
 
 ## Uso
 
@@ -18,10 +19,14 @@ Sul Mac, compilare (crea `build/btsrec`):
 
     make
 
-Sull'Amiga, registrare (file, secondi, fotogrammi/s). La finestra "Say" deve essere gia'
-aperta:
+Sull'Amiga, registrare. La finestra "Say" deve essere gia' aperta:
 
+    btsrec FILE/A,SECONDS/A/N,FPS/A/N
     Run RAM:btsrec RAM:prova.dat 20 20
+
+`SECONDS` va da 1 a 3600, `FPS` da 1 a 50. CTRL-C ferma prima e salva quello che c'e'.
+Codici d'uscita: 0 tutto bene, 5 file salvato ma con un avviso (audio perso per memoria
+piena, oppure patch lasciata in memoria), 10 argomenti sbagliati, 20 errore.
 
 Sul Mac, vedere cosa contiene la ripresa e montare il video (serve ffmpeg):
 
@@ -32,17 +37,19 @@ Sul Mac, vedere cosa contiene la ripresa e montare il video (serve ffmpeg):
 ## Sviluppo
 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
-    make check    build e test insieme
+    make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
+- `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `host/btsrec/`: gli strumenti per il Mac
 - `tests/`: i test; `tests/samples/natale.dat` e' la ripresa originale
 - `docs/`: [formato del file](docs/formato.md), [analisi e piano](docs/analisi.md)
 
 ## Limiti
 
-- Provato una volta sola, sul Vampire (68080, OS 3.2, AHI 4.18, schermo a 24 bit).
+- Provato solo sul Vampire (68080, OS 3.2, AHI 4.18, schermo RTG):
+  [docs/prove-hardware.md](docs/prove-hardware.md).
 - Cerca solo una finestra intitolata "Say" sullo schermo Workbench, e non la segue se si sposta.
 - Cattura quello che c'e' in quel rettangolo dello schermo, anche finestre sopra.
 - Serve cybergraphics.library: niente schermi AGA/ECS.
@@ -51,5 +58,5 @@ Sul Mac, vedere cosa contiene la ripresa e montare il video (serve ffmpeg):
 - Memoria: 4 MB per l'audio e 40 MB per il video, fissi, in fast RAM.
 - `btsrec video` accetta solo audio a 16 bit mono e mette i blocchi uno dietro l'altro:
   le pause tra due frasi si perdono.
-- Se un altro programma modifica `BeginIO` durante la ripresa, btsrec resta in memoria e non
-  salva il file.
+- Se un altro programma modifica `BeginIO` durante la ripresa, il file si salva lo stesso, ma
+  la patch resta in memoria inattiva fino al riavvio (o alla ripresa successiva).
