@@ -164,15 +164,13 @@ dist: all
 	$(PYTHON) dist/mkicon.py drawer $(PACK)/ScreenTape.info
 	$(PYTHON) dist/mklha.py $(BUILD)/ScreenTape-$(VERSION).lha $(DATE) $(PACK)
 
-# I due file da caricare su Aminet, che non vuole la versione nel nome. L'indirizzo diventa
-# pubblico: non sta nel sorgente, si da' con make aminet EMAIL=nome@dominio
+# I due file da caricare su Aminet, che non vuole la versione nel nome.
 AMINET := $(BUILD)/aminet
 aminet: dist
 	rm -rf $(AMINET)
 	mkdir -p $(AMINET)
 	cp $(BUILD)/ScreenTape-$(VERSION).lha $(AMINET)/ScreenTape.lha
-	sed 's/@VERSION@/$(VERSION)/; s/@EMAIL@/$(or $(EMAIL),MISSING)/' dist/ScreenTape.readme > $(AMINET)/ScreenTape.readme
-	@$(if $(EMAIL),,echo "Manca l'indirizzo di chi carica: make aminet EMAIL=nome@dominio")
+	sed 's/@VERSION@/$(VERSION)/' dist/ScreenTape.readme > $(AMINET)/ScreenTape.readme
 
 # L'app per il Mac, per Apple Silicon e Intel. Firmata solo per questo computer: su un altro Mac
 # la prima volta va autorizzata a mano.

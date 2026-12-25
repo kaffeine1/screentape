@@ -1,7 +1,7 @@
 Short:        Record windows + AHI sound, make MP4
 Kurz:         Fenster + AHI-Ton aufnehmen, als MP4
-Author:       Michele Dipace
-Uploader:     Michele Dipace <@EMAIL@>
+Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
+Author:       Michele Dipace <michele.dipace@kaffeine.net>
 Type:         gfx/misc
 Version:      @VERSION@
 Architecture: m68k-amigaos >= 3.0.0
@@ -45,8 +45,9 @@ WHAT IT NEEDS
 
 PLEASE NOTE
 
-- It was tested on one Amiga only: a Vampire V1200 (68080), AmigaOS 3.2, MUI 5
-  and AHI 4.18. Reports from other machines are very welcome.
+- I tested it on one Amiga only: a Vampire V1200 (68080), AmigaOS 3.2, MUI 5
+  and AHI 4.18. I would like to hear how it does on others: please write to me
+  with the machine, the system version and what you did.
 - On that Vampire a window of 400x300 is recorded at 20 frames a second, a
   whole screen of 1280x720 at about 4. The video takes from half to the whole
   length of the recording. On a 68020 or 68030 it takes many times as long;
@@ -57,8 +58,8 @@ PLEASE NOTE
 - No AGA or ECS screens, no screens with 256 colours or less.
 - Programs that play through audio.device, or through the low level functions
   of ahi.device, are recorded without their sound.
-- The translations were made by a machine, not by native speakers.
-  Corrections are welcome: the texts are in source/catalogs.
+- The translations have not been checked by native speakers. Corrections are
+  welcome: the texts are in source/catalogs.
 
 
 INSTALLATION
@@ -84,3 +85,10 @@ screentape-mp4 contains minih264 by lieff (CC0) and vo-aacenc, Copyright
 
 The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
 included).
+
+
+Support my work on Patreon. Contributions are voluntary; no subscription is
+required to use this software. https://www.patreon.com/c/kaffeine1
+
+If you prefer a one-time contribution, you can support my work on Ko-fi.
+https://ko-fi.com/kaffeine1

@@ -41,6 +41,7 @@ class Archive(unittest.TestCase):
             subprocess.run([sys.executable, os.path.join(DIST, 'mklha.py'), archive, '25.12.2026', root], check=True)
             listing = subprocess.run(['lha', 'v', archive], capture_output=True, text=True, check=True).stdout
             self.assertIn('-lh5-', listing)
+            self.assertNotIn('-lhd-', listing)      # UnArc di OS 3.9 si ferma sulle voci dei cassetti
             subprocess.run(['lha', 'xq', archive], cwd=out, check=True, capture_output=True)
             for name, data in cases.items():
                 with self.subTest(name=name), open(os.path.join(out, 'drawer', name), 'rb') as f:
@@ -60,7 +61,8 @@ class Readme(unittest.TestCase):
         self.assertLessEqual(len(head['Kurz']), 40)
         self.assertRegex(head['Architecture'], r'^m68k-amigaos >= \d\.\d\.\d$')
         self.assertRegex(head['Type'], r'^\w+/\w+$')
-        self.assertIn('@EMAIL@', head['Uploader'])      # l'indirizzo vero non sta nel sorgente
+        self.assertRegex(head['Uploader'], r'^\S+@\S+\.\S+ \(.+\)$')
+        self.assertNotIn('Replaces', head)      # al primo invio Aminet lo rifiuta
 
 
 if __name__ == '__main__':

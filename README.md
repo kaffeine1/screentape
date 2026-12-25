@@ -100,7 +100,7 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
     make dist     archivio build/ScreenTape-VERSIONE.lha con guida e icone
-    make aminet   build/aminet/: i due file da caricare su Aminet (EMAIL=nome@dominio)
+    make aminet   build/aminet/: i due file da caricare su Aminet
     make app      build/ScreenTapeVideo.app, l'app per il Mac
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
