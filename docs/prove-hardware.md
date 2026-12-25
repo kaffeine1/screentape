@@ -137,6 +137,7 @@ al massimo. Con la versione corretta, sempre su `Storage:`:
 | Uscita durante la ripresa | Chiede; con `QUIT` da ARexx a finestra nascosta ferma, salva ed esce |
 | Selettore della cartella aperto | Non si registra e non si esce finche' non si chiude |
 | Avvio con `WBRun`, impostazioni ritrovate, menu | Funzionano; con queste preferenze MUI il menu si apre con il tasto destro sulla finestra |
+| Pacchetto 0.6 estratto con LhA, avvio con `WBRun`, una ripresa | Funziona, senza niente di installato |
 | Memoria, quattro aperture di fila | Circa 1,5 KB ogni volta, come un altro programma MUI |
 
 **Non provato.** MUI 3.8, i testi inglesi a video, uno schermo piccolo, un Amiga con la pila predefinita di 4 KB
