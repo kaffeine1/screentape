@@ -19,6 +19,9 @@
 #define MAX_FPS      50
 #define DRAIN_TICKS  250
 
+/* For the Version command. */
+static const char version[] __attribute__((used)) = "$VER: btsrec " VERSION " (" DATE ")";
+
 static struct Video video;
 
 static void say(const char *text)

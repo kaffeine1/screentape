@@ -65,10 +65,12 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
+    make dist     archivio build/btsrec-VERSIONE.lha con guida e icone
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
+- `dist/`: guida AmigaGuide, icone e archivio
 - `host/btsrec/`: gli strumenti per il Mac
 - `tests/`: i test; `tests/samples/natale.dat` e' la ripresa originale
 - `docs/`: [formato del file](docs/formato.md), [analisi e piano](docs/analisi.md)

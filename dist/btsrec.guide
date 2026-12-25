@@ -1,0 +1,104 @@
+@DATABASE btsrec.guide
+@$VER: btsrec.guide @VERSION@ (@DATE@)
+@WORDWRAP
+@NODE Main "btsrec @VERSION@"
+
+@{b}btsrec@{ub} records a window, an area or a whole screen, together with the sound that programs send to AHI, while the Amiga keeps working. A small Python program then makes an MP4 video of it on a PC or Mac.
+
+  @{"What it needs     " LINK Needs}
+  @{"Recording         " LINK Use}
+  @{"Arguments         " LINK Args}
+  @{"Messages and codes" LINK Codes}
+  @{"Making the video  " LINK Video}
+  @{"Limits            " LINK Limits}
+@ENDNODE
+
+@NODE Needs "What it needs"
+
+- AmigaOS 3 and a 68020 or better
+- a graphics card screen with cybergraphics.library 40 (Picasso96 has it too)
+- ahi.device 4
+- about 10 MB of free fast memory, more for a very large picture
+
+It was tested on a Vampire (68080) with AmigaOS 3.2 only.
+
+To install it, copy @{b}btsrec@{ub} to C: or anywhere else. It is a Shell program.
+@ENDNODE
+
+@NODE Use "Recording"
+
+The whole screen, until you stop it:
+
+  @{b}btsrec Work:test.dat@{ub}
+
+One window:
+
+  @{b}btsrec Work:test.dat WINDOW MultiView@{ub}
+
+20 seconds at 25 frames a second, a title that starts with "Multi":
+
+  @{b}btsrec Work:test.dat 20 25 WINDOW "Multi#?"@{ub}
+
+In the background, waiting for the hotkey:
+
+  @{b}Run >NIL: btsrec Work:test.dat WINDOW MultiView WAIT@{ub}
+
+@{b}Ctrl Alt R@{ub} stops the recording, and starts it with WAIT. CTRL-C and Remove in Exchange stop it too.
+
+A window is followed when it moves. The picture keeps the size the window had at the start. When the window closes, the recording ends and the file is complete.
+
+Record to a hard disk rather than a slow card. If frames come irregularly on a busy system, type @{b}ChangeTaskPri 1@{ub} before btsrec.
+@ENDNODE
+
+@NODE Args "Arguments"
+
+FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S
+
+@{b}FILE@{ub}  The file to write. An existing file is replaced.
+
+@{b}SECONDS@{ub}  1 to 3600. Without it: one hour.
+
+@{b}FPS@{ub}  Frames a second, 1 to 50. Without it: 20.
+
+@{b}WINDOW@{ub}  The title of the window, upper or lower case, AmigaDOS patterns allowed. With several, the frontmost. Without it: the screen.
+
+@{b}PUBSCREEN@{ub}  The name of a public screen. Without it: the default one.
+
+@{b}LEFT, TOP, WIDTH, HEIGHT@{ub}  An area of the screen. Without WIDTH or HEIGHT: up to the edge. Not together with WINDOW.
+
+@{b}HOTKEY@{ub}  Another key, written as for other commodities. Without it: ctrl alt r.
+
+@{b}WAIT@{ub}  Wait for the hotkey before starting.
+@ENDNODE
+
+@NODE Codes "Messages and codes"
+
+ 0  Everything was recorded.
+ 5  The file is good, but read the message: frames or sound were lost because the disk is too slow, or a small inactive patch stays in memory. Also when WAIT ended without a recording.
+10  Wrong arguments.
+20  It did not work, the message says why.
+
+@{b}ahi.device was patched by another program too@{ub}
+Another program changed ahi.device during the recording, so btsrec cannot take its own patch out. The patch does nothing any more. The next recording uses it again, a restart removes it.
+@ENDNODE
+
+@NODE Video "Making the video"
+
+The drawer @{b}host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
+
+  python3 -m btsrec info test.dat
+  python3 -m btsrec video test.dat test.mp4
+  python3 -m btsrec video --start 2 --end 9.5 test.dat test.mp4
+  python3 -m btsrec audio test.dat test.wav
+
+The sound of all programs is mixed into one stereo track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
+@ENDNODE
+
+@NODE Limits "Limits"
+
+- No AGA or ECS screens, and public screens only.
+- It records what is visible there, other windows in front too.
+- A whole screen is a lot to read: about 5 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
+- Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
+- Only one btsrec can run at a time.
+@ENDNODE

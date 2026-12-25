@@ -48,3 +48,9 @@ Uso quotidiano (fase 4):
 - La finestra viene seguita quando si sposta; se si chiude, la ripresa finisce.
 - btsrec e' una commodity: `ctrl alt r` (o `HOTKEY`) ferma la ripresa e, con `WAIT`, la avvia.
 - `SECONDS` e `FPS` sono facoltativi.
+
+Pacchetto (fase 5):
+
+- `make dist` crea `btsrec-0.5.lha` con programma, guida AmigaGuide in inglese, icone e strumenti
+  Python. Lo stesso codice da' sempre lo stesso archivio.
+- btsrec contiene la stringa per il comando `Version`.

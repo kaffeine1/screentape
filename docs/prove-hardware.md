@@ -77,3 +77,11 @@ libnix usa per chiudere le librerie, e btsrec la azzerava.
 
 **Non provato.** Remove, Disable ed Enable da Exchange, `PUBSCREEN` con uno schermo diverso dal
 Workbench, finestre in parte fuori dallo schermo.
+
+## Pacchetto 0.5, 25.12.2026, stesso Vampire
+
+LhA 2.15 lo controlla e lo estrae; `Version` riconosce programma e guida; il programma estratto
+registra; MultiView apre la guida; icon.library legge le due icone.
+
+**Non provato.** L'apertura della cartella da Workbench (qui c'e' Directory Opus), le altre pagine
+della guida a video, una macchina non di sviluppo.
