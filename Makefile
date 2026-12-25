@@ -50,15 +50,22 @@ $(BUILD)/test_patch: $(M68K_TEST)
 	$(GCC) $(CFLAGS) -nostartfiles -o $@ $(M68K_TEST)
 
 # Programmi per le prove su un Amiga vero (docs/prove-hardware.md).
-AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin)
+AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest)
 amiga-tests: $(AMIGA_TESTS)
 
 $(AMIGA_TESTS): $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
 	@mkdir -p $(BUILD)
 	$(GCC) $(CFLAGS) $(WARN) -Iamiga/include -o $@ $<
 
+TESTS := $(notdir $(basename $(wildcard tests/test_*.py)))
+.PHONY: $(TESTS)
+
 test:
-	PYTHONPATH=host $(PYTHON) -m unittest discover -s tests -v
+	@$(MAKE) --no-print-directory -k -j4 $(TESTS)
+
+# Un processo per file: indipendenti, quindi insieme.
+$(TESTS):
+	@PYTHONPATH=host $(PYTHON) -m unittest tests/$@.py
 
 check: all $(BUILD)/test_patch test
 

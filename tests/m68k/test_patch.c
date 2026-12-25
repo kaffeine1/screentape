@@ -249,7 +249,7 @@ void test_main(void)
     patch_remove();
 
     /* audio.c on top of it */
-    check(audio_open(128) && audio_start() == PATCH_OK, "audio start");
+    check(audio_open(136) && audio_start() == PATCH_OK, "audio start");
     rq.ahir_Std.io_Command = CMD_WRITE;
     rq.ahir_Std.io_Data = sound;
     rq.ahir_Std.io_Length = 6;
@@ -267,17 +267,18 @@ void test_main(void)
     begin();                            /* no room now */
     rq.ahir_Std.io_Length = 0xfffffff0;
     begin();                            /* would wrap around */
-    check(audio_blocks == 1 && audio_ring.used == 40 && audio_ring.lost == 2,
+    check(audio_blocks == 1 && audio_ring.used == 48 && audio_ring.lost == 2,
           "only writes are stored, losses counted");
-    check(ring_peek(&audio_ring, &run, 1000) == 40 && ((ULONG *)run)[0] == BTS_AUDIO
-          && ((ULONG *)run)[1] == 30 && ((ULONG *)run)[4] == 22050
-          && ((ULONG *)run)[6] == 0x8000 && !memcmp(run + 32, sound, 6), "chunk contents");
-    ring_release(&audio_ring, 40);
+    check(ring_peek(&audio_ring, &run, 1000) == 48 && ((ULONG *)run)[0] == BTS_AUDIO
+          && ((ULONG *)run)[1] == 38 && ((ULONG *)run)[4] == 22050
+          && ((ULONG *)run)[6] == 0x8000 && ((ULONG *)run)[8] == (ULONG)&rq
+          && !memcmp(run + 40, sound, 6), "chunk contents");
+    ring_release(&audio_ring, 48);
     rq.ahir_Std.io_Length = 6;
     for (i = 0; i < 50; i++) {          /* round and round */
         begin();
         n = ring_peek(&audio_ring, &run, 1000);
-        if (n != 40 || memcmp(run + 32, sound, 6))
+        if (n != 48 || memcmp(run + 40, sound, 6))
             break;
         ring_release(&audio_ring, n);
     }

@@ -29,7 +29,8 @@ static void record(struct AHIRequest *r)
     if (!p)
         return;
     bts_audio_head(p, t, r->ahir_Type, r->ahir_Frequency, r->ahir_Volume,
-                   r->ahir_Position, (ULONG)r->ahir_Link);
+                   r->ahir_Position, (ULONG)r->ahir_Link, (ULONG)r,
+                   (ULONG)r->ahir_Std.io_Message.mn_ReplyPort);
     CopyMem(r->ahir_Std.io_Data, p + BTS_AUDIO_HEAD, len);
     ring_commit(p, BTS_AUDIO);
 }

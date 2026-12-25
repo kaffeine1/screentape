@@ -5,6 +5,9 @@ I programmi di prova si compilano con `make amiga-tests`:
 - `ahistress ID SECONDS BYTES`: suona blocchi muti pieni del byte `ID`. Se ne avviano piu'
   d'uno durante una ripresa, poi `tests/amiga/check_stress.py RIPRESA ID...` controlla che
   nessun blocco sia mescolato.
+- `movewin SECONDS ROWS`: finestra "Say" con una barra in movimento, alta `ROWS` righe.
+- `synctest COUNT`: lampi e bip simultanei; `tests/amiga/check_sync.py VIDEO.mp4` ne misura la
+  distanza nel video montato.
 - `overpatch SECONDS`: modifica `BeginIO` di ahi.device sopra btsrec e poi la rimette.
 
 ## Fase 1, 25.12.2026, Vampire (68080, OS 3.2, AHI 4.180, AmiKit, 1280x720)
@@ -29,5 +32,28 @@ a sua volta modificata.
 **Da ricordare.** Per lo stesso motivo il valore restituito da `SetFunction()` non e'
 affidabile: `patch.c` legge sempre il vettore nella tabella dei salti.
 
-**Non provato.** Il rifiuto di un secondo btsrec (il primo occupava gia' la memoria), macchine
-68040/060, schermi a 15/16 bit.
+## Fase 2, 25.12.2026, stesso Vampire
+
+| Prova | Risultato |
+|---|---|
+| 8 s a 20 fotogrammi/s in `RAM:` | 160 fotogrammi esatti |
+| Secondo btsrec durante la ripresa | Rifiutato, nessun file |
+| Finestra 392x309 che cambia tutta, su `Storage:`, senza compressione | 73 fotogrammi in 20 s, 171 persi e segnalati (il disco regge circa 650 KB/s), nessun blocco audio perso |
+| La stessa, con la compressione | 401 fotogrammi in 20 s, nessuno perso |
+| 10 minuti su `Storage:` con tre programmi che suonano | 41513 blocchi tutti integri, 11694 fotogrammi, nessuno perso, file di 22 MB |
+
+Nei 10 minuti mancano circa 300 fotogrammi su 12000: btsrec girava a priorita' -5 e una volta e'
+rimasto fermo 2,4 s. La cadenza dipende dalla priorita' della Shell da cui parte.
+
+## Fase 3, 25.12.2026, stesso Vampire
+
+| Prova | Risultato |
+|---|---|
+| `synctest 12` ripreso a 25 fotogrammi/s, video a 50 | Immagine tra -9 e +18 ms rispetto al suono |
+| Lo stesso, video a 25 | Tra -29 e +7 ms |
+| Due `ahistress` e la voce di `Say` insieme | Tre flussi distinti, 584 blocchi, nessuno perso |
+
+Con blocchi di soli 68 ms AHI ne accettava uno ogni 140 ms: le pause che si vedono in `info` sono
+vere. Il ritardo tra AHI e l'altoparlante non e' misurato.
+
+**Non provato.** Macchine 68040/060, schermi a 15/16 bit, audio a 32 bit da un programma vero.

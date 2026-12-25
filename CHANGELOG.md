@@ -29,3 +29,13 @@ Registrazione su disco (fase 2), con il nuovo formato `BTS2`:
   fotogrammi persi vengono contati e segnalati.
 - I fotogrammi seguono una sveglia precisa invece di `Delay()`.
 - `btsrec info` e `btsrec video` leggono sia `BTS1` sia `BTS2`, un'immagine alla volta.
+
+Audio completo (fase 3):
+
+- Blocchi a 8, 16 e 32 bit, mono e stereo, con volume e posizione.
+- Piu' programmi insieme vengono uniti in una traccia stereo a 48 kHz.
+- Le pause restano al loro posto. I blocchi legati (`ahir_Link`) formano un suono continuo, e
+  la differenza tra l'orologio audio e quello delle immagini viene corretta.
+- `btsrec video` monta tutta la ripresa o la parte tra `--start` e `--end`, con finestre di
+  qualunque misura. Il nuovo comando `btsrec audio` scrive solo il WAV.
+- `BTS2` registra anche l'indirizzo della richiesta e la porta di risposta.

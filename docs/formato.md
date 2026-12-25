@@ -12,7 +12,7 @@ Scritto dalla fase 2 in poi, mentre la ripresa e' in corso.
 | Offset | Campo |
 |---|---|
 | 0 | `'BTS2'` |
-| 4 | versione: 1 |
+| 4 | versione: 2 |
 | 8 | larghezza in pixel |
 | 12 | altezza in pixel |
 | 16 | tick EClock al secondo |
@@ -26,10 +26,14 @@ no, perche' passano da due buffer diversi.
 
 ## `AUDI`
 
-`tempo, tipo AHI, Hz, volume (16.16), posizione (16.16, 0x8000 = centro), link`, poi i campioni.
+`tempo, tipo AHI, Hz, volume (16.16), posizione (16.16, 0x8000 = centro), link,
+richiesta, porta`, poi i campioni.
 
 - Il tempo e' quello in cui il blocco e' stato inviato ad AHI, non quello in cui suona.
-- `link` e' il puntatore `ahir_Link` originale: conta solo se e' zero o no.
+- `link` e' `ahir_Link`: l'indirizzo della richiesta dopo la quale questa deve suonare, o 0.
+- `richiesta` e' l'indirizzo di questa richiesta. Quando ricompare, il blocco precedente con lo
+  stesso indirizzo e' gia' finito: serve a ricostruire i tempi veri.
+- `porta` e' la porta di risposta e distingue i programmi.
 
 ## `VIDE`
 

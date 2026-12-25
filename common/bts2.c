@@ -13,14 +13,17 @@ void bts_header(uint8_t *out, uint32_t w, uint32_t h, uint32_t eclock)
 }
 
 void bts_audio_head(uint8_t *out, uint32_t tick, uint32_t type, uint32_t freq,
-                    uint32_t volume, uint32_t position, uint32_t link)
+                    uint32_t volume, uint32_t position, uint32_t link,
+                    uint32_t request, uint32_t port)
 {
     out = put32(out, tick);
     out = put32(out, type);
     out = put32(out, freq);
     out = put32(out, volume);
     out = put32(out, position);
-    put32(out, link);
+    out = put32(out, link);
+    out = put32(out, request);
+    put32(out, port);
 }
 
 uint32_t bts_frame_max(uint32_t w, uint32_t h)

@@ -1,20 +1,30 @@
-"""Riga di comando: python3 -m btsrec info|video ..."""
+"""Riga di comando: python3 -m btsrec info|video|audio ..."""
 import argparse
+import sys
+import wave
 
+from .mix import RATE, mix, segments
 from .parse import load
 from .render import render
 
 
-def info(rec):
+def info(rec, blocks):
     print(f'BTS{rec.version} {rec.width}x{rec.height}, {rec.duration:.2f} s'
           + ('' if rec.complete else ', INTERROTTA'))
     up = rec.updates
     print(f'video: {rec.frames} fotogrammi, {sum(bool(u.rows) for u in up)} con modifiche, '
           f'{rec.lost_frames} persi')
-    print(f'audio: {len(rec.audio)} blocchi, {rec.lost_blocks} persi')
-    for a in rec.audio:
-        print(f'  {a.time:9.3f} s  tipo {a.type}  {a.freq} Hz  vol {a.volume / 65536:.2f}  '
-              f'{len(a.data)} byte' + ('  link' if a.link else ''))
+    segs = segments(rec.audio)
+    print(f'audio: {len(rec.audio)} blocchi, {rec.lost_blocks} persi, {len(segs)} suoni')
+    for s in segs if blocks else segs[:20]:
+        print(f'  {s.start:9.3f} - {s.end:9.3f} s  {s.freq} Hz, {len(s.parts)} blocchi, '
+              f'velocita\' {s.speed * 100:.3f}%')
+    if len(segs) > 20 and not blocks:
+        print(f'  ... e altri {len(segs) - 20} (--blocks li mostra tutti)')
+    if blocks:
+        for a in rec.audio:
+            print(f'  {a.time:9.3f} s  tipo {a.type}  {a.freq} Hz  vol {a.volume / 65536:.2f}  '
+                  f'{len(a.data)} byte  richiesta {a.request:08x}  link {a.link:08x}')
 
 
 def main(argv=None):
@@ -22,15 +32,31 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('info', help='mostra cosa contiene una ripresa')
     p.add_argument('file')
-    p = sub.add_parser('video', help='monta la ripresa in MP4 (serve ffmpeg)')
-    p.add_argument('file')
-    p.add_argument('out')
+    p.add_argument('--blocks', action='store_true', help='elenca tutti i suoni e ogni blocco')
+    v = sub.add_parser('video', help='monta la ripresa in MP4 (serve ffmpeg)')
+    v.add_argument('--fps', type=int, default=25)
+    v.add_argument('--scale', type=int, help='ingrandimento intero (senza: il massimo in 1920x1080)')
+    a = sub.add_parser('audio', help='scrive solo l\'audio in WAV')
+    for p in v, a:
+        p.add_argument('file')
+        p.add_argument('out')
+        p.add_argument('--start', type=float, default=0.0, help='secondi da saltare all\'inizio')
+        p.add_argument('--end', type=float, help='secondo a cui fermarsi')
     args = ap.parse_args(argv)
 
-    rec = load(args.file)
-    if args.cmd == 'info':
-        info(rec)
-    else:
-        dur, peak = render(rec, args.out)
-        print('audio s', round(dur, 2), 'peak', peak)
+    try:
+        rec = load(args.file)
+        if args.cmd == 'info':
+            info(rec, args.blocks)
+        elif args.cmd == 'video':
+            render(rec, args.out, args.start, args.end, args.fps, args.scale)
+        else:
+            with wave.open(args.out, 'wb') as w:
+                w.setnchannels(2)
+                w.setsampwidth(2)
+                w.setframerate(RATE)
+                w.writeframes(mix(rec, args.start, args.end).astype('<i2').tobytes())
+    except (ValueError, OSError, RuntimeError) as e:
+        print(f'btsrec: {e}', file=sys.stderr)
+        return 1
     return 0

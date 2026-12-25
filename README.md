@@ -30,11 +30,15 @@ Sull'Amiga, registrare. La finestra "Say" deve essere gia' aperta:
 Codici d'uscita: 0 tutto bene, 5 file salvato ma con un avviso (audio o fotogrammi persi
 perche' il disco e' lento, oppure patch lasciata in memoria), 10 argomenti sbagliati, 20 errore.
 
-Sul Mac, vedere cosa contiene la ripresa e montare il video (serve ffmpeg):
+Sul Mac, vedere cosa contiene la ripresa e montare il video (servono numpy e ffmpeg):
 
     export PYTHONPATH=host
     python3 -m btsrec info prova.dat
     python3 -m btsrec video prova.dat prova.mp4
+    python3 -m btsrec video --start 2 --end 9.5 prova.dat prova.mp4
+    python3 -m btsrec audio prova.dat prova.wav
+
+L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al loro posto.
 
 ## Sviluppo
 
@@ -56,9 +60,10 @@ Sul Mac, vedere cosa contiene la ripresa e montare il video (serve ffmpeg):
 - Cattura quello che c'e' in quel rettangolo dello schermo, anche finestre sopra.
 - Serve cybergraphics.library: niente schermi AGA/ECS.
 - Vede solo chi usa ahi.device con `CMD_WRITE`: non chi usa l'interfaccia a basso livello
-  di AHI ne' audio.device. Se piu' programmi suonano insieme, i blocchi si mescolano.
+  di AHI ne' audio.device.
 - Memoria: circa 10 MB di fast RAM, di piu' per finestre molto grandi. Al massimo un'ora.
-- `btsrec video` accetta solo audio a 16 bit mono e mette i blocchi uno dietro l'altro:
-  le pause tra due frasi si perdono.
+- Il suono viene collocato quando il programma lo invia ad AHI: il ritardo proprio di AHI e
+  della scheda non si misura. Un suono interrotto a meta' si riconosce solo se il programma
+  riusa la stessa richiesta.
 - Se un altro programma modifica `BeginIO` durante la ripresa, il file si salva lo stesso, ma
   la patch resta in memoria inattiva fino al riavvio (o alla ripresa successiva).

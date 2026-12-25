@@ -12,6 +12,8 @@ class AudioBlock(NamedTuple):
     data: bytes             # campioni big endian
     link: int               # ahir_Link: diverso da 0 se accodato a un altro blocco
     position: int = 0x8000  # Fixed 16.16, 0x8000 = centro
+    request: int = 0        # indirizzo della richiesta, 0 se non si sa (BTS1)
+    port: int = 0           # porta di risposta: distingue i programmi
 
 
 class Update(NamedTuple):
@@ -77,7 +79,7 @@ def _load1(d):
 
 def _load2(d):
     _, version, width, height, eclock = struct.unpack_from('>5I', d)
-    if version != 1:
+    if version != 2:
         raise ValueError(f'versione {version} del formato BTS2 non gestita')
     rec = Recording(width, height, version=2, complete=False)
     i = 32
@@ -87,9 +89,9 @@ def _load2(d):
         if i + length > len(d):
             break                       # ripresa interrotta: quello che c'e' prima e' buono
         if kind == b'AUDI':
-            t, typ, freq, vol, pos, link = struct.unpack_from('>6I', d, i)
+            t, typ, freq, vol, pos, link, req, port = struct.unpack_from('>8I', d, i)
             rec.audio.append(AudioBlock(t / eclock, typ, freq, vol,
-                                        bytes(d[i + 24:i + length]), link, pos))
+                                        bytes(d[i + 32:i + length]), link, pos, req, port))
         elif kind == b'VIDE':
             rec.updates.append(_update(d, i, eclock, width, height))
         elif kind == b'DONE':

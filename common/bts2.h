@@ -5,20 +5,21 @@
 
 #include <stdint.h>
 
-#define BTS_VERSION     1
+#define BTS_VERSION     2
 #define BTS_HEADER_SIZE 32
 
 #define BTS_AUDIO 0x41554449UL  /* 'AUDI' */
 #define BTS_VIDEO 0x56494445UL  /* 'VIDE' */
 #define BTS_DONE  0x444f4e45UL  /* 'DONE' */
 
-#define BTS_AUDIO_HEAD 24       /* before the samples in an AUDI chunk */
+#define BTS_AUDIO_HEAD 32       /* before the samples in an AUDI chunk */
 #define BTS_DONE_SIZE  24
 
 void bts_header(uint8_t *out, uint32_t w, uint32_t h, uint32_t eclock);
 
 void bts_audio_head(uint8_t *out, uint32_t tick, uint32_t type, uint32_t freq,
-                    uint32_t volume, uint32_t position, uint32_t link);
+                    uint32_t volume, uint32_t position, uint32_t link,
+                    uint32_t request, uint32_t port);
 
 /* Largest VIDE data for a picture of this size. */
 uint32_t bts_frame_max(uint32_t w, uint32_t h);

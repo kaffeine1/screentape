@@ -49,8 +49,8 @@ class Synthetic(unittest.TestCase):
             (20, 0, 8000, 0x8000, b'\x07', 0x1234),
         ], []))
         first, second = rec.audio
-        self.assertEqual(first, (0.1, 1, 22050, 0x10000, b'\x01\x02\x03\x04\x05\x06', 0, 0x8000))
-        self.assertEqual(second, (0.2, 0, 8000, 0x8000, b'\x07', 0x1234, 0x8000))
+        self.assertEqual(first, (0.1, 1, 22050, 0x10000, b'\x01\x02\x03\x04\x05\x06', 0, 0x8000, 0, 0))
+        self.assertEqual(second, (0.2, 0, 8000, 0x8000, b'\x07', 0x1234, 0x8000, 0, 0))
 
     def test_wrong_magic(self):
         with self.assertRaises(ValueError):

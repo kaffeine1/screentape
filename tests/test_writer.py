@@ -80,10 +80,10 @@ class Writer(unittest.TestCase):
         ring = self.ring((biggest + 8 + 7) // 8 * 8 * 2)
         out = [self.header(w, h, eclock)]
         for b in rec.audio:
-            p = self.reserve(ring, 24 + len(b.data))
+            p = self.reserve(ring, 32 + len(b.data))
             self.lib.bts_audio_head(ctypes.c_void_p(p), round(b.time * eclock), b.type, b.freq,
-                                    b.volume, b.position, b.link)
-            ctypes.memmove(p + 24, b.data, len(b.data))
+                                    b.volume, b.position, b.link, 0x1000, 0x2000)
+            ctypes.memmove(p + 32, b.data, len(b.data))
             self.lib.ring_commit(ctypes.c_void_p(p), U32(AUDI))
             out.append(self.take(ring))
         prev = bytes(w * h * 3)
@@ -112,6 +112,7 @@ class Writer(unittest.TestCase):
                           for a in new.audio],
                          [(a.type, a.freq, a.volume, a.data, a.link, a.position)
                           for a in old.audio])
+        self.assertEqual({(a.request, a.port) for a in new.audio}, {(0x1000, 0x2000)})
         images = [rgb for (_, rgb), u in zip(old.images(), old.updates) if u.rows]
         self.assertEqual([rgb for _, rgb in new.images()], images)
         self.assertLess(len(data), os.path.getsize(SAMPLE))

@@ -1,58 +1,61 @@
-"""Montaggio di una ripresa in MP4 con ffmpeg.
-
-Limiti ereditati dal prototipo: solo audio 16 bit mono, blocchi messi uno
-dietro l'altro, finestre fino a 426x320.
-"""
-import array
+"""Montaggio di una ripresa in MP4 con ffmpeg."""
+import os
 import subprocess
-import sys
+import tempfile
 import wave
 
-LEAD, TAIL, FPS = 1.0, 1.2, 25
+from .mix import RATE, mix
+
+MAX_W, MAX_H = 1920, 1080
 
 
-def render(rec, out):
-    """Scrive `out` e `out`.wav. Restituisce (secondi di audio, picco)."""
-    W, H, audio = rec.width, rec.height, rec.audio
-    pcm = b''.join(b.data for b in audio)
-    rate = audio[0].freq
-    s = array.array('h')
-    s.frombytes(pcm)
-    if sys.byteorder == 'little':
-        s.byteswap()
-    start = audio[0].time
-    dur = len(s) / rate
-    total = LEAD + start + dur + TAIL
-    peak = max(abs(x) for x in s)
+def scale_for(w, h):
+    """Ingrandimento intero, cosi' i pixel restano nitidi."""
+    return max(1, min(MAX_W // w, MAX_H // h))
 
-    full = (array.array('h', bytes(2 * int((LEAD + start) * rate))) + s
-            + array.array('h', bytes(2 * int(TAIL * rate))))
-    with wave.open(out + '.wav', 'wb') as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(rate)
-        w.writeframes(full.tobytes())
 
-    p = subprocess.Popen(
-        ['ffmpeg', '-y', '-loglevel', 'error',
-         '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-         '-i', out + '.wav',
-         '-vf', f'scale={W*3}:{H*3}:flags=neighbor,'
-                'pad=1280:960:(ow-iw)/2:(oh-ih)/2:0x2b2b2b,format=yuv420p',
-         '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
-         '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
-         '-movflags', '+faststart', '-shortest', out],
-        stdin=subprocess.PIPE)
-    images = rec.images()
-    _, rgb = next(images, (0, bytes(W * H * 3)))
-    nxt = next(images, None)
-    for n in range(int(total * FPS)):
-        while nxt and nxt[0] <= n / FPS - LEAD:
-            rgb = nxt[1]
+def render(rec, out, start=0.0, end=None, fps=25, scale=None):
+    """Scrive `out` con la parte di ripresa tra start ed end, in secondi."""
+    end = rec.duration if end is None else min(end, rec.duration)
+    if end <= start:
+        raise ValueError('niente da montare tra questi tempi')
+    if not rec.updates:
+        raise ValueError('la ripresa non contiene immagini')
+    w, h = rec.width, rec.height
+    k = scale or scale_for(w, h)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'audio.wav')
+        with wave.open(wav, 'wb') as f:
+            f.setnchannels(2)
+            f.setsampwidth(2)
+            f.setframerate(RATE)
+            f.writeframes(mix(rec, start, end).astype('<i2').tobytes())
+        # yuv420p vuole lati pari
+        p = subprocess.Popen(
+            ['ffmpeg', '-y', '-loglevel', 'error',
+             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(fps), '-i', '-',
+             '-i', wav,
+             '-vf', f'scale={w * k}:{h * k}:flags=neighbor,pad=ceil(iw/2)*2:ceil(ih/2)*2,'
+                    'format=yuv420p',
+             '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
+             '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out],
+            stdin=subprocess.PIPE)
+        try:
+            # Una modifica e' avvenuta tra il fotogramma prima e quello che la mostra, in media a
+            # meta'; lo stesso vale per i fotogrammi del video. Senza anticipo le immagini
+            # sarebbero sempre un po' in ritardo sul suono.
+            early = ((rec.duration / rec.frames if rec.frames else 0) + 1 / fps) / 2
+            images = rec.images()
+            rgb = bytes(w * h * 3)
             nxt = next(images, None)
-        p.stdin.write(rgb)
-    p.stdin.close()
-    rc = p.wait()
-    if rc:
-        raise RuntimeError(f'ffmpeg e\' uscito con codice {rc}')
-    return dur, peak
+            for n in range(max(1, round((end - start) * fps))):
+                while nxt and nxt[0] <= start + n / fps + early:
+                    rgb = nxt[1]
+                    nxt = next(images, None)
+                p.stdin.write(rgb)
+            p.stdin.close()
+        except BrokenPipeError:
+            pass                    # ffmpeg si e' fermato: il motivo l'ha gia' scritto
+        if p.wait():
+            raise RuntimeError(f'ffmpeg e\' uscito con codice {p.returncode}')
