@@ -110,8 +110,8 @@ normale (`tests/amiga/bigwrite.c`, 200000 byte, rilettura e confronto):
 | `Storage:` | 126976 | giusto |
 | `Storage:` | 200000 | 143872 byte sbagliati, dal byte 1024 |
 
-Quindi il guasto e' sotto il filesystem, quando una scrittura viene divisa. Non si sa se nel driver
-o nella partizione; le altre partizioni non sono state provate. btsrec ora scrive a pezzi di 64 KB
+La causa e' il `MaxTransfer` di quella partizione, troppo alto per `2nd.scsi.device`: vedi
+[disco-maxtransfer.md](disco-maxtransfer.md). btsrec ora scrive a pezzi di 64 KB
 al massimo. Con la versione corretta, sempre su `Storage:`:
 
 | Prova | Risultato |

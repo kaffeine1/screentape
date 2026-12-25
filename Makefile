@@ -59,7 +59,7 @@ $(BUILD)/test_patch: $(M68K_TEST)
 	$(GCC) $(CFLAGS) -nostartfiles -o $@ $(M68K_TEST)
 
 # Programmi per le prove su un Amiga vero (docs/prove-hardware.md).
-AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest walkwin colscreen bigwrite)
+AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest walkwin colscreen bigwrite readtest mountinfo)
 amiga-tests: $(AMIGA_TESTS)
 
 $(AMIGA_TESTS): $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
