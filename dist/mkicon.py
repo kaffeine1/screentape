@@ -1,6 +1,6 @@
 # btsrec - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Scrive le icone del pacchetto: mkicon.py drawer|guide FILE.info"""
+"""Scrive le icone del pacchetto: mkicon.py drawer|guide|tool FILE.info"""
 import struct
 import sys
 
@@ -31,11 +31,13 @@ def image(p):
 
 def icon(kind):
     drawer = kind == 'drawer'
-    tool = b'' if drawer else b'SYS:Utilities/MultiView\0'
+    tool = b'SYS:Utilities/MultiView\0' if kind == 'guide' else b''
+    number = {'drawer': 2, 'tool': 3, 'guide': 4}[kind]
+    stack = {'drawer': 0, 'tool': 32768, 'guide': 8192}[kind]
     out = struct.pack('>HH', 0xE310, 1)
     out += struct.pack('>I4h3H3IIIHI', 0, 0, 0, W, H, 6, 3, 1, 1, 1, 0, 0, 0, 0, 1)
-    out += struct.pack('>BBIIIIIII', 2 if drawer else 4, 0, bool(tool), 0,
-                       0x80000000, 0x80000000, drawer, 0, 0 if drawer else 8192)
+    out += struct.pack('>BBIIIIIII', number, 0, bool(tool), 0,
+                       0x80000000, 0x80000000, drawer, 0, stack)
     if drawer:
         out += struct.pack('>4hBBII5I4HH', 80, 60, 400, 150, 255, 255, 0, 0x0200127F,
                            0, 0, 0, 0, 0, 90, 40, 65535, 65535, 1)

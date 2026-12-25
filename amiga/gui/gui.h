@@ -1,0 +1,38 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+/* Interfaces between the Amiga modules of the GUI. */
+#ifndef GUI_H
+#define GUI_H
+
+#include <exec/types.h>
+#include <intuition/intuition.h>
+
+/* windows.c: what can be recorded on the default public screen */
+#define MAX_WINDOWS 64
+struct Entry {
+    struct Window *window;      /* only compared; NULL for the whole screen */
+    WORD width, height;
+    char title[160];            /* longer than the pattern that make_command() makes */
+};
+/* The screen comes first. Returns the number of entries, 0 without a screen. */
+int  windows_read(struct Entry *list);
+/* Brings it to the front, makes it active and reads its title again. FALSE if it has been
+ * closed. */
+BOOL windows_front(struct Entry *e);
+
+/* engine.c: runs btsrec in a process of its own */
+extern ULONG engine_signal;     /* signal mask: call engine_poll() */
+struct EngineEnd {
+    LONG rc;                    /* of btsrec, or -1: it could not be started */
+    LONG error;                 /* then the IoErr() code */
+};
+BOOL engine_open(void);
+void engine_close(void);        /* not while it runs */
+const char *engine_find(void);  /* path of the program btsrec, or NULL */
+/* The arguments must stay until it ends. */
+BOOL engine_start(const char *program, const char *arguments);
+void engine_stop(void);         /* like CTRL-C; harmless when nothing runs */
+BOOL engine_poll(struct EngineEnd *end);        /* TRUE once, when it has ended */
+void engine_output(char *buf, LONG size);       /* what it printed; deletes the file */
+
+#endif

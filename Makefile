@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # btsrec: build per AmigaOS 3 (68020+) e strumenti per il computer.
-#   make         compila build/btsrec
+#   make         compila build/btsrec e build/btsrecGUI
 #   make test    test degli strumenti host (non serve la toolchain Amiga)
 #   make check   build e tutti i test, anche quello su 68040 emulato (serve qemu)
 #   make dist    archivio build/btsrec-VERSIONE.lha
@@ -13,7 +13,7 @@ CFLAGS ?= -O1 -noixemul -m68020
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.5
+VERSION := 0.6
 DATE    := 25.12.2026
 
 BUILD   := build
@@ -29,7 +29,7 @@ M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio
 
 .PHONY: all check test clean amiga-tests dist
 
-all: $(BUILD)/btsrec
+all: $(BUILD)/btsrec $(BUILD)/btsrecGUI
 
 $(BUILD)/btsrec: $(OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(OBJS)
@@ -39,6 +39,16 @@ $(BUILD)/%.o: %.c $(HEADERS) Makefile
 	$(GCC) $(CFLAGS) $(WARN) -Iamiga/include -Icommon -c -o $@ $<
 
 $(BUILD)/main.o: WARN += -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"'
+
+# La finestra MUI. I testi sono scritti in UTF-8, l'Amiga usa ISO 8859-1.
+GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o logic.o text.o) $(BUILD)/clock.o
+$(BUILD)/btsrecGUI: $(GUI_OBJS)
+	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui
+
+$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h amiga/gui/messages.inc $(HEADERS) Makefile
+	@mkdir -p $(BUILD)/gui
+	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign -finput-charset=UTF-8 -fexec-charset=ISO-8859-1 \
+	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Iamiga/gui -c -o $@ $<
 
 # Gira per ogni riga di ogni fotogramma.
 $(BUILD)/bts2.o: CFLAGS := $(subst -O1,-O2,$(CFLAGS))
@@ -87,12 +97,13 @@ SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host te
 dist: all
 	rm -rf $(PACK) $(BUILD)/btsrec-$(VERSION).lha
 	mkdir -p $(PACK)/btsrec/source
-	cp $(BUILD)/btsrec COPYING $(PACK)/btsrec/
+	cp $(BUILD)/btsrec $(BUILD)/btsrecGUI COPYING $(PACK)/btsrec/
 	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' \
 	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
 	  while read f; do mkdir -p $(PACK)/btsrec/source/`dirname $$f` && cp $$f $(PACK)/btsrec/source/$$f; done
 	sed 's/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g' dist/btsrec.guide > $(PACK)/btsrec/btsrec.guide
 	$(PYTHON) dist/mkicon.py guide $(PACK)/btsrec/btsrec.guide.info
+	$(PYTHON) dist/mkicon.py tool $(PACK)/btsrec/btsrecGUI.info
 	$(PYTHON) dist/mkicon.py drawer $(PACK)/btsrec.info
 	$(PYTHON) dist/mklha.py $(BUILD)/btsrec-$(VERSION).lha $(DATE) $(PACK)
 

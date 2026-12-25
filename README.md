@@ -17,11 +17,16 @@ ad AHI, direttamente sull'Amiga. Nato il 25.12.2026 per il video di auguri con B
 
 ## Uso
 
-Sul Mac, compilare (crea `build/btsrec`):
+Sul Mac, compilare (crea `build/btsrec` e `build/btsrecGUI`):
 
     make
 
-Sull'Amiga, registrare:
+Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `btsrecGUI`, scegliere
+una finestra dell'elenco o tutto lo schermo, premere Registra. btsrecGUI si nasconde; `ctrl alt r`
+ferma la ripresa e lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di
+nuovo: torna con il pulsante Ferma. Il programma `btsrec` deve stare nella stessa cartella, o in `C:`.
+
+Dalla Shell:
 
     btsrec FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,
            WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S
@@ -72,6 +77,7 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
+- `amiga/gui/`: la finestra MUI, che avvia il registratore
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `dist/`: guida AmigaGuide, icone e archivio
 - `host/btsrec/`: gli strumenti per il Mac

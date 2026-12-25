@@ -1,0 +1,48 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
+/* amiga/gui/logic.c for test_gui.py: one function a call, the result on stdout. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "logic.h"
+
+int main(int argc, char **argv)
+{
+    char buf[1024];
+    const char *what = argv[1];
+
+    language = atoi(argv[2]);
+    if (!strcmp(what, "name"))
+        title_to_name(buf, argv[3]);
+    else if (!strcmp(what, "strip"))
+        strip_number(strcpy(buf, argv[3]));
+    else if (!strcmp(what, "next"))
+        next_base(strcpy(buf, argv[3]), atoi(argv[4]));
+    else if (!strcmp(what, "short"))
+        strcpy(buf, was_cut_short(argv[3]) ? "yes" : "no");
+    else if (!strcmp(what, "suffix"))
+        add_suffix(strcpy(buf, argv[3]), (uint32_t)atoi(argv[4]));
+    else if (!strcmp(what, "command")) {
+        if (!make_command(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5]),
+                          (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL))
+            return 1;
+    } else if (!strcmp(what, "report"))
+        make_report(buf, (uint32_t)atoi(argv[3]), argv[4]);
+    else if (!strcmp(what, "result")) {
+        uint8_t head[32], tail[32];
+        struct Result r;
+        FILE *f = fopen(argv[3], "rb");
+        if (!f || fread(head, 1, 32, f) != 32 || fseek(f, -32, SEEK_END) || fread(tail, 1, 32, f) != 32
+            || !read_result(&r, head, tail))
+            return 1;
+        snprintf(buf, sizeof(buf), "%u %u %u %u %u", r.seconds, r.frames, r.frames_lost, r.blocks, r.blocks_lost);
+    } else if (!strcmp(what, "texts")) {
+        int i;
+        for (i = 0; i < TEXTS; i++)
+            printf("%s%c", text((enum Text)i) ? text((enum Text)i) : "MISSING", 0);
+        return 0;
+    } else
+        return 2;
+    fputs(buf, stdout);
+    return 0;
+}

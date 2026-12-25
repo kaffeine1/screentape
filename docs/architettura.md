@@ -80,3 +80,26 @@ terminare il programma senza pulizia.
   exec.library imitata e un solo task.
 - `video.c`, `main.c`, AHI vero e task concorrenti si provano su un Amiga:
   [prove-hardware.md](prove-hardware.md).
+
+## La finestra
+
+| File | Compito |
+|---|---|
+| `amiga/gui/main.c` | La finestra MUI e il ciclo degli eventi |
+| `amiga/gui/engine.c` | Avvia btsrec in un processo proprio, lo ferma, raccoglie il risultato |
+| `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
+| `amiga/gui/logic.c` | Nomi, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
+| `amiga/gui/text.c`, `messages.inc` | Testi in inglese e italiano |
+
+- **Il registratore resta un programma a parte.** `btsrecGUI` lo carica e lo esegue con
+  `RunCommand()` in un processo creato da lui: cosi' conosce il processo a cui mandare CTRL-C e
+  riceve il codice d'uscita. Il processo finisce sotto `Forbid()`, dopo aver mandato il messaggio:
+  il suo codice non puo' essere tolto prima.
+- **Il riepilogo viene dal chunk `DONE`** del file, non da quello che btsrec stampa. Dei messaggi
+  si traducono gli avvisi e gli errori; un test controlla che non ne manchi nessuno.
+- **MUI registra una commodity con il titolo del programma.** Non puo' essere `btsrec`, o il
+  registratore direbbe di essere gia' in funzione.
+- I titoli arrivano a `WINDOW` come schema AmigaDOS con i caratteri speciali protetti. Lo schema
+  e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
+  titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;
+  la finestra scelta viene portata davanti, e btsrec prende la prima.

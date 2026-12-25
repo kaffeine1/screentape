@@ -2,6 +2,14 @@
 
 ## Non rilasciato
 
+Finestra (0.6):
+
+- Nuovo programma `btsrecGUI`, con MUI: si sceglie cosa registrare da un elenco, i nomi dei file
+  sono proposti da soli, alla fine c'e' un riepilogo. In italiano e in inglese.
+- btsrec non cambia: `btsrecGUI` lo avvia e lo ferma.
+
+Struttura (fase 0):
+
 - Struttura del progetto: `amiga/`, `host/`, `tests/`, `docs/`.
 - `Makefile` al posto di `build.sh`; il programma compilato va in `build/`.
 - `btsparse.py` e `btsvideo.py` diventano il pacchetto `btsrec` (`info` e `video`), con gli
@@ -51,7 +59,7 @@ Uso quotidiano (fase 4):
 
 Pacchetto (fase 5):
 
-- `make dist` crea `btsrec-0.5.lha` con programma, guida AmigaGuide in inglese, icone e strumenti
+- `make dist` crea `btsrec-VERSIONE.lha` con programma, guida AmigaGuide in inglese, icone e strumenti
   Python. Lo stesso codice da' sempre lo stesso archivio.
 - btsrec contiene la stringa per il comando `Version`.
 - Licenza GNU GPL versione 3 o successive. L'archivio contiene il sorgente completo e il testo

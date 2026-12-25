@@ -120,3 +120,24 @@ al massimo. Con la versione corretta, sempre su `Storage:`:
 | `synctest`, 25 fps | Immagine rispetto al suono da +3 a +40 ms (un fotogramma dura 40 ms) |
 | Cartella che non esiste | Messaggio e codice 20 |
 | Memoria e librerie dopo tutte le prove | `ahi.device` resta aperto una volta: e' voluto, per la patch lasciata da `overpatch` |
+
+## La finestra (`btsrecGUI`), 25.12.2026, stesso Vampire, MUI 5 (muimaster 21.227), in italiano
+
+| Prova | Risultato |
+|---|---|
+| Finestra `Say`, voce sintetica, stop con `ctrl alt r` | 9,9 s, 174 fotogrammi, 15 blocchi audio, nessuno perso; btsrecGUI non si vede nelle immagini |
+| Stop con il pulsante Ferma, dopo un secondo avvio di btsrecGUI | File completo, riepilogo giusto |
+| Durata 10 secondi; tutto lo schermo | Si ferma da sola; circa 5 immagini al secondo, e il riepilogo lo dice |
+| Titolo che cambia ogni secondo | La scelta resta, la ripresa parte |
+| Titolo ``a #? (b) 'c' 50% ~[x]`` | Trovata la finestra giusta, file `a-b-c-50-x-01.dat` |
+| Finestra chiusa durante la ripresa | File completo, il riepilogo dice perche' e' finita |
+| Disco pieno (`RAD:`) | "Ripresa salvata, ma finita prima", il nome proposto passa al successivo |
+| Nome gia' usato, anche dopo un cambio di cartella | Chiede se il nome e' scritto a mano, altrimenti prende il primo libero |
+| btsrec mancante; un altro btsrec in funzione | Messaggio chiaro |
+| Uscita durante la ripresa | Chiede; con `QUIT` da ARexx a finestra nascosta ferma, salva ed esce |
+| Selettore della cartella aperto | Non si registra e non si esce finche' non si chiude |
+| Avvio con `WBRun`, impostazioni ritrovate, menu | Funzionano; con queste preferenze MUI il menu si apre con il tasto destro sulla finestra |
+| Memoria, quattro aperture di fila | Circa 1,5 KB ogni volta, come un altro programma MUI |
+
+**Non provato.** MUI 3.8, i testi inglesi a video, uno schermo piccolo, un Amiga con la pila predefinita di 4 KB
+(il cambio di pila e' controllato solo nel codice compilato).
