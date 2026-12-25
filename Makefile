@@ -13,7 +13,7 @@ CFLAGS ?= -O1 -noixemul -m68020
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.6
+VERSION := 0.7
 DATE    := 25.12.2026
 
 BUILD   := build
@@ -41,7 +41,7 @@ $(BUILD)/%.o: %.c $(HEADERS) Makefile
 $(BUILD)/main.o: WARN += -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"'
 
 # La finestra MUI. I testi sono scritti in UTF-8, l'Amiga usa ISO 8859-1.
-GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o logic.o text.o) $(BUILD)/clock.o
+GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o text.o) $(BUILD)/clock.o
 $(BUILD)/btsrecGUI: $(GUI_OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui
 

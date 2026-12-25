@@ -142,3 +142,24 @@ al massimo. Con la versione corretta, sempre su `Storage:`:
 
 **Non provato.** MUI 3.8, i testi inglesi a video, uno schermo piccolo, un Amiga con la pila predefinita di 4 KB
 (il cambio di pila e' controllato solo nel codice compilato).
+
+## Area con il mouse (0.7), 25.12.2026, stesso Vampire, in italiano
+
+| Prova | Risultato |
+|---|---|
+| Area 220x250 disegnata da in basso a destra verso in alto a sinistra | 7,5 s, 150 fotogrammi, nessuno perso; il video coincide con quel punto dello schermo, senza scarto |
+| Area 182x12, solo il titolo di una finestra | Registrata, video corretto |
+| Tutto lo schermo da un angolo all'altro | Area 1280x720, compresi i bordi |
+| Clic senza trascinare | Non sceglie niente, si puo' riprovare |
+| Esc, tasto destro | Si torna indietro, scelta e riepilogo restano |
+| Disegnare di nuovo | Si vede il riquadro di prima |
+| Un'altra finestra si apre e si chiude sopra il disegno | Il disegno si completa da solo |
+| Un'altra finestra diventa attiva durante il trascinamento | Il trascinamento si annulla, si puo' ricominciare |
+| Secondo avvio di btsrecGUI durante il disegno | Il disegno si chiude, torna la finestra |
+| `QUIT` da ARexx durante il disegno | Esce, lo schermo resta pulito |
+| Ripresa di una finestra | Come prima |
+| Memoria, quattro disegni di fila | Circa 1,7 KB ogni volta, come nascondere e mostrare la finestra senza disegnare (2 KB) |
+| Pacchetto 0.7 estratto con LhA, avvio con `WBRun`, area disegnata e registrata | Funziona |
+
+**Non provato.** Uno schermo piu' grande del monitor, il cambio di risoluzione con un'area gia'
+disegnata (il controllo dell'area e' provato solo sul Mac), i testi inglesi a video.

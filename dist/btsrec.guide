@@ -33,10 +33,12 @@ To install it, copy the whole drawer to your hard disk. @{b}btsrecGUI@{ub} looks
 
 Start @{b}btsrecGUI@{ub} with a double click.
 
-1. Choose a window in the list, or the whole screen. The list follows what is open.
+1. Choose a window in the list, or the whole screen, or draw an area. The list follows what is open.
 2. Choose where to save. A free name is proposed, you can type another one.
-3. Press @{b}Record@{ub}. The window you chose comes to the front and btsrecGUI hides, so that it is not in the picture.
+3. Press @{b}Record@{ub}. A window you chose comes to the front and btsrecGUI hides, so that it is not in the picture.
 4. @{b}Ctrl Alt R@{ub} stops the recording. btsrecGUI comes back and tells what was recorded.
+
+@{b}Draw an area@{ub} hides btsrecGUI and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, btsrecGUI comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit btsrecGUI.
 
 If you forget the key, start btsrecGUI again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
 
@@ -99,7 +101,7 @@ FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/
 20  It did not work, the message says why. Also when the window, screen, area or hotkey does not exist.
 
 @{b}lost ... audio blocks and ... frames@{ub}
-The disk could not keep up. Record to a faster one, a smaller window or fewer frames. A single sound block over 1 MB is always lost.
+The disk could not keep up. Record to a faster one, or choose a smaller window or area, or fewer frames. A single sound block over 1 MB is always lost.
 
 @{b}ahi.device was patched by another program too@{ub}
 Another program changed ahi.device during the recording, so btsrec cannot take its own patch out. The patch does nothing any more, and a restart removes it. The next recording works as usual.

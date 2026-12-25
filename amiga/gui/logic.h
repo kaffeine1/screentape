@@ -9,15 +9,15 @@
 enum { ENGLISH, ITALIAN, LANGUAGES };
 
 enum Text {
-    T_WHAT, T_SCREEN, T_DRAWER, T_CHOOSE_DRAWER, T_NAME, T_QUALITY, T_LENGTH,
+    T_WHAT, T_SCREEN, T_AREA, T_DRAW, T_DRAWER, T_CHOOSE_DRAWER, T_NAME, T_QUALITY, T_LENGTH,
     T_LIGHT, T_SMOOTH, T_BEST,
     T_UNTIL_STOP, T_10_SEC, T_30_SEC, T_1_MIN, T_5_MIN, T_30_MIN,
-    T_RECORD, T_STOP, T_CHOOSE, T_READY, T_RECORDING, T_STOPPING,
+    T_RECORD, T_STOP, T_CHOOSE, T_DRAW_FIRST, T_DRAG, T_READY, T_RECORDING, T_STOPPING,
     T_SAVED, T_FACTS, T_WITH_SOUND, T_NO_SOUND, T_NOTHING_LOST, T_LOST, T_SLOW,
     T_FAILED, T_CUT_SHORT, T_CLOSE_REQUESTER, T_NO_ENGINE, T_NO_DRAWER, T_NO_NAME, T_WINDOW_GONE, T_NO_START,
     T_EXISTS, T_EXISTS_BUTTONS, T_QUIT_NOW, T_QUIT_BUTTONS,
     T_MENU_PROJECT, T_MENU_ABOUT, T_MENU_ABOUT_MUI, T_MENU_QUIT,
-    T_MENU_SETTINGS, T_MENU_MUI, T_ABOUT, T_DESCRIPTION, T_SCREEN_NAME, T_NO_MUI,
+    T_MENU_SETTINGS, T_MENU_MUI, T_ABOUT, T_DESCRIPTION, T_SCREEN_NAME, T_AREA_NAME, T_NO_MUI,
     TEXTS
 };
 
@@ -36,11 +36,23 @@ void next_base(char *name, int typed);
 /* Adds .dat unless it is there. size is the room in name. */
 void add_suffix(char *name, uint32_t size);
 
-/* The arguments of btsrec, with a line feed at the end. title is NULL for the whole
- * screen, and is taken literally, but any number matches where it has one: players and
+/* A part of the screen; width 0: none. */
+struct Area {
+    int16_t left, top, width, height;
+};
+#define AREA_MIN  16            /* less in both directions is a click, not a drag */
+#define AREA_THIN 4             /* less in one direction is only a line */
+/* Between two corners in any order, both included, cut at the edges of the screen. Returns 0
+ * if it is too small to be recorded. */
+int area_between(struct Area *a, int x1, int y1, int x2, int y2, int width, int height);
+/* Always true for none. */
+int area_fits(const struct Area *a, int width, int height);
+
+/* The arguments of btsrec, with a line feed at the end. title is NULL for the area,
+ * and without an area too it is the whole screen. The title is taken literally, but any number matches where it has one: players and
  * disks change theirs all the time. Returns 0 if there is not enough room. */
 int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint32_t fps,
-                 const char *title);
+                 const char *title, const struct Area *area);
 
 struct Result {
     uint32_t seconds, frames, frames_lost, blocks, blocks_lost;

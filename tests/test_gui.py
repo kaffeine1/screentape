@@ -100,6 +100,19 @@ class Gui(unittest.TestCase):
         self.assertEqual(self.call('command', 1000, 'RAM:a.dat', 10, 25, 'Say'),
                          '"RAM:a.dat" 10 25 WINDOW "Say"\n')
 
+    def test_area(self):
+        """Il riquadro tra due angoli, in qualunque ordine, resta nello schermo."""
+        for corners, area in (((100, 50, 419, 289), (100, 50, 320, 240)), ((419, 289, 100, 50), (100, 50, 320, 240)),
+                              ((100, 289, 419, 50), (100, 50, 320, 240)), ((-5, -9, 2000, 900), (0, 0, 1280, 720)),
+                              ((1264, 704, 5000, 5000), (1264, 704, 16, 16)),
+                              ((100, 100, 399, 111), (100, 100, 300, 12)), ((8, 9, 11, 99), (8, 9, 4, 91))):
+            with self.subTest(corners=corners):
+                words = read_args(self.call('area', *corners, 1280, 720))
+                self.assertEqual(words, ['RAM:a', '5', '20', 'LEFT', str(area[0]), 'TOP', str(area[1]),
+                                         'WIDTH', str(area[2]), 'HEIGHT', str(area[3])])
+        for click in (100, 100, 100, 100), (100, 100, 114, 114), (100, 100, 399, 102), (1278, 0, 5000, 99):
+            self.call('area', *click, 1280, 720, fails=True)
+
     def test_any_title_and_file_arrive(self):
         titles = ['Say', 'Work:  43% full, 1.2G free', 'a "b" *c* \'d\'', SPECIAL, 'x=y;z', "~(#?)",
                   'lungo ' * 40, '#' * 200, 'x' * 119 + '#', 'x' * 118 + '#', 'riga\nspezzata\x1b']

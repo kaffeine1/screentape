@@ -35,20 +35,24 @@ unsigned long __stack = 32768;
 extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
 
-enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN };
+enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN,
+       ID_DRAW, ID_SHOWN };
 
 struct Library *MUIMasterBase;
 
 static const char version[] __attribute__((used)) =
     "$VER: " TITLE " " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
-static Object *app, *win, *options, *list, *popup, *drawer, *name, *quality, *length, *status, *record, *stop;
+static Object *app, *win, *options, *list, *draw, *popup, *drawer, *name, *quality, *length, *status, *record, *stop;
 static struct DiskObject *icon;
 
 static struct Entry entries[MAX_WINDOWS], fresh[MAX_WINDOWS];
 static int entry_count;
 static struct Entry chosen;     /* the entry the user picked, valid if have_chosen */
 static BOOL have_chosen;
+
+static struct Area area;        /* what the user drew */
+static enum { NOT_DRAWING, HIDING, DRAWING } drawing;
 
 static BOOL recording, stopping, quitting;
 static BOOL has_summary;        /* the last result is shown: leave it there */
@@ -112,11 +116,16 @@ static void choose_language(void)
 
 /* ---- the list ---- */
 
+static BOOL area_missing(void)
+{
+    return have_chosen && chosen.is_area && !area.width;
+}
+
 /* What cannot be recorded now is greyed out. */
 static void update_gadgets(void)
 {
     set(options, MUIA_Disabled, recording);
-    set(record, MUIA_Disabled, recording || !have_chosen);
+    set(record, MUIA_Disabled, recording || !have_chosen || area_missing());
     set(stop, MUIA_Disabled, !recording || stopping);
 }
 
@@ -126,9 +135,30 @@ static int find_chosen(void)
 
     if (have_chosen)
         for (i = 0; i < entry_count; i++)
-            if (entries[i].window == chosen.window)        /* its title may change */
+            /* the title of a window may change */
+            if (entries[i].window == chosen.window && entries[i].is_area == chosen.is_area)
                 return i;
     return NO_ENTRY;
+}
+
+static void show_ready(void)
+{
+    show(text(area_missing() ? T_DRAW_FIRST : T_READY));
+    update_gadgets();
+}
+
+static void make_line(char *line, int i)
+{
+    const struct Entry *e = &entries[i];
+    const char *title = i == SCREEN_ENTRY ? text(T_SCREEN) : e->is_area ? text(T_AREA) : e->title;
+    char *p;
+
+    p = line + sprintf(line, "%.80s", title);
+    if (e->width)
+        sprintf(p, "  (%d x %d)", e->width, e->height);
+    for (p = line; *p; p++)
+        if ((UBYTE)*p < 32)             /* MUI would take it as a command */
+            *p = '?';
 }
 
 /* Reads the windows again; changes the list only if something is different. */
@@ -136,8 +166,17 @@ static void refresh_list(void)
 {
     static char line[120];
     int n = windows_read(fresh), old = entry_count, i;
-    char *p;
 
+    if (n) {
+        if (!area_fits(&area, fresh[SCREEN_ENTRY].width, fresh[SCREEN_ENTRY].height)) {
+            area.width = 0;             /* the screen has another size now */
+            if (area_missing())
+                show_ready();
+        }
+        fresh[AREA_ENTRY].is_area = TRUE;
+        fresh[AREA_ENTRY].width = area.width;
+        fresh[AREA_ENTRY].height = area.width ? area.height : 0;
+    }
     if (n == entry_count && !memcmp(fresh, entries, sizeof(*entries) * n))
         return;
     set(list, MUIA_List_Quiet, TRUE);
@@ -147,11 +186,7 @@ static void refresh_list(void)
         if (i < old && !memcmp(&fresh[i], &entries[i], sizeof(*entries)))
             continue;
         entries[i] = fresh[i];
-        sprintf(line, "%.80s  (%d x %d)", i ? entries[i].title : text(T_SCREEN),
-                entries[i].width, entries[i].height);
-        for (p = line; *p; p++)
-            if ((UBYTE)*p < 32)         /* MUI would take it as a command */
-                *p = '?';
+        make_line(line, i);
         if (i < old)
             DoMethod(list, MUIM_List_Remove, i);
         DoMethod(list, MUIM_List_InsertSingle, (ULONG)line, i);
@@ -206,14 +241,25 @@ static void propose_name_of_chosen(void)
 {
     char base[NAME_MAX_LEN + 1];
 
-    title_to_name(base, chosen.window ? chosen.title : text(T_SCREEN_NAME));
+    title_to_name(base, chosen.window ? chosen.title : text(chosen.is_area ? T_AREA_NAME : T_SCREEN_NAME));
     propose_name(*base ? base : "btsrec");
+}
+
+static void choose(int i)
+{
+    const char *n = (const char *)value(name, MUIA_String_Contents);
+
+    chosen = entries[i];
+    have_chosen = TRUE;
+    if (!*n || !strcmp(n, auto_name))           /* not a name the user typed */
+        propose_name_of_chosen();
+    has_summary = FALSE;
+    show_ready();
 }
 
 static void selected(void)
 {
     LONG i = (LONG)value(list, MUIA_List_Active);
-    const char *n = (const char *)value(name, MUIA_String_Contents);
 
     if (recording)
         return;
@@ -223,15 +269,59 @@ static void selected(void)
         if (have_chosen && !has_summary)
             show(text(T_CHOOSE));
         have_chosen = FALSE;
-    } else if (!have_chosen || find_chosen() != i) {
-        chosen = entries[i];
-        have_chosen = TRUE;
-        if (!*n || !strcmp(n, auto_name))       /* not a name the user typed */
-            propose_name_of_chosen();
-        show(text(T_READY));
-        has_summary = FALSE;
+        update_gadgets();
+    } else if (!have_chosen || find_chosen() != i)
+        choose(i);
+}
+
+static void come_back(void)
+{
+    struct Screen *s;
+
+    set(app, MUIA_Application_Iconified, FALSE);
+    if ((s = (struct Screen *)value(win, MUIA_Window_Screen)))
+        ScreenToFront(s);
+    DoMethod(win, MUIM_Window_ToFront);
+}
+
+/* ---- drawing an area ---- */
+
+static void start_drawing(void)
+{
+    if (recording || drawing != NOT_DRAWING)
+        return;
+    if (value(popup, MUIA_Popasl_Active)) {     /* it would be in the way */
+        tell(T_CLOSE_REQUESTER, NULL);
+        return;
     }
-    update_gadgets();
+    drawing = HIDING;
+    set(app, MUIA_Application_Iconified, TRUE);
+    clock_alarm(clock_rate / 2);        /* the windows behind ours need time to redraw */
+}
+
+static void stop_drawing(void)
+{
+    area_close();
+    drawing = NOT_DRAWING;
+    if (!quitting)
+        come_back();
+}
+
+static void poll_drawing(void)
+{
+    switch (area_poll(&area)) {
+    case AREA_DONE:
+        stop_drawing();
+        refresh_list();
+        if (entry_count) {
+            choose(AREA_ENTRY);
+            set(list, MUIA_List_Active, AREA_ENTRY);
+        }
+        break;
+    case AREA_CANCELLED:
+        stop_drawing();
+        break;
+    }
 }
 
 /* ---- recording ---- */
@@ -262,7 +352,7 @@ static void start_recording(void)
     const char *dir = (const char *)value(drawer, MUIA_String_Contents);
     const char *n = (const char *)value(name, MUIA_String_Contents);
 
-    if (recording || !have_chosen)
+    if (recording || drawing != NOT_DRAWING || !have_chosen || area_missing())
         return;
     if (!program) {
         tell(T_NO_ENGINE, NULL);
@@ -293,7 +383,7 @@ static void start_recording(void)
     }
     fps = fps_of[value(quality, MUIA_Cycle_Active)];
     if (!make_command(arguments, sizeof(arguments), path, seconds_of[value(length, MUIA_Cycle_Active)],
-                      fps, chosen.window ? chosen.title : NULL)) {
+                      fps, chosen.window ? chosen.title : NULL, chosen.is_area ? &area : NULL)) {
         tell(T_NO_NAME, n);
         return;
     }
@@ -368,19 +458,24 @@ static void finished(const struct EngineEnd *end)
     has_summary = TRUE;
     update_gadgets();
     if (!quitting) {
-        set(app, MUIA_Application_Iconified, FALSE);
-        DoMethod(win, MUIM_Window_ToFront);
+        come_back();
         refresh_list();
     }
 }
 
-/* Once a second. */
+/* Once a second, and when it is time to draw. */
 static void tick(void)
 {
     char line[120];
     ULONG s;
 
-    if (value(win, MUIA_Window_Open)) {
+    if (drawing == HIDING) {
+        drawing = DRAWING;
+        if (!area_open(&area)) {
+            stop_drawing();
+            tell(T_NO_START, NULL);
+        }
+    } else if (value(win, MUIA_Window_Open)) {
         if (!recording)
             refresh_list();
         else if (!stopping) {
@@ -456,6 +551,7 @@ static BOOL build(void)
                             MUIA_List_DestructHook, MUIV_List_DestructHook_String,
                         End),
                     End),
+                    Child, (ULONG)(draw = button(T_DRAW)),
                     Child, (ULONG)(ColGroup(2),
                         Child, (ULONG)Label2(text(T_DRAWER)),
                         Child, (ULONG)(popup = PopaslObject,
@@ -516,6 +612,10 @@ static BOOL build(void)
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_AGAIN);
     DoMethod(list, MUIM_Notify, MUIA_List_Active, MUIV_EveryTime,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_SELECT);
+    DoMethod(app, MUIM_Notify, MUIA_Application_Iconified, FALSE,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_SHOWN);
+    DoMethod(draw, MUIM_Notify, MUIA_Pressed, FALSE,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_DRAW);
     DoMethod(record, MUIM_Notify, MUIA_Pressed, FALSE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_RECORD);
     DoMethod(stop, MUIM_Notify, MUIA_Pressed, FALSE,
@@ -566,8 +666,14 @@ static void handle(ULONG id)
         selected();
         break;
     case ID_AGAIN:              /* started a second time */
-        set(app, MUIA_Application_Iconified, FALSE);
-        DoMethod(win, MUIM_Window_ToFront);
+        come_back();
+        break;
+    case ID_DRAW:
+        start_drawing();
+        break;
+    case ID_SHOWN:              /* from Exchange, or by ID_AGAIN */
+        if (drawing != NOT_DRAWING)
+            stop_drawing();
         break;
     case ID_ABOUT:
         tell(T_ABOUT, VERSION);
@@ -590,13 +696,15 @@ static void loop(void)
         handle(DoMethod(app, MUIM_Application_NewInput, (ULONG)&sigs));
         if (!sigs || may_leave())
             continue;
-        sigs = Wait(sigs | engine_signal | clock_signal | SIGBREAKF_CTRL_C);
+        sigs = Wait(sigs | engine_signal | clock_signal | area_signal | SIGBREAKF_CTRL_C);
         if (sigs & SIGBREAKF_CTRL_C) {
             quitting = TRUE;
             stop_recording();
         }
         if ((sigs & engine_signal) && engine_poll(&end))
             finished(&end);
+        if (sigs & area_signal)
+            poll_drawing();
         if (sigs & clock_signal)
             tick();
     }
@@ -632,6 +740,7 @@ int main(void)
             rc = RETURN_OK;
         }
     }
+    area_close();
     if (app)
         MUI_DisposeObject(app);
     if (icon)

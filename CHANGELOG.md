@@ -2,6 +2,11 @@
 
 ## Non rilasciato
 
+Area con il mouse (0.7):
+
+- In `btsrecGUI` il pulsante "Disegna un'area..." fa scegliere con il mouse la parte di schermo da
+  registrare. Il registratore non cambia: riceve `LEFT TOP WIDTH HEIGHT`.
+
 Finestra (0.6):
 
 - Nuovo programma `btsrecGUI`, con MUI: si sceglie cosa registrare da un elenco, i nomi dei file

@@ -22,7 +22,7 @@ Sul Mac, compilare (crea `build/btsrec` e `build/btsrecGUI`):
     make
 
 Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `btsrecGUI`, scegliere
-una finestra dell'elenco o tutto lo schermo, premere Registra. btsrecGUI si nasconde; `ctrl alt r`
+una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere Registra. btsrecGUI si nasconde; `ctrl alt r`
 ferma la ripresa e lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di
 nuovo: torna con il pulsante Ferma. Il programma `btsrec` deve stare nella stessa cartella, o in `C:`.
 

@@ -6,19 +6,32 @@
 
 #include <exec/types.h>
 #include <intuition/intuition.h>
+#include "logic.h"
 
 /* windows.c: what can be recorded on the default public screen */
 #define MAX_WINDOWS 64
+enum { SCREEN_ENTRY, AREA_ENTRY, FIRST_WINDOW };       /* places in the list */
 struct Entry {
-    struct Window *window;      /* only compared; NULL for the whole screen */
+    struct Window *window;      /* only compared; NULL for the screen and the area */
+    BOOL is_area;
     WORD width, height;
     char title[160];            /* longer than the pattern that make_command() makes */
 };
-/* The screen comes first. Returns the number of entries, 0 without a screen. */
+/* The screen comes first, then the place for the area, which stays empty. Returns the number
+ * of entries, 0 without a screen. */
 int  windows_read(struct Entry *list);
 /* Brings it to the front, makes it active and reads its title again. FALSE if it has been
  * closed. */
 BOOL windows_front(struct Entry *e);
+
+/* area.c: the user draws an area of the default public screen with the mouse */
+extern ULONG area_signal;       /* signal mask: call area_poll(). 0 while it is closed */
+enum { AREA_NOTHING, AREA_DONE, AREA_CANCELLED };
+/* Takes a picture of the screen: our own windows must be gone. Shows the old area if its
+ * width is not 0. FALSE: not enough memory. */
+BOOL area_open(const struct Area *old);
+int  area_poll(struct Area *a);         /* changes a only with AREA_DONE */
+void area_close(void);                  /* harmless when it is not open */
 
 /* engine.c: runs btsrec in a process of its own */
 extern ULONG engine_signal;     /* signal mask: call engine_poll() */

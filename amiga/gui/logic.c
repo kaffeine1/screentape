@@ -110,6 +110,31 @@ void add_suffix(char *name, uint32_t size)
         strcat(name, ".dat");
 }
 
+/* ---- areas ---- */
+
+static int clamp(int n, int size)
+{
+    return n < 0 ? 0 : n >= size ? size - 1 : n;
+}
+
+int area_between(struct Area *a, int x1, int y1, int x2, int y2, int width, int height)
+{
+    x1 = clamp(x1, width);
+    x2 = clamp(x2, width);
+    y1 = clamp(y1, height);
+    y2 = clamp(y2, height);
+    a->left = x1 < x2 ? x1 : x2;
+    a->top = y1 < y2 ? y1 : y2;
+    a->width = (x1 < x2 ? x2 - x1 : x1 - x2) + 1;
+    a->height = (y1 < y2 ? y2 - y1 : y1 - y2) + 1;
+    return (a->width >= AREA_MIN || a->height >= AREA_MIN) && a->width >= AREA_THIN && a->height >= AREA_THIN;
+}
+
+int area_fits(const struct Area *a, int width, int height)
+{
+    return !a->width || (a->left + a->width <= width && a->top + a->height <= height);
+}
+
 /* ---- arguments ---- */
 
 /* Inside quotes ReadArgs() takes '*' as an escape. */
@@ -121,7 +146,7 @@ static void put_quoted(struct Out *o, char c)
 }
 
 int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint32_t fps,
-                 const char *title)
+                 const char *title, const struct Area *area)
 {
     struct Out o = out_open(out, size);
     uint32_t used = 0;
@@ -160,6 +185,15 @@ int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint
             used += 1 + special;
         }
         put_char(&o, '"');
+    } else if (area) {
+        put_text(&o, " LEFT ");
+        put_number(&o, area->left);
+        put_text(&o, " TOP ");
+        put_number(&o, area->top);
+        put_text(&o, " WIDTH ");
+        put_number(&o, area->width);
+        put_text(&o, " HEIGHT ");
+        put_number(&o, area->height);
     }
     put_char(&o, '\n');
     return !o.full;

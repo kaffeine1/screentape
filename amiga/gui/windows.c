@@ -22,13 +22,13 @@ int windows_read(struct Entry *list)
     struct Task *me = FindTask(NULL);
     struct Window *w;
     ULONG lock;
-    int n = 1;
+    int n = FIRST_WINDOW;
 
     if (!s)
         return 0;
     memset(list, 0, sizeof(*list) * MAX_WINDOWS);
-    list[0].width = s->Width;
-    list[0].height = s->Height;
+    list[SCREEN_ENTRY].width = s->Width;
+    list[SCREEN_ENTRY].height = s->Height;
     lock = LockIBase(0);
     Forbid();                   /* the titles belong to other programs */
     for (w = s->FirstWindow; w && n < MAX_WINDOWS; w = w->NextWindow) {

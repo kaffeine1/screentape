@@ -88,7 +88,8 @@ terminare il programma senza pulizia.
 | `amiga/gui/main.c` | La finestra MUI e il ciclo degli eventi |
 | `amiga/gui/engine.c` | Avvia btsrec in un processo proprio, lo ferma, raccoglie il risultato |
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
-| `amiga/gui/logic.c` | Nomi, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
+| `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
+| `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
 | `amiga/gui/text.c`, `messages.inc` | Testi in inglese e italiano |
 
 - **Il registratore resta un programma a parte.** `btsrecGUI` lo carica e lo esegue con
@@ -99,6 +100,11 @@ terminare il programma senza pulizia.
   si traducono gli avvisi e gli errori; un test controlla che non ne manchi nessuno.
 - **MUI registra una commodity con il titolo del programma.** Non puo' essere `btsrec`, o il
   registratore direbbe di essere gia' in funzione.
+- **L'area si disegna su una copia dello schermo**, in una finestra senza bordi grande come lo
+  schermo. Disegnare direttamente sullo schermo vorrebbe dire bloccare i layer, e quindi gli altri
+  programmi, finche' l'utente non ha finito. Il riquadro ha una linea scura e una chiara: con il
+  disegno invertito (`COMPLEMENT`) sparirebbe sul grigio medio. btsrecGUI continua a rispondere
+  mentre si disegna, quindi un secondo avvio, Exchange o `QUIT` da ARexx funzionano.
 - I titoli arrivano a `WINDOW` come schema AmigaDOS con i caratteri speciali protetti. Lo schema
   e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
   titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;

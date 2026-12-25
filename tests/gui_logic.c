@@ -24,8 +24,24 @@ int main(int argc, char **argv)
         add_suffix(strcpy(buf, argv[3]), (uint32_t)atoi(argv[4]));
     else if (!strcmp(what, "command")) {
         if (!make_command(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5]),
-                          (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL))
+                          (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL, NULL))
             return 1;
+    } else if (!strcmp(what, "area")) {         /* x1 y1 x2 y2 width height */
+        struct Area a;
+        int n[6], i, ok;
+        for (i = 0; i < 6; i++)
+            n[i] = atoi(argv[3 + i]);
+        ok = area_between(&a, n[0], n[1], n[2], n[3], n[4], n[5]);
+        if (!area_fits(&a, n[4], n[5]) || area_fits(&a, a.left + a.width - 1, n[5])
+            || area_fits(&a, n[4], a.top + a.height - 1))
+            return 3;
+        a.width = 0;                            /* none: fits everywhere */
+        if (!area_fits(&a, 1, 1))
+            return 3;
+        area_between(&a, n[0], n[1], n[2], n[3], n[4], n[5]);
+        if (!ok)
+            return 1;
+        make_command(buf, sizeof(buf), "RAM:a", 5, 20, NULL, &a);
     } else if (!strcmp(what, "report"))
         make_report(buf, (uint32_t)atoi(argv[3]), argv[4]);
     else if (!strcmp(what, "result")) {
