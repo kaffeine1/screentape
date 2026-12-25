@@ -39,3 +39,12 @@ Audio completo (fase 3):
 - `btsrec video` monta tutta la ripresa o la parte tra `--start` e `--end`, con finestre di
   qualunque misura. Il nuovo comando `btsrec audio` scrive solo il WAV.
 - `BTS2` registra anche l'indirizzo della richiesta e la porta di risposta.
+
+Uso quotidiano (fase 4):
+
+- `WINDOW` sceglie la finestra dal titolo, `LEFT TOP WIDTH HEIGHT` un'area, `PUBSCREEN` lo
+  schermo. Senza niente si riprende tutto lo schermo: per la finestra di prima serve
+  `WINDOW Say`.
+- La finestra viene seguita quando si sposta; se si chiude, la ripresa finisce.
+- btsrec e' una commodity: `ctrl alt r` (o `HOTKEY`) ferma la ripresa e, con `WAIT`, la avvia.
+- `SECONDS` e `FPS` sono facoltativi.

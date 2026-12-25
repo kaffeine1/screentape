@@ -6,6 +6,7 @@ I programmi di prova si compilano con `make amiga-tests`:
   d'uno durante una ripresa, poi `tests/amiga/check_stress.py RIPRESA ID...` controlla che
   nessun blocco sia mescolato.
 - `movewin SECONDS ROWS`: finestra "Say" con una barra in movimento, alta `ROWS` righe.
+- `walkwin`: finestra "Walk" che si sposta, rimpicciolisce e si chiude.
 - `synctest COUNT`: lampi e bip simultanei; `tests/amiga/check_sync.py VIDEO.mp4` ne misura la
   distanza nel video montato.
 - `overpatch SECONDS`: modifica `BeginIO` di ahi.device sopra btsrec e poi la rimette.
@@ -57,3 +58,22 @@ Con blocchi di soli 68 ms AHI ne accettava uno ogni 140 ms: le pause che si vedo
 vere. Il ritardo tra AHI e l'altoparlante non e' misurato.
 
 **Non provato.** Macchine 68040/060, schermi a 15/16 bit, audio a 32 bit da un programma vero.
+
+## Fase 4, 25.12.2026, stesso Vampire
+
+| Prova | Risultato |
+|---|---|
+| `WINDOW w#?k` su `walkwin` | Seguita mentre si sposta; rimpicciolita, il resto e' nero; alla chiusura il file e' completo, codice 0 |
+| Area di 100x50 | 60 fotogrammi in 3 s |
+| Schermo intero 1280x720 | 25 fotogrammi in 5 s, fino a 251 ms l'uno |
+| Titolo, schermo, area o tasto sbagliati | Messaggio e codice 20, nessun file |
+| `WINDOW` insieme a un'area | Messaggio e codice 10 |
+| Secondo btsrec | Rifiutato, codice 20 |
+| `WAIT` e `ctrl alt r` due volte | Parte e si ferma; 15 blocchi audio integri |
+| 20 riprese di un secondo | Nessuna libreria lasciata aperta, meno di 2 KB in meno |
+
+La prima versione lasciava `dos.library` aperta una volta per ripresa: `CxBase` e' la variabile che
+libnix usa per chiudere le librerie, e btsrec la azzerava.
+
+**Non provato.** Remove, Disable ed Enable da Exchange, `PUBSCREEN` con uno schermo diverso dal
+Workbench, finestre in parte fuori dallo schermo.

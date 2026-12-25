@@ -5,7 +5,8 @@
 | `amiga/src/main.c` | Argomenti, ciclo di ripresa, salvataggio, ordine di chiusura |
 | `amiga/src/audio.c` | Copia dei `CMD_WRITE` di ahi.device |
 | `amiga/src/patch.c`, `stub.s` | Patch di `BeginIO()` e sua rimozione |
-| `amiga/src/video.c`, `cgx.s` | Ricerca e lettura della finestra |
+| `amiga/src/video.c`, `cgx.s` | Ricerca e lettura di finestra, area o schermo |
+| `amiga/src/hotkey.c` | Commodity: tasto rapido ed Exchange |
 | `amiga/src/clock.c` | EClock comune ad audio e video, sveglia per i fotogrammi |
 | `amiga/src/writer.c` | Scrittura su disco durante la ripresa |
 | `common/ring.c` | Buffer circolare tra ripresa e disco |

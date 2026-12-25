@@ -40,17 +40,32 @@ int  audio_start(void);         /* returns a PATCH_ code */
 void audio_close(void);
 
 /* video.c */
+struct Source {                 /* what to record; all zero: the whole screen */
+    const char *pubscreen;      /* NULL: the default public screen */
+    const char *window;         /* AmigaDOS pattern for the title, or NULL */
+    LONG left, top;             /* area on the screen, when there is no window */
+    LONG width, height;         /* 0: up to the edge */
+};
 struct Video {
     struct Screen *screen;
-    WORD  x, y, w, h;
+    struct Window *window;      /* only compared, never read outside LockIBase() */
+    LONG  x, y;                 /* place on the screen, can be partly outside */
+    WORD  w, h;                 /* fixed for the whole recording */
     UBYTE *cur, *prev;
-    ULONG frame_max;
+    ULONG size, frame_max;
     ULONG frames, lost;         /* taken, and skipped because the ring was full */
 };
 extern struct ring video_ring;
-const char *video_open(struct Video *v, const char *title, ULONG bytes); /* NULL or error */
-void video_frame(struct Video *v);
+const char *video_open(struct Video *v, const struct Source *src, ULONG bytes); /* NULL or error */
+BOOL video_frame(struct Video *v);      /* FALSE when the window has been closed */
 void video_close(struct Video *v);
+
+/* hotkey.c */
+enum { HOTKEY_NONE, HOTKEY_PRESSED, HOTKEY_QUIT };
+extern ULONG hotkey_signal;     /* signal mask, 0 without a hotkey */
+const char *hotkey_open(const char *key);       /* NULL or error */
+int  hotkey_poll(void);
+void hotkey_close(void);
 
 /* writer.c: writes the rings to the file while recording goes on */
 extern ULONG writer_signal;     /* signal mask, 0 when no write is running */

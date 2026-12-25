@@ -11,7 +11,7 @@ PYTHON ?= python3
 
 BUILD   := build
 HEADERS := amiga/include/btsrec.h amiga/include/ahireq.h common/bts2.h common/ring.h common/bytes.h
-OBJS    := $(addprefix $(BUILD)/,main.o audio.o video.o clock.o patch.o writer.o bts2.o ring.o \
+OBJS    := $(addprefix $(BUILD)/,main.o audio.o video.o clock.o patch.o writer.o hotkey.o bts2.o ring.o \
              stub.o cgx.o)
 
 vpath %.c amiga/src common
@@ -50,7 +50,7 @@ $(BUILD)/test_patch: $(M68K_TEST)
 	$(GCC) $(CFLAGS) -nostartfiles -o $@ $(M68K_TEST)
 
 # Programmi per le prove su un Amiga vero (docs/prove-hardware.md).
-AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest)
+AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest walkwin)
 amiga-tests: $(AMIGA_TESTS)
 
 $(AMIGA_TESTS): $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
