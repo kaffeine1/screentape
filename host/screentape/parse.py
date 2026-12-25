@@ -7,7 +7,7 @@ from typing import NamedTuple
 
 from .mix import sound_end
 
-BROKEN = 'ripresa danneggiata'
+BROKEN = 'damaged recording'
 
 
 class AudioBlock(NamedTuple):
@@ -50,7 +50,7 @@ class Recording:
             for y, x, px in u.rows:
                 at = y * stride + x * 3
                 if y >= self.height or x * 3 + len(px) > stride:
-                    raise ValueError(f'{BROKEN}: riga fuori dall\'immagine')
+                    raise ValueError(f'{BROKEN}: a row outside the picture')
                 cur[at:at + len(px)] = px
             yield u.time, bytes(cur)
 
@@ -88,7 +88,7 @@ def _load1(d):
 def _load2(d):
     _, version, width, height, eclock = struct.unpack_from('>5I', d)
     if version != 2:
-        raise ValueError(f'versione {version} del formato BTS2 non gestita')
+        raise ValueError(f'version {version} of the BTS2 format is not supported')
     rec = Recording(width, height, version=2, complete=False)
     i = 32
     while i + 8 <= len(d):
@@ -129,7 +129,7 @@ def _unpack(d, width):
             out += bytes(d[i + 1:i + 4]) * (c - 126)
             i += 4
     if len(out) != width * 3:
-        raise ValueError(f'{BROKEN}: riga compressa di lunghezza sbagliata')
+        raise ValueError(f'{BROKEN}: a packed row of the wrong length')
     return bytes(out)
 
 
@@ -150,13 +150,13 @@ class Rows:
         d, i = self.d, 0
         for _ in range(self.n):
             if i + 8 > len(d):
-                raise ValueError(f'{BROKEN}: fotogramma incompleto')
+                raise ValueError(f'{BROKEN}: an incomplete frame')
             y, x, w, packed = struct.unpack_from('>4H', d, i)
             i += 8
             size = packed or w * 3
             px = d[i:i + size]
             if len(px) != size:
-                raise ValueError(f'{BROKEN}: fotogramma incompleto')
+                raise ValueError(f'{BROKEN}: an incomplete frame')
             yield y, x, _unpack(px, w) if packed else px
             i += _align(size, 4)
 
@@ -174,8 +174,8 @@ def load(path):
             try:
                 rec = read(d)
             except (struct.error, ZeroDivisionError):
-                raise ValueError(f'{path}: {BROKEN} o incompleta') from None
+                raise ValueError(f'{path}: {BROKEN}, or incomplete') from None
             if not (0 < rec.width < 32768 and 0 < rec.height < 32768):
-                raise ValueError(f'{path}: {BROKEN}: immagine di {rec.width}x{rec.height}')
+                raise ValueError(f'{path}: {BROKEN}: a picture of {rec.width}x{rec.height}')
             return rec
-    raise ValueError(f'{path}: non e\' una ripresa di ScreenTape')
+    raise ValueError(f'{path}: not a recording of ScreenTape')

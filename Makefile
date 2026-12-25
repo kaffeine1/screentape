@@ -31,7 +31,7 @@ vpath %.s amiga/src
 # Prova della patch su un 68040 emulato: codice vero, exec.library imitata.
 M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio.o bts2.o ring.o)
 
-.PHONY: all check test clean amiga-tests dist app catalogs
+.PHONY: all check test clean amiga-tests dist aminet app catalogs
 
 all: $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape catalogs
 
@@ -147,6 +147,7 @@ endif
 # Con il sorgente completo, come chiede la GPL. Fuori riprese, video e appunti privati; i test
 # che usano la ripresa in tests/samples si saltano da soli.
 PACK   := $(BUILD)/pack
+NOTES  := docs/analisi.md docs/disco-maxtransfer.md
 SOURCE := Makefile README.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/ScreenTape-$(VERSION).lha
@@ -154,7 +155,7 @@ dist: all
 	cp -R $(CATALOGS) $(PACK)/ScreenTape/Catalogs
 	rm $(PACK)/ScreenTape/Catalogs/.done
 	cp $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape COPYING $(PACK)/ScreenTape/
-	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' \
+	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' $(NOTES:%=! -path %) \
 	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
 	  while read f; do mkdir -p $(PACK)/ScreenTape/source/`dirname $$f` && cp $$f $(PACK)/ScreenTape/source/$$f; done
 	sed 's/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g' dist/ScreenTape.guide > $(PACK)/ScreenTape/ScreenTape.guide
@@ -162,6 +163,16 @@ dist: all
 	$(PYTHON) dist/mkicon.py tool $(PACK)/ScreenTape/ScreenTape.info
 	$(PYTHON) dist/mkicon.py drawer $(PACK)/ScreenTape.info
 	$(PYTHON) dist/mklha.py $(BUILD)/ScreenTape-$(VERSION).lha $(DATE) $(PACK)
+
+# I due file da caricare su Aminet, che non vuole la versione nel nome. L'indirizzo diventa
+# pubblico: non sta nel sorgente, si da' con make aminet EMAIL=nome@dominio
+AMINET := $(BUILD)/aminet
+aminet: dist
+	rm -rf $(AMINET)
+	mkdir -p $(AMINET)
+	cp $(BUILD)/ScreenTape-$(VERSION).lha $(AMINET)/ScreenTape.lha
+	sed 's/@VERSION@/$(VERSION)/; s/@EMAIL@/$(or $(EMAIL),MISSING)/' dist/ScreenTape.readme > $(AMINET)/ScreenTape.readme
+	@$(if $(EMAIL),,echo "Manca l'indirizzo di chi carica: make aminet EMAIL=nome@dominio")
 
 # L'app per il Mac, per Apple Silicon e Intel. Firmata solo per questo computer: su un altro Mac
 # la prima volta va autorizzata a mano.

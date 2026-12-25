@@ -1,6 +1,8 @@
 # Modifiche
 
-## Non rilasciato
+## 0.11 (25.12.2026), prima versione pubblica
+
+- `make aminet` prepara i due file per Aminet; l'archivio ora e' compresso (720 KB invece di 2,1 MB).
 
 Lingue (0.11):
 

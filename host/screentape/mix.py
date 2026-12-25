@@ -127,7 +127,7 @@ def segments(audio, quiet=False):
             _wait_for_the_unknown(s)
         _measure_speed(s)
     if skipped and not quiet:
-        print(f'attenzione: {skipped} blocchi audio di tipo sconosciuto ignorati', file=sys.stderr)
+        print(f'warning: {skipped} audio blocks of an unknown type left out', file=sys.stderr)
     return segs
 
 

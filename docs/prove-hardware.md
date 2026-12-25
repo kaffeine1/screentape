@@ -113,8 +113,8 @@ normale (`tests/amiga/bigwrite.c`, 200000 byte, rilettura e confronto):
 | `Storage:` | 126976 | giusto |
 | `Storage:` | 200000 | 143872 byte sbagliati, dal byte 1024 |
 
-La causa e' il `MaxTransfer` di quella partizione, troppo alto per `2nd.scsi.device`: vedi
-[disco-maxtransfer.md](disco-maxtransfer.md). btsrec ora scrive a pezzi di 64 KB
+La causa e' il `MaxTransfer` di quella partizione, troppo alto per `2nd.scsi.device`
+(rimedio: `MaxTransfer` a `0x1FE00`). btsrec ora scrive a pezzi di 64 KB
 al massimo. Con la versione corretta, sempre su `Storage:`:
 
 | Prova | Risultato |
@@ -225,8 +225,15 @@ pixel, uno schermo 640x480 vero.
 Le lingue diverse dall'italiano si sono viste con una versione di prova che prende la lingua da una
 variabile: le preferenze Locale di quell'Amiga non sono state toccate.
 
-Durante queste prove l'Amiga si e' bloccata due volte, senza guru, entro un secondo da una richiesta
-`amiga_screenshot(window=...)` di Amigent 1.9.0. Con le foto a schermo intero, tutti gli avvii e le
-riprese successivi sono andati bene. La causa e' sospettata li', non dimostrata.
+Durante queste prove l'Amiga si e' bloccata due volte, senza guru, mentre uno strumento di controllo
+remoto fotografava una finestra. La causa non e' nota; tutti gli avvii e le riprese successivi sono
+andati bene.
 
 **Non provato.** La lettura di un madrelingua; polacco e russo con i loro font e la loro tastiera.
+
+## Pacchetto per Aminet (0.11, 25.12.2026)
+
+`build/aminet/ScreenTape.lha`, compresso con `dist/lh5.py`, aperto con il LhA del Vampire: i file
+nella cartella estratta sono tutti identici a quelli di partenza. Da li': avvio come dal Workbench,
+finestra in italiano, guida, ripresa di 4 s dell'orologio (88 immagini, nessuna persa) e video MP4.
+Senza suono: l'audio era stato provato con il pacchetto precedente della 0.11.

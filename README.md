@@ -80,7 +80,7 @@ a tre quarti della durata della ripresa; lo schermo intero a 1280x720 poco meno 
 
 Oppure sul Mac, molto piu' in fretta: si trascina la ripresa nella finestra di `ScreenTapeVideo.app` e il file MP4
 compare accanto al file `.dat`. Non serve altro. L'app (macOS 13 o successivo, Apple Silicon e
-Intel) si crea con `make app` in `build/`; bastano gli strumenti da riga di comando di Apple. E'
+Intel) si crea con `make app` in `build/`; servono gli strumenti da riga di comando di Apple e Python 3 con numpy. E'
 firmata solo per il Mac che la compila: su un altro, la prima volta, macOS la blocca e va
 autorizzata in Impostazioni di Sistema, Privacy e sicurezza.
 
@@ -100,6 +100,7 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
     make dist     archivio build/ScreenTape-VERSIONE.lha con guida e icone
+    make aminet   build/aminet/: i due file da caricare su Aminet (EMAIL=nome@dominio)
     make app      build/ScreenTapeVideo.app, l'app per il Mac
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
@@ -113,8 +114,9 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - `dist/`: guida AmigaGuide, icone e archivio
 - `mac/`: l'app per il Mac, in Swift
 - `host/screentape/`: gli strumenti da riga di comando, in Python
-- `tests/`: i test; `tests/samples/natale.dat` e' la ripresa originale
-- `docs/`: [formato del file](docs/formato.md), [analisi e piano](docs/analisi.md)
+- `tests/`: i test; quelli che usano la ripresa originale `tests/samples/natale.dat`, che non e'
+  nell'archivio, si saltano da soli
+- `docs/`: [formato del file](docs/formato.md), [come e' fatto](docs/architettura.md)
 
 ## Limiti
 
@@ -123,6 +125,8 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - Cattura quello che c'e' in quel rettangolo dello schermo, anche finestre sopra.
 - Serve cybergraphics.library: niente schermi AGA/ECS, ne' a 256 colori o meno. Solo schermi
   pubblici.
+- Il puntatore del mouse di solito non si vede nel video: quasi tutte le schede grafiche lo mostrano
+  a parte, fuori dallo schermo letto.
 - Tutto lo schermo e' molto da leggere: sul Vampire a 1280x720 circa 4 fotogrammi al secondo.
   Una finestra di 400x300 ne regge piu' di 20.
 - Vede solo chi usa ahi.device con `CMD_WRITE`: non chi usa l'interfaccia a basso livello

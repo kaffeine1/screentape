@@ -37,7 +37,7 @@ The window speaks the language you chose in the Locale preferences, if the drawe
 Start @{b}ScreenTape@{ub} with a double click.
 
 1. Choose a window or the whole screen in the list, or press @{b}Draw an area with the mouse@{ub}: the area then stands in the list too, already chosen. The list follows what is open.
-2. Choose where to save. A free name is proposed, you can type another one.
+2. Choose where to save; at first this is the drawer of ScreenTape. A free name is proposed, you can type another one.
 3. Press @{b}Record@{ub}. A window you chose comes to the front and ScreenTape hides, so that it is not in the picture.
 4. @{b}Ctrl Alt R@{ub} stops the recording. ScreenTape comes back and tells what was recorded.
 5. The MP4 video is made at once, beside the recording. A bar takes the place of the Record button and shows how long it takes. @{b}Stop@{ub} ends it; the recording is kept.
@@ -128,7 +128,7 @@ On a Vampire a window of 400x300 takes half to three quarters of the length of t
 
 It can be made on another computer too:
 
-@{b}On a Mac@{ub} with macOS 13 or later there is a small app: drop the recording on its window and the MP4 video appears beside it. To build it, copy the drawer @{b}source@{ub} there and type @{b}make app@{ub}. This needs the command line tools of Apple and Python 3.
+@{b}On a Mac@{ub} with macOS 13 or later there is a small app: drop the recording on its window and the MP4 video appears beside it. To build it, copy the drawer @{b}source@{ub} there and type @{b}make app@{ub}. This needs the command line tools of Apple and Python 3 with numpy.
 
 @{b}With Python:@{ub} the drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
 
@@ -143,10 +143,13 @@ The sound of all programs is mixed into one stereo track. If a recording was cut
 @NODE Limits "Limits"
 
 - No AGA or ECS screens, no screens with 256 colours or less, and public screens only.
+- The window offers only the default public screen, normally Workbench. For another one use PUBSCREEN in the Shell, see @{"Arguments" LINK Args}.
+- The mouse pointer is normally not in the picture: most graphics cards show it apart from the screen.
 - It records what is visible there, other windows in front too.
 - A whole screen is a lot to read: about 4 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
 - Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
 - A program can send its sound in blocks of up to 1 MB, larger ones are lost.
+- A recording of moving pictures can become very large. One over 2 GB can only be made into a video on another computer.
 - Only one screentape-rec can run at a time.
 @ENDNODE
 
@@ -159,6 +162,8 @@ This program is free software: you can redistribute it and/or modify it under th
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
 @{b}screentape-mp4@{ub} also contains two libraries of others: vo-aacenc, Copyright 2003-2010 VisualOn, under the Apache License 2.0 (see source/mp4/vo-aacenc/COPYING and NOTICE), and minih264 by lieff, CC0. What was changed in them is in source/mp4/README.md.
+
+The window of ScreenTape uses MUI, MagicUserInterface, written by Stefan Stuntz. MUI is not included: it is on Aminet, util/libs/mui38usr.lha.
 
 The licence of ScreenTape is in the file COPYING, the complete source in the drawer source.
 @ENDNODE

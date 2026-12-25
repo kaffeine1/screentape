@@ -1,0 +1,86 @@
+Short:        Record windows + AHI sound, make MP4
+Kurz:         Fenster + AHI-Ton aufnehmen, als MP4
+Author:       Michele Dipace
+Uploader:     Michele Dipace <@EMAIL@>
+Type:         gfx/misc
+Version:      @VERSION@
+Architecture: m68k-amigaos >= 3.0.0
+Requires:     util/libs/mui38usr.lha, driver/audio/ahiusr_4.18.lha, 68020+
+
+ScreenTape records a window, an area or a whole screen, together with the
+sound that programs send to AHI, while the Amiga keeps working. Then it makes
+an MP4 video of it (H.264 and AAC) that plays on any computer or phone. All of
+this happens on the Amiga: no PC, no video grabber.
+
+
+HOW IT WORKS
+
+ 1. Double click ScreenTape and choose a window or the screen in the list, or
+    draw an area with the mouse.
+ 2. Press Record. ScreenTape hides, so that it is not in the picture.
+ 3. Ctrl Alt R stops the recording. The MP4 video is made at once.
+
+- Sound and pictures share one clock, so they stay together.
+- The sound of all programs that play through AHI is mixed into one track.
+- The recording goes to disk while it runs, up to one hour. If something
+  crashes, everything up to that point can still be used.
+- A window is followed when it moves.
+- MUI window that can be used without the mouse. English inside, catalogs for
+  dansk, deutsch, espanol, francais, italiano, nederlands, norsk, polski,
+  portugues, portugues-brasil, russian and svenska.
+- The recorder (screentape-rec) and the video maker (screentape-mp4) work in
+  the Shell too, without MUI.
+
+
+WHAT IT NEEDS
+
+- AmigaOS 3 and a 68020 or better
+- a graphics card screen with more than 256 colours, with
+  cybergraphics.library 40 (Picasso96 has it too)
+- ahi.device 4
+- MUI 3.8 or later for the window
+- about 10 MB of free fast memory, more for a very large picture
+- a fast processor to make the video: see below
+
+
+PLEASE NOTE
+
+- It was tested on one Amiga only: a Vampire V1200 (68080), AmigaOS 3.2, MUI 5
+  and AHI 4.18. Reports from other machines are very welcome.
+- On that Vampire a window of 400x300 is recorded at 20 frames a second, a
+  whole screen of 1280x720 at about 4. The video takes from half to the whole
+  length of the recording. On a 68020 or 68030 it takes many times as long;
+  you can also copy the recording and make the video on a Mac or PC, with the
+  tools in the drawer source.
+- The mouse pointer is normally not in the picture: most graphics cards show
+  it apart from the screen.
+- No AGA or ECS screens, no screens with 256 colours or less.
+- Programs that play through audio.device, or through the low level functions
+  of ahi.device, are recorded without their sound.
+- The translations were made by a machine, not by native speakers.
+  Corrections are welcome: the texts are in source/catalogs.
+
+
+INSTALLATION
+
+Copy the drawer ScreenTape to your hard disk.
+
+To remove it, delete the drawer, but first move out your recordings and
+videos: they are saved there unless you chose another place. MUI and
+ScreenTape keep your choices in ENV:MUI and ENVARC:MUI, in files that start
+with SCREENTAPE.
+
+The guide, ScreenTape.guide, explains everything else.
+
+
+LICENCE
+
+ScreenTape is free software: GNU General Public License, version 3 or later,
+without any warranty. The complete source is in the archive; its comments and
+the notes for programmers are in English and Italian.
+
+screentape-mp4 contains minih264 by lieff (CC0) and vo-aacenc, Copyright
+2003-2010 VisualOn (Apache License 2.0).
+
+The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
+included).

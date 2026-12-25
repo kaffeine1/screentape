@@ -19,7 +19,7 @@ def scale_for(w, h):
 def time_range(rec, start, end):
     end = rec.duration if end is None else min(end, rec.duration)
     if not 0 <= start < end:
-        raise ValueError('niente da montare tra questi tempi')
+        raise ValueError('nothing between these times')
     return start, end
 
 
@@ -27,7 +27,7 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
     """Scrive `out` con la parte di ripresa tra start ed end, in secondi."""
     start, end = time_range(rec, start, end)
     if not rec.updates and not rec.frames:      # con dei fotogrammi: immagine sempre nera
-        raise ValueError('la ripresa non contiene immagini')
+        raise ValueError('the recording has no pictures')
     w, h = rec.width, rec.height
     k = scale or scale_for(w, h)
 
@@ -73,4 +73,4 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
                 pass
             p.wait()
         if p.returncode:
-            raise RuntimeError(f'ffmpeg e\' uscito con codice {p.returncode}')
+            raise RuntimeError(f'ffmpeg ended with code {p.returncode}')

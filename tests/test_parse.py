@@ -105,7 +105,7 @@ class Bts2(unittest.TestCase):
         for bad in (frame(2, 0, 2, 0), frame(0, 1, 2, 0), frame(0, 0, 2, 0, n=2),
                     frame(0, 0, 2, 6), frame(0, 0, 2, 4, data=b'\x05\1\2\3')):
             rec = load(self.write(bad))
-            with self.assertRaisesRegex(ValueError, 'danneggiata'):
+            with self.assertRaisesRegex(ValueError, 'damaged'):
                 list(rec.images())
 
     def test_mistakes_give_a_message_and_not_a_traceback(self):
@@ -114,7 +114,7 @@ class Bts2(unittest.TestCase):
                      build(2, 2, 100, [(0, 1, 8000, 0x10000, b'\1\2', 0)], [])[:40]):
             rc, err = self.run_main('info', self.write(data))
             self.assertEqual(rc, 1)
-            self.assertRegex(err, '^screentape: .*danneggiata')
+            self.assertRegex(err, '^screentape: .*damaged')
         self.write(bts2([(b'DONE', struct.pack('>6I', 100, 20, 0, 0, 0, 0))]))
         self.assertEqual(self.run_main('video', '--fps', '0', self.path, self.wav)[0], 2)
         self.assertEqual(self.run_main('video', '--scale', '-1', self.path, self.wav)[0], 2)

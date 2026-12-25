@@ -109,7 +109,7 @@ class Render(unittest.TestCase):
 
     def test_damaged_row_stops_ffmpeg(self):
         rec = Recording(8, 8, duration=1.0, frames=20, updates=[Update(0.0, [(9, 0, bytes(24))])])
-        with self.assertRaisesRegex(ValueError, 'danneggiata'):
+        with self.assertRaisesRegex(ValueError, 'damaged'):
             render(rec, self.out)
 
     def test_empty_ranges_are_refused(self):
