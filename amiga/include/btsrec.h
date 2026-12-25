@@ -4,16 +4,20 @@
 
 #include <exec/types.h>
 #include <exec/devices.h>
+#include <dos/dos.h>
 #include <intuition/intuition.h>
 #include "ahireq.h"
-#include "bts1.h"
+#include "bts2.h"
+#include "ring.h"
 
-/* clock.c: one EClock for audio and video */
+/* clock.c: one EClock for audio and video, and an alarm */
 BOOL  clock_open(void);
 void  clock_close(void);
 void  clock_start(void);
 ULONG clock_now(void);          /* ticks since clock_start() */
+void  clock_alarm(ULONG ticks); /* sends clock_signal after this time */
 extern ULONG clock_rate;        /* ticks per second */
+extern ULONG clock_signal;      /* signal mask */
 
 /* patch.c: hook on BeginIO() of a device */
 typedef void (*PatchHook)(struct AHIRequest *);     /* argument on the stack */
@@ -29,8 +33,9 @@ BOOL patch_drain(ULONG ticks);
 BOOL patch_remove(void);
 
 /* audio.c */
-extern struct bts_audio audio;
-BOOL audio_open(ULONG bytes);   /* opens ahi.device, allocates the buffer */
+extern struct ring audio_ring;
+extern ULONG audio_blocks;
+BOOL audio_open(ULONG bytes);   /* opens ahi.device, allocates the ring */
 int  audio_start(void);         /* returns a PATCH_ code */
 void audio_close(void);
 
@@ -38,12 +43,22 @@ void audio_close(void);
 struct Video {
     struct Screen *screen;
     WORD  x, y, w, h;
-    UBYTE *buf, *cur, *prev;
-    ULONG cap, used, frames, frame_max;
+    UBYTE *cur, *prev;
+    ULONG frame_max;
+    ULONG frames, lost;         /* taken, and skipped because the ring was full */
 };
+extern struct ring video_ring;
 const char *video_open(struct Video *v, const char *title, ULONG bytes); /* NULL or error */
-BOOL video_full(const struct Video *v);
 void video_frame(struct Video *v);
 void video_close(struct Video *v);
+
+/* writer.c: writes the rings to the file while recording goes on */
+extern ULONG writer_signal;     /* signal mask, 0 when no write is running */
+extern LONG  writer_error;      /* IoErr() code of the first failure, or 0 */
+extern ULONG writer_bytes;
+BOOL writer_open(const char *name, const UBYTE *head, ULONG len);
+void writer_poll(void);         /* takes a finished write, starts the next one */
+void writer_flush(void);        /* waits until all finished chunks are written */
+BOOL writer_close(const UBYTE *tail, ULONG len);
 
 #endif

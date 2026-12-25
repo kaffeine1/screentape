@@ -6,14 +6,15 @@ from .render import render
 
 
 def info(rec):
-    fr = rec.frames
-    print(rec.width, rec.height, 'frames', len(fr), 'from', round(fr[0].time, 2),
-          'to', round(fr[-1].time, 2), 'changed', sum(f.changed > 0 for f in fr))
-    gaps = [b.time - a.time for a, b in zip(fr, fr[1:])]
-    print('max gap ms', round(max(gaps) * 1000), 'mean', round(sum(gaps) / len(gaps) * 1000))
+    print(f'BTS{rec.version} {rec.width}x{rec.height}, {rec.duration:.2f} s'
+          + ('' if rec.complete else ', INTERROTTA'))
+    up = rec.updates
+    print(f'video: {rec.frames} fotogrammi, {sum(bool(u.rows) for u in up)} con modifiche, '
+          f'{rec.lost_frames} persi')
+    print(f'audio: {len(rec.audio)} blocchi, {rec.lost_blocks} persi')
     for a in rec.audio:
-        print(round(a.time, 3), 'type', a.type, a.freq, 'Hz vol', hex(a.volume),
-              len(a.data), 'bytes link', bool(a.link))
+        print(f'  {a.time:9.3f} s  tipo {a.type}  {a.freq} Hz  vol {a.volume / 65536:.2f}  '
+              f'{len(a.data)} byte' + ('  link' if a.link else ''))
 
 
 def main(argv=None):

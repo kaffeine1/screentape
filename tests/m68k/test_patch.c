@@ -1,4 +1,4 @@
-/* Runs the real patch.c, stub.s, audio.c and bts1.c on an emulated 68040, over
+/* Runs the real patch.c, stub.s, audio.c, bts2.c and ring.c on an emulated 68040, over
  * a small imitation of exec.library. Prints "ok" or "FAIL" lines on the UART. */
 #include <exec/types.h>
 #include <exec/semaphores.h>
@@ -175,6 +175,7 @@ void test_main(void)
     ULONG b[15], a[15], used, first;
     static UBYTE sound[6] = { 1, 2, 3, 4, 5, 6 };
     void *stub;
+    UBYTE *run;
     int i, n;
 
     setup_exec();
@@ -248,24 +249,39 @@ void test_main(void)
     patch_remove();
 
     /* audio.c on top of it */
-    check(audio_open(100) && audio_start() == PATCH_OK, "audio start");
+    check(audio_open(128) && audio_start() == PATCH_OK, "audio start");
     rq.ahir_Std.io_Command = CMD_WRITE;
     rq.ahir_Std.io_Data = sound;
     rq.ahir_Std.io_Length = 6;
     rq.ahir_Type = 1;
     rq.ahir_Frequency = 22050;
     rq.ahir_Volume = 0x10000;
+    rq.ahir_Position = 0x8000;
     begin();
     rq.ahir_Std.io_Command = CMD_STOP;
     begin();
     rq.ahir_Std.io_Command = CMD_WRITE;
     rq.ahir_Std.io_Length = 0;
     begin();
-    rq.ahir_Std.io_Length = 1000;
-    begin();
-    check(audio.blocks == 1 && audio.used == 32 && audio.lost == 1, "only writes are stored, losses counted");
-    check(((ULONG *)audio.buf)[2] == 22050 && ((ULONG *)audio.buf)[4] == 6
-          && !memcmp(audio.buf + 24, sound, 6), "block contents");
+    rq.ahir_Std.io_Length = 100;
+    begin();                            /* no room now */
+    rq.ahir_Std.io_Length = 0xfffffff0;
+    begin();                            /* would wrap around */
+    check(audio_blocks == 1 && audio_ring.used == 40 && audio_ring.lost == 2,
+          "only writes are stored, losses counted");
+    check(ring_peek(&audio_ring, &run, 1000) == 40 && ((ULONG *)run)[0] == BTS_AUDIO
+          && ((ULONG *)run)[1] == 30 && ((ULONG *)run)[4] == 22050
+          && ((ULONG *)run)[6] == 0x8000 && !memcmp(run + 32, sound, 6), "chunk contents");
+    ring_release(&audio_ring, 40);
+    rq.ahir_Std.io_Length = 6;
+    for (i = 0; i < 50; i++) {          /* round and round */
+        begin();
+        n = ring_peek(&audio_ring, &run, 1000);
+        if (n != 40 || memcmp(run + 32, sound, 6))
+            break;
+        ring_release(&audio_ring, n);
+    }
+    check(i == 50 && !audio_ring.used, "ring wraps around");
     check(!unprotected, "reservation made under Disable");
     patch_drain(5);
     patch_remove();

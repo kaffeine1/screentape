@@ -3,7 +3,8 @@
 #include <proto/exec.h>
 #include "btsrec.h"
 
-struct bts_audio audio;
+struct ring audio_ring;
+ULONG audio_blocks;
 
 static struct AHIRequest req;
 static BOOL opened;
@@ -12,20 +13,25 @@ static BOOL opened;
  * Only the reservation is protected; the long copy is not. */
 static void record(struct AHIRequest *r)
 {
-    ULONG len = r->ahir_Std.io_Length, off, t;
-    int ok;
+    ULONG len = r->ahir_Std.io_Length, t;
+    UBYTE *p;
 
     if (r->ahir_Std.io_Command != CMD_WRITE || !r->ahir_Std.io_Data || !len)
         return;
     Disable();
     t = clock_now();            /* in here, so that blocks are in time order */
-    ok = bts_audio_reserve(&audio, len, (uint32_t *)&off);
+    p = len < audio_ring.cap ? ring_reserve(&audio_ring, BTS_AUDIO_HEAD + len) : NULL;
+    if (p)
+        audio_blocks++;
+    else if (len >= audio_ring.cap)
+        audio_ring.lost++;
     Enable();
-    if (!ok)
+    if (!p)
         return;
-    bts_audio_head(audio.buf + off, t, r->ahir_Type, r->ahir_Frequency,
-                   r->ahir_Volume, len, (ULONG)r->ahir_Link);
-    CopyMem(r->ahir_Std.io_Data, audio.buf + off + BTS_AUDIO_HEAD, len);
+    bts_audio_head(p, t, r->ahir_Type, r->ahir_Frequency, r->ahir_Volume,
+                   r->ahir_Position, (ULONG)r->ahir_Link);
+    CopyMem(r->ahir_Std.io_Data, p + BTS_AUDIO_HEAD, len);
+    ring_commit(p, BTS_AUDIO);
 }
 
 BOOL audio_open(ULONG bytes)
@@ -36,9 +42,8 @@ BOOL audio_open(ULONG bytes)
     if (OpenDevice((CONST_STRPTR)"ahi.device", AHI_NO_UNIT, (struct IORequest *)&req, 0))
         return FALSE;
     opened = TRUE;
-    /* Cleared: a block still being copied must not leave old memory in the file. */
-    audio.buf = AllocVec(bytes, MEMF_FAST | MEMF_PUBLIC | MEMF_CLEAR);
-    audio.cap = bytes;
+    /* Cleared: the padding of the chunks must not carry old memory into the file. */
+    ring_init(&audio_ring, AllocVec(bytes, MEMF_FAST | MEMF_PUBLIC | MEMF_CLEAR), bytes);
     return TRUE;
 }
 
@@ -49,8 +54,8 @@ int audio_start(void)
 
 void audio_close(void)
 {
-    FreeVec(audio.buf);
-    audio.buf = NULL;
+    FreeVec(audio_ring.buf);
+    audio_ring.buf = NULL;
     if (opened)
         CloseDevice((struct IORequest *)&req);
     opened = FALSE;

@@ -10,14 +10,15 @@ WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
 BUILD   := build
-HEADERS := amiga/include/btsrec.h amiga/include/ahireq.h common/bts1.h
-OBJS    := $(addprefix $(BUILD)/,main.o audio.o video.o clock.o patch.o bts1.o stub.o cgx.o)
+HEADERS := amiga/include/btsrec.h amiga/include/ahireq.h common/bts2.h common/ring.h common/bytes.h
+OBJS    := $(addprefix $(BUILD)/,main.o audio.o video.o clock.o patch.o writer.o bts2.o ring.o \
+             stub.o cgx.o)
 
 vpath %.c amiga/src common
 vpath %.s amiga/src
 
 # Prova della patch su un 68040 emulato: codice vero, exec.library imitata.
-M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio.o bts1.o)
+M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio.o bts2.o ring.o)
 
 .PHONY: all check test clean amiga-tests
 
@@ -29,6 +30,9 @@ $(BUILD)/btsrec: $(OBJS)
 $(BUILD)/%.o: %.c $(HEADERS) Makefile
 	@mkdir -p $(BUILD)
 	$(GCC) $(CFLAGS) $(WARN) -Iamiga/include -Icommon -c -o $@ $<
+
+# Gira per ogni riga di ogni fotogramma.
+$(BUILD)/bts2.o: CFLAGS := $(subst -O1,-O2,$(CFLAGS))
 
 $(BUILD)/%.o: %.s Makefile
 	@mkdir -p $(BUILD)
@@ -46,9 +50,10 @@ $(BUILD)/test_patch: $(M68K_TEST)
 	$(GCC) $(CFLAGS) -nostartfiles -o $@ $(M68K_TEST)
 
 # Programmi per le prove su un Amiga vero (docs/prove-hardware.md).
-amiga-tests: $(BUILD)/ahistress $(BUILD)/overpatch
+AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin)
+amiga-tests: $(AMIGA_TESTS)
 
-$(BUILD)/ahistress $(BUILD)/overpatch: $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
+$(AMIGA_TESTS): $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
 	@mkdir -p $(BUILD)
 	$(GCC) $(CFLAGS) $(WARN) -Iamiga/include -o $@ $<
 

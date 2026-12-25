@@ -13,7 +13,7 @@ LEAD, TAIL, FPS = 1.0, 1.2, 25
 
 def render(rec, out):
     """Scrive `out` e `out`.wav. Restituisce (secondi di audio, picco)."""
-    W, H, audio, frames = rec
+    W, H, audio = rec.width, rec.height, rec.audio
     pcm = b''.join(b.data for b in audio)
     rate = audio[0].freq
     s = array.array('h')
@@ -43,12 +43,14 @@ def render(rec, out):
          '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
          '-movflags', '+faststart', '-shortest', out],
         stdin=subprocess.PIPE)
-    k = 0
+    images = rec.images()
+    _, rgb = next(images, (0, bytes(W * H * 3)))
+    nxt = next(images, None)
     for n in range(int(total * FPS)):
-        t = n / FPS - LEAD
-        while k + 1 < len(frames) and frames[k + 1].time <= t:
-            k += 1
-        p.stdin.write(frames[k].rgb)
+        while nxt and nxt[0] <= n / FPS - LEAD:
+            rgb = nxt[1]
+            nxt = next(images, None)
+        p.stdin.write(rgb)
     p.stdin.close()
     rc = p.wait()
     if rc:

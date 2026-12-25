@@ -39,9 +39,9 @@ class Synthetic(unittest.TestCase):
             (50, {1: b'xyz'}),
             (100, {}),
         ]))
-        self.assertEqual([f.rgb for f in rec.frames], [b'abcdef', b'abcxyz', b'abcxyz'])
-        self.assertEqual([f.time for f in rec.frames], [0.0, 0.5, 1.0])
-        self.assertEqual([f.changed for f in rec.frames], [2, 1, 0])
+        self.assertEqual(list(rec.images()),
+                         [(0.0, b'abcdef'), (0.5, b'abcxyz'), (1.0, b'abcxyz')])
+        self.assertEqual([len(u.rows) for u in rec.updates], [2, 1, 0])
 
     def test_audio_blocks_with_unaligned_length(self):
         rec = self.load_bytes(build(1, 1, 100, [
@@ -49,8 +49,8 @@ class Synthetic(unittest.TestCase):
             (20, 0, 8000, 0x8000, b'\x07', 0x1234),
         ], []))
         first, second = rec.audio
-        self.assertEqual(first, (0.1, 1, 22050, 0x10000, b'\x01\x02\x03\x04\x05\x06', 0))
-        self.assertEqual(second, (0.2, 0, 8000, 0x8000, b'\x07', 0x1234))
+        self.assertEqual(first, (0.1, 1, 22050, 0x10000, b'\x01\x02\x03\x04\x05\x06', 0, 0x8000))
+        self.assertEqual(second, (0.2, 0, 8000, 0x8000, b'\x07', 0x1234, 0x8000))
 
     def test_wrong_magic(self):
         with self.assertRaises(ValueError):
@@ -67,11 +67,11 @@ class Sample(unittest.TestCase):
     def test_video(self):
         rec = self.rec
         self.assertEqual((rec.width, rec.height), (394, 295))
-        self.assertEqual(len(rec.frames), 390)
-        self.assertEqual(sum(f.changed > 0 for f in rec.frames), 43)
+        self.assertEqual(rec.frames, 390)
+        self.assertEqual(sum(bool(u.rows) for u in rec.updates), 43)
         h = hashlib.sha256()
-        for f in rec.frames:
-            h.update(f.rgb)
+        for _, rgb in rec.images():
+            h.update(rgb)
         self.assertEqual(h.hexdigest(),
                          'e237cf8d0861c8278e65039d9162d388739df0a33767ae12f84e6f20218fd248')
 

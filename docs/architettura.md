@@ -6,8 +6,10 @@
 | `amiga/src/audio.c` | Copia dei `CMD_WRITE` di ahi.device |
 | `amiga/src/patch.c`, `stub.s` | Patch di `BeginIO()` e sua rimozione |
 | `amiga/src/video.c`, `cgx.s` | Ricerca e lettura della finestra |
-| `amiga/src/clock.c` | EClock comune ad audio e video |
-| `common/bts1.c` | Scrittura del formato, senza dipendenze Amiga |
+| `amiga/src/clock.c` | EClock comune ad audio e video, sveglia per i fotogrammi |
+| `amiga/src/writer.c` | Scrittura su disco durante la ripresa |
+| `common/ring.c` | Buffer circolare tra ripresa e disco |
+| `common/bts2.c` | Scrittura del formato, senza dipendenze Amiga |
 
 ## La patch
 
@@ -27,25 +29,41 @@ patch. Le regole sono queste:
    `lib_OpenCnt`.
 5. Il semaforo e' occupato durante la ripresa, quindi due btsrec non si sovrappongono.
 
-## L'audio
+## I buffer
 
-Lo spazio nel buffer si prenota sotto `Disable()`, insieme alla lettura dell'orologio: i
-blocchi non si sovrappongono e sono in ordine di tempo. La copia, lunga, avviene fuori.
+Ci sono due buffer circolari, 1 MB per l'audio e 8 MB per il video (o almeno tre fotogrammi
+interi; meno se la memoria non basta). Il contenuto e' gia' nel formato del file, cosi' si
+scrive su disco senza copie.
+
+- Lo spazio si prenota sotto `Disable()`, per l'audio insieme alla lettura dell'orologio: i
+  blocchi non si sovrappongono e sono in ordine di tempo. La copia, lunga, avviene fuori.
+- Un chunk prenotato ha tipo 0. Quando i dati ci sono tutti si scrive il tipo, e solo allora il
+  disco puo' prenderlo.
+- Se il buffer e' pieno il blocco o il fotogramma si perde e viene contato. Un fotogramma perso
+  non lascia errori: le sue modifiche finiscono nel successivo.
+
+## Il disco
+
+`writer.c` manda pacchetti `ACTION_WRITE` direttamente al filesystem e non aspetta la
+risposta. Il ciclo principale dorme finche' non arriva la sveglia del prossimo fotogramma, la
+fine di una scrittura o CTRL-C. Basta un solo processo, quindi non c'e' un secondo task da
+fermare alla fine. I fotogrammi seguono la sveglia di timer.device e non `Delay()`, che ha un
+passo di 20 ms.
 
 ## Ordine di chiusura
 
-Disattivare l'hook, aspettare `users` = 0 (al massimo 5 s), salvare, aspettare ancora se
-serve, togliere la patch, liberare i buffer. Il file si salva prima di tutto il resto, cosi'
-un programma bloccato non fa perdere la ripresa.
+Disattivare l'hook, aspettare `users` = 0 (al massimo 5 s), scrivere quello che resta e `DONE`,
+aspettare ancora se serve, togliere la patch, liberare i buffer. Il file si chiude prima di
+tutto il resto, cosi' un programma bloccato non fa perdere la ripresa.
 
 I messaggi usano solo dos.library: le funzioni stdio di libnix controllano CTRL-C e possono
 terminare il programma senza pulizia.
 
 ## Cosa provano i test
 
-- `test_writer.py`: `bts1.c` ricostruisce la ripresa originale (esclusi i byte di
-  allineamento, che il prototipo lasciava casuali).
-- `test_m68k.py`: `patch.c`, `stub.s` e `audio.c` veri su un 68040 emulato, con una
+- `test_writer.py`: la ripresa originale, passata per `ring.c` e `bts2.c`, resta uguale; file
+  tagliati a meta'; fotogrammi casuali; quattro thread su un buffer piccolo.
+- `test_m68k.py`: `patch.c`, `stub.s`, `audio.c` e `ring.c` veri su un 68040 emulato, con una
   exec.library imitata e un solo task.
 - `video.c`, `main.c`, AHI vero e task concorrenti si provano su un Amiga:
   [prove-hardware.md](prove-hardware.md).

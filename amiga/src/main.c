@@ -10,10 +10,10 @@
 #include "btsrec.h"
 
 #define WINDOW_TITLE "Say"
-#define AUDIO_BYTES  (4 * 1024 * 1024)
-#define VIDEO_BYTES  (40 * 1024 * 1024)
+#define AUDIO_BYTES  (1024 * 1024)
+#define VIDEO_BYTES  (8 * 1024 * 1024)
 #define MAX_SECONDS  3600       /* the 32 bit tick counter wraps after 6000 */
-#define MAX_FPS      50         /* Delay() counts in 1/50 s */
+#define MAX_FPS      50
 #define DRAIN_TICKS  250
 
 static struct Video video;
@@ -23,43 +23,40 @@ static void say(const char *text)
     Printf((CONST_STRPTR)"btsrec: %s\n", (ULONG)text);
 }
 
-static void capture(ULONG secs, ULONG fps)
+/* Returns the length in ticks. */
+static ULONG capture(ULONG secs, ULONG fps)
 {
-    ULONG step = clock_rate / fps, end = clock_rate * secs, next = 0, t, worst = 0;
+    ULONG step = clock_rate / fps, end = clock_rate * secs, next = 0, t, took, worst = 0;
 
     while ((t = clock_now()) < end) {
-        ULONG done, wait;
         if (SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) {
             say("stopped by CTRL-C");
             break;
         }
-        if (video_full(&video)) {
-            Printf((CONST_STRPTR)"btsrec: video memory full after %lu s\n", t / clock_rate);
+        if (writer_error)
             break;
+        if (t >= next) {
+            video_frame(&video);
+            took = clock_now() - t;
+            if (took > worst)
+                worst = took;
+            next += step;
+            if (next < t)       /* late by more than a frame: do not catch up */
+                next = t;
         }
-        video_frame(&video);
-        done = clock_now();
-        if (done - t > worst)
-            worst = done - t;
-        next += step;
-        if (next > done) {
-            wait = (next - done) * 50 / clock_rate;
-            Delay(wait ? wait : 1);
-        } else
-            next = done;
+        writer_poll();
+        t = clock_now();
+        if (t < next) {
+            clock_alarm(next - t);
+            /* Wait() clears what it returns: give CTRL-C back for the test above */
+            if (Wait(clock_signal | writer_signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
+                SetSignal(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
+        }
     }
-    Printf((CONST_STRPTR)"%lu frames %ldx%ld, worst frame %lu ms\n", video.frames,
-           (LONG)video.w, (LONG)video.h, worst / (clock_rate / 1000));
-}
-
-static BOOL save(BPTR f)
-{
-    UBYTE h[BTS_HEADER_SIZE];
-
-    bts_header(h, video.w, video.h, clock_rate, audio.used, video.used);
-    return Write(f, h, sizeof(h)) == sizeof(h)
-        && Write(f, audio.buf, audio.used) == (LONG)audio.used
-        && Write(f, video.buf, video.used) == (LONG)video.used;
+    t = clock_now();
+    Printf((CONST_STRPTR)"%lu frames %ldx%ld in %lu s, worst frame %lu ms\n", video.frames,
+           (LONG)video.w, (LONG)video.h, t / clock_rate, worst / (clock_rate / 1000));
+    return t;
 }
 
 static int record_to(const char *name, ULONG secs, ULONG fps)
@@ -68,10 +65,10 @@ static int record_to(const char *name, ULONG secs, ULONG fps)
         0, "another btsrec is recording", "not enough memory",
         "ahi.device was loaded again since the last run, restart the Amiga"
     };
+    UBYTE head[BTS_HEADER_SIZE], done[8 + BTS_DONE_SIZE];
     const char *err;
     BOOL idle;
-    LONG ioerr = 0;
-    BPTR f;
+    ULONG length;
     int rc = RETURN_OK, p;
 
     if (!clock_open()) {
@@ -86,48 +83,46 @@ static int record_to(const char *name, ULONG secs, ULONG fps)
         say("cannot open ahi.device 4");
         return RETURN_FAIL;
     }
-    if (!audio.buf) {
+    if (!audio_ring.buf) {
         say("not enough fast memory");
         return RETURN_FAIL;
     }
-    /* Before recording: a wrong path must not cost a take. */
-    if (!(f = Open((CONST_STRPTR)name, MODE_NEWFILE))) {
-        PrintFault(IoErr(), (CONST_STRPTR)name);
+    bts_header(head, video.w, video.h, clock_rate);
+    if (!writer_open(name, head, sizeof(head))) {
+        PrintFault(writer_error, (CONST_STRPTR)name);
         return RETURN_FAIL;
     }
     clock_start();
     if ((p = audio_start()) != PATCH_OK) {
         say(patch_error[p]);
-        Close(f);
+        writer_close(NULL, 0);
         DeleteFile((CONST_STRPTR)name);
         return RETURN_FAIL;
     }
 
-    capture(secs, fps);
+    length = capture(secs, fps);
 
     if (!(idle = patch_drain(DRAIN_TICKS)))
-        say("a program is still sending audio, its last block may be cut");
-    if (!save(f)) {
-        ioerr = IoErr();
+        say("a program is still sending audio, the last blocks are lost");
+    writer_flush();
+    bts_done(done, length, video.frames, video.lost, audio_blocks, audio_ring.lost);
+    if (!writer_close(done, sizeof(done))) {
+        PrintFault(writer_error, (CONST_STRPTR)name);
+        say("the recording stops there, what is in the file can be used");
         rc = RETURN_FAIL;
-    }
-    if (!Close(f) && rc == RETURN_OK) {
-        ioerr = IoErr();
-        rc = RETURN_FAIL;
-    }
-    if (rc != RETURN_OK) {
-        PrintFault(ioerr, (CONST_STRPTR)name);
-        say("the file is not complete");
     } else
-        Printf((CONST_STRPTR)"%s: audio %lu bytes in %lu blocks, video %lu bytes\n",
-               (ULONG)name, audio.used, audio.blocks, video.used);
-    if (audio.lost) {
-        Printf((CONST_STRPTR)"btsrec: audio memory full, %lu blocks lost\n", audio.lost);
+        Printf((CONST_STRPTR)"%s: %lu KB, %lu audio blocks, buffers used up to %lu%% audio, %lu%% video\n",
+               (ULONG)name, writer_bytes / 1024, audio_blocks,
+               audio_ring.peak / (audio_ring.cap / 100),
+               video_ring.peak / (video_ring.cap / 100));
+    if (audio_ring.lost || video.lost) {
+        Printf((CONST_STRPTR)"btsrec: disk too slow, lost %lu audio blocks and %lu frames\n",
+               audio_ring.lost, video.lost);
         if (rc < RETURN_WARN)
             rc = RETURN_WARN;
     }
 
-    /* This code and the buffer must stay until the last task is out. */
+    /* This code and the ring must stay until the last task is out. */
     while (!idle)
         idle = patch_drain(DRAIN_TICKS);
     if (!patch_remove()) {
@@ -158,6 +153,7 @@ int main(int argc, char **argv)
         Printf((CONST_STRPTR)"btsrec: FPS must be 1 to %ld\n", (LONG)MAX_FPS);
     else {
         rc = record_to((const char *)args.file, *args.secs, *args.fps);
+        writer_close(NULL, 0);
         audio_close();
         video_close(&video);
         clock_close();

@@ -19,5 +19,5 @@ for n, b in enumerate(rec.audio):
         print('blocco', n, 'sbagliato: id', sorted(ids)[:8], 'tempo', b.time)
     seen.update(ids)
     last = b.time
-print(len(rec.frames), 'fotogrammi,', len(rec.audio), 'blocchi, per id', dict(seen))
+print(rec.frames, 'fotogrammi,', rec.lost_frames, 'persi,', 'completa,' if rec.complete else 'INTERROTTA,', len(rec.audio), 'blocchi, per id', dict(seen))
 sys.exit(bool(bad) or set(seen) != want)

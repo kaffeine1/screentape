@@ -19,3 +19,13 @@ Registratore riscritto a moduli (fase 1), stesso formato e stesso uso:
 - Argomenti controllati, errori di apertura e scrittura segnalati, audio perso contato.
 - La finestra viene limitata alla parte visibile; uno schermo non RTG viene rifiutato.
 - Un secondo btsrec avviato insieme al primo viene rifiutato.
+
+Registrazione su disco (fase 2), con il nuovo formato `BTS2`:
+
+- Audio e immagini si scrivono durante la ripresa: la durata non dipende piu' dalla memoria
+  (circa 10 MB invece di 45).
+- I tratti di riga cambiati vengono compressi quando conviene.
+- Se la ripresa si interrompe, il file e' leggibile fin li'. Se il disco e' lento, blocchi e
+  fotogrammi persi vengono contati e segnalati.
+- I fotogrammi seguono una sveglia precisa invece di `Delay()`.
+- `btsrec info` e `btsrec video` leggono sia `BTS1` sia `BTS2`, un'immagine alla volta.

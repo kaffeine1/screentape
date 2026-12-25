@@ -14,6 +14,7 @@ ULONG cgx_ReadPixelArray(APTR dst, ULONG dx, ULONG dy, ULONG mod, struct RastPor
 ULONG cgx_GetCyberMapAttr(struct BitMap *bm, ULONG attr);
 
 struct Library *CyberGfxBase;
+struct ring video_ring;
 
 /* The part of the window that is on the screen. */
 static BOOL find_window(struct Video *v, const char *title)
@@ -47,6 +48,7 @@ static BOOL find_window(struct Video *v, const char *title)
 const char *video_open(struct Video *v, const char *title, ULONG bytes)
 {
     ULONG size;
+    UBYTE *buf;
 
     CyberGfxBase = OpenLibrary((CONST_STRPTR)"cybergraphics.library", 40);
     if (!CyberGfxBase)
@@ -60,38 +62,48 @@ const char *video_open(struct Video *v, const char *title, ULONG bytes)
         return "window not found on the Workbench screen";
 
     size = (ULONG)v->w * v->h * 3;
-    v->cap = bytes;
     v->frame_max = bts_frame_max(v->w, v->h);
-    v->buf = AllocVec(bytes, MEMF_FAST);
     v->cur = AllocVec(size, MEMF_FAST);
     v->prev = AllocVec(size, MEMF_FAST | MEMF_CLEAR);
-    if (!v->buf || !v->cur || !v->prev)
+    /* Three whole frames at least, or a slow disk would cost frames at once. */
+    if (bytes < v->frame_max * 3)
+        bytes = v->frame_max * 3;
+    while (!(buf = AllocVec(bytes, MEMF_FAST | MEMF_CLEAR)) && bytes / 2 > v->frame_max + 8)
+        bytes /= 2;
+    ring_init(&video_ring, buf, bytes);
+    if (!buf || !v->cur || !v->prev)
         return "not enough fast memory";
     return NULL;
 }
 
-BOOL video_full(const struct Video *v)
-{
-    return v->cap - v->used < v->frame_max;
-}
-
 void video_frame(struct Video *v)
 {
-    ULONG t = clock_now();
-    UBYTE *p;
+    ULONG t = clock_now(), n;
+    UBYTE *p = ring_reserve(&video_ring, v->frame_max), *old;
 
+    if (!p) {
+        v->lost++;              /* prev stays, so the next frame has these changes too */
+        return;
+    }
     cgx_ReadPixelArray(v->cur, 0, 0, (ULONG)v->w * 3, &v->screen->RastPort,
                        v->x, v->y, v->w, v->h, RECTFMT_RGB);
-    v->used += bts_frame(v->buf + v->used, t, v->cur, v->prev, v->w, v->h);
     v->frames++;
-    p = v->prev;
+    n = bts_frame(p, t, v->cur, v->prev, v->w, v->h);
+    if (!n) {
+        ring_cancel(&video_ring, p);
+        return;
+    }
+    ring_shrink(&video_ring, p, n);
+    ring_commit(p, BTS_VIDEO);
+    old = v->prev;
     v->prev = v->cur;
-    v->cur = p;
+    v->cur = old;
 }
 
 void video_close(struct Video *v)
 {
-    FreeVec(v->buf);
+    FreeVec(video_ring.buf);
+    video_ring.buf = NULL;
     FreeVec(v->cur);
     FreeVec(v->prev);
     if (v->screen)
