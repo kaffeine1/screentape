@@ -85,7 +85,7 @@ class Writer(unittest.TestCase):
             p = self.reserve(ring, 32 + len(b.data))
             self.lib.bts_audio_head(ctypes.c_void_p(p), round(b.time * eclock), b.type, b.freq,
                                     b.volume, b.position, b.link, 0x1000, 0x2000)
-            ctypes.memmove(p + 32, b.data, len(b.data))
+            ctypes.memmove(p + 32, bytes(b.data), len(b.data))
             self.lib.ring_commit(ctypes.c_void_p(p), U32(AUDI))
             out.append(self.take(ring))
         prev = bytes(w * h * 3)
@@ -179,15 +179,26 @@ class Writer(unittest.TestCase):
 
     def test_ring_cancel_and_shrink_at_the_edge(self):
         r = self.ring(64)
-        self.lib.ring_commit(ctypes.c_void_p(self.reserve(r, 40)), U32(1))
-        self.take(r)                                        # testa e coda a 48
+        self.lib.ring_commit(ctypes.c_void_p(self.reserve(r, 24)), U32(1))
+        self.lib.ring_commit(ctypes.c_void_p(self.reserve(r, 8)), U32(1))
+        self.take(r, 32)                                    # testa a 32, coda a 48
         for _ in range(3):
             p = self.reserve(r, 24)
             self.lib.ring_cancel(ctypes.byref(r), ctypes.c_void_p(p))
-        p = self.reserve(r, 40)
+        p = self.reserve(r, 24)
         self.lib.ring_shrink(ctypes.byref(r), ctypes.c_void_p(p), U32(3))
         self.lib.ring_commit(ctypes.c_void_p(p), U32(7))
+        self.assertEqual(len(self.take(r)), 16)
         self.assertEqual(self.take(r)[:8], bytes((0, 0, 0, 7, 0, 0, 0, 3)))
+        self.assertEqual((r.used, r.lost), (0, 0))
+
+    def test_empty_ring_takes_a_chunk_larger_than_half(self):
+        r = self.ring(64)
+        for n in (8, 40, 24, 56, 16, 48) * 5:
+            p = self.reserve(r, n)
+            self.assertTrue(p)
+            self.lib.ring_commit(ctypes.c_void_p(p), U32(1))
+            self.assertEqual(len(self.take(r)), n + 8)
         self.assertEqual((r.used, r.lost), (0, 0))
 
     def test_lengths_that_would_wrap_around(self):

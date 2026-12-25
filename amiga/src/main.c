@@ -77,8 +77,10 @@ static ULONG capture(ULONG secs, ULONG fps)
             if (took > worst)
                 worst = took;
             next += step;
-            if (next < t)       /* late by more than a frame: do not catch up */
-                next = t;
+            /* Too slow for this rate: do not catch up, and sleep a little every time.
+             * Above priority 0 the programs being recorded would get no CPU at all. */
+            if (next < t + took)
+                next = t + took + took / 4;
         }
         writer_poll();
         t = clock_now();
@@ -145,8 +147,10 @@ static int record_to(const char *name, const struct Source *src, ULONG secs, ULO
 
     length = capture(secs, fps);
 
-    if (!(idle = patch_drain(DRAIN_TICKS)))
+    if (!(idle = patch_drain(DRAIN_TICKS))) {
         say("a program is still sending audio, the last blocks are lost");
+        rc = RETURN_WARN;
+    }
     writer_flush();
     bts_done(done, length, video.frames, video.lost, audio_blocks, audio_ring.lost);
     if (!writer_close(done, sizeof(done))) {
@@ -159,7 +163,7 @@ static int record_to(const char *name, const struct Source *src, ULONG secs, ULO
                audio_ring.peak / (audio_ring.cap / 100),
                video_ring.peak / (video_ring.cap / 100));
     if (audio_ring.lost || video.lost) {
-        Printf((CONST_STRPTR)"btsrec: disk too slow, lost %lu audio blocks and %lu frames\n",
+        Printf((CONST_STRPTR)"btsrec: lost %lu audio blocks and %lu frames: disk too slow, or a sound block over 1 MB\n",
                audio_ring.lost, video.lost);
         if (rc < RETURN_WARN)
             rc = RETURN_WARN;

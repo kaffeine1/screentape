@@ -59,7 +59,7 @@ $(BUILD)/test_patch: $(M68K_TEST)
 	$(GCC) $(CFLAGS) -nostartfiles -o $@ $(M68K_TEST)
 
 # Programmi per le prove su un Amiga vero (docs/prove-hardware.md).
-AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest walkwin)
+AMIGA_TESTS := $(addprefix $(BUILD)/,ahistress overpatch movewin synctest walkwin colscreen bigwrite)
 amiga-tests: $(AMIGA_TESTS)
 
 $(AMIGA_TESTS): $(BUILD)/%: tests/amiga/%.c $(HEADERS) Makefile
@@ -76,17 +76,20 @@ test:
 $(TESTS):
 	@PYTHONPATH=host $(PYTHON) -m unittest tests/$@.py
 
-check: all $(BUILD)/test_patch test
+# Prima il programma di prova, anche con -j: senza, test_m68k si salta da solo.
+check: all $(BUILD)/test_patch
+	@$(MAKE) --no-print-directory test
 
-# Con il sorgente completo, come chiede la GPL. Fuori solo la ripresa in tests/samples: i test
-# che la usano si saltano da soli.
+# Con il sorgente completo, come chiede la GPL. Fuori riprese, video e appunti privati; i test
+# che usano la ripresa in tests/samples si saltano da soli.
 PACK   := $(BUILD)/pack
 SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/btsrec-$(VERSION).lha
 	mkdir -p $(PACK)/btsrec/source
 	cp $(BUILD)/btsrec COPYING $(PACK)/btsrec/
-	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -path '*/samples/*' | \
+	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' \
+	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
 	  while read f; do mkdir -p $(PACK)/btsrec/source/`dirname $$f` && cp $$f $(PACK)/btsrec/source/$$f; done
 	sed 's/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g' dist/btsrec.guide > $(PACK)/btsrec/btsrec.guide
 	$(PYTHON) dist/mkicon.py guide $(PACK)/btsrec/btsrec.guide.info

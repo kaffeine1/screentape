@@ -74,6 +74,44 @@ class Render(unittest.TestCase):
         self.assertLess(max(map(abs, errors)), 0.04)
         self.assertLess(abs(np.mean(errors)), 0.015)
 
+    def luma(self):
+        """Luminosita' media di ogni fotogramma del video."""
+        return np.frombuffer(ffmpeg('-i', self.out, '-vf', 'scale=1:1', '-pix_fmt', 'gray',
+                                    '-f', 'rawvideo'), np.uint8)
+
+    def test_interrupted_recording_keeps_its_times(self):
+        # senza DONE si conoscono solo i fotogrammi con modifiche, qui tre in 30 s
+        full, black = [(0, 0, b'\xff' * 48)], [(0, 0, bytes(48))]
+        rec = Recording(16, 1, duration=30.0, frames=3, complete=False,
+                        updates=[Update(0.0, black), Update(10.0, full), Update(20.0, black)])
+        render(rec, self.out, scale=16)
+        on = np.flatnonzero(self.luma() > 128) / 25
+        self.assertAlmostEqual(on[0], 10, delta=0.06)
+        self.assertAlmostEqual(on[-1], 20, delta=0.1)
+
+    def test_black_recording(self):
+        render(Recording(32, 32, duration=1.0, frames=20), self.out)
+        self.assertLess(self.luma().max(), 20)
+
+    def test_colours_are_marked_and_right(self):
+        colours = (255, 0, 0), (0, 255, 0), (0, 0, 255), (200, 120, 40)
+        for c in colours:
+            rec = Recording(300, 200, duration=0.2, frames=4,
+                            updates=[Update(0.0, [(y, 0, bytes(c) * 300) for y in range(200)])])
+            render(rec, self.out)
+            v = self.probe()['video']
+            self.assertEqual({v.get(k) for k in ('color_space', 'color_primaries',
+                                                 'color_transfer')}, {'bt709'})
+            px = ffmpeg('-i', self.out, '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709,'
+                        'format=rgb24,crop=1:1', '-f', 'rawvideo')
+            for got, want in zip(px, c):
+                self.assertAlmostEqual(got, want, delta=4)
+
+    def test_damaged_row_stops_ffmpeg(self):
+        rec = Recording(8, 8, duration=1.0, frames=20, updates=[Update(0.0, [(9, 0, bytes(24))])])
+        with self.assertRaisesRegex(ValueError, 'danneggiata'):
+            render(rec, self.out)
+
     def test_empty_ranges_are_refused(self):
         with self.assertRaises(ValueError):
             render(sample(), self.out, start=30)

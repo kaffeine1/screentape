@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Riga di comando: python3 -m btsrec info|video|audio ..."""
 import argparse
+import os
 import sys
-import wave
 
-from .mix import RATE, mix, segments
+from .mix import segments, write_wav
 from .parse import load
-from .render import render
+from .render import render, time_range
 
 
 def info(rec, blocks):
@@ -29,6 +29,13 @@ def info(rec, blocks):
                   f'{len(a.data)} byte  richiesta {a.request:08x}  link {a.link:08x}')
 
 
+def positive(text):
+    n = int(text)
+    if n < 1:
+        raise argparse.ArgumentTypeError('deve essere almeno 1')
+    return n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='btsrec', description='Strumenti per le riprese btsrec')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -36,8 +43,8 @@ def main(argv=None):
     p.add_argument('file')
     p.add_argument('--blocks', action='store_true', help='elenca tutti i suoni e ogni blocco')
     v = sub.add_parser('video', help='monta la ripresa in MP4 (serve ffmpeg)')
-    v.add_argument('--fps', type=int, default=25)
-    v.add_argument('--scale', type=int, help='ingrandimento intero (senza: il massimo in 1920x1080)')
+    v.add_argument('--fps', type=positive, default=25)
+    v.add_argument('--scale', type=positive, help='ingrandimento intero (senza: il massimo in 1920x1080)')
     a = sub.add_parser('audio', help='scrive solo l\'audio in WAV')
     for p in v, a:
         p.add_argument('file')
@@ -47,17 +54,15 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     try:
+        if args.cmd != 'info' and os.path.exists(args.out) and os.path.samefile(args.file, args.out):
+            raise ValueError('il file da scrivere e\' la ripresa stessa')
         rec = load(args.file)
         if args.cmd == 'info':
             info(rec, args.blocks)
         elif args.cmd == 'video':
             render(rec, args.out, args.start, args.end, args.fps, args.scale)
         else:
-            with wave.open(args.out, 'wb') as w:
-                w.setnchannels(2)
-                w.setsampwidth(2)
-                w.setframerate(RATE)
-                w.writeframes(mix(rec, args.start, args.end).astype('<i2').tobytes())
+            write_wav(rec, args.out, *time_range(rec, args.start, args.end))
     except (ValueError, OSError, RuntimeError) as e:
         print(f'btsrec: {e}', file=sys.stderr)
         return 1

@@ -12,6 +12,7 @@
 #include <string.h>
 #include "btsrec.h"
 
+#define CYBRMATTR_DEPTH      0x80000007UL
 #define CYBRMATTR_ISCYBERGFX 0x80000008UL
 #define RECTFMT_RGB          0
 
@@ -74,6 +75,9 @@ const char *video_open(struct Video *v, const struct Source *src, ULONG bytes)
         return "no public screen with that name";
     if (!cgx_GetCyberMapAttr(v->screen->RastPort.BitMap, CYBRMATTR_ISCYBERGFX))
         return "this is not an RTG screen";
+    /* With a palette ReadPixelArray() gives a wrong picture and no error. */
+    if (cgx_GetCyberMapAttr(v->screen->RastPort.BitMap, CYBRMATTR_DEPTH) <= 8)
+        return "needs a screen with more than 256 colours";
     if (src->window) {
         if (!(v->window = find_window(v, src->window)) || !locate(v, &w, &h))
             return "no window with that title on the screen";

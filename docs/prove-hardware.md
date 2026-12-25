@@ -6,6 +6,8 @@ I programmi di prova si compilano con `make amiga-tests`:
   d'uno durante una ripresa, poi `tests/amiga/check_stress.py RIPRESA ID...` controlla che
   nessun blocco sia mescolato.
 - `movewin SECONDS ROWS`: finestra "Say" con una barra in movimento, alta `ROWS` righe.
+- `colscreen DEPTH SECONDS`: schermo pubblico con otto barre di colori noti;
+  `tests/amiga/check_colours.py` li confronta con la ripresa.
 - `walkwin`: finestra "Walk" che si sposta, rimpicciolisce e si chiude.
 - `synctest COUNT`: lampi e bip simultanei; `tests/amiga/check_sync.py VIDEO.mp4` ne misura la
   distanza nel video montato.
@@ -57,7 +59,7 @@ rimasto fermo 2,4 s. La cadenza dipende dalla priorita' della Shell da cui parte
 Con blocchi di soli 68 ms AHI ne accettava uno ogni 140 ms: le pause che si vedono in `info` sono
 vere. Il ritardo tra AHI e l'altoparlante non e' misurato.
 
-**Non provato.** Macchine 68040/060, schermi a 15/16 bit, audio a 32 bit da un programma vero.
+**Non provato.** Macchine 68040/060, audio a 32 bit da un programma vero.
 
 ## Fase 4, 25.12.2026, stesso Vampire
 
@@ -75,8 +77,7 @@ vere. Il ritardo tra AHI e l'altoparlante non e' misurato.
 La prima versione lasciava `dos.library` aperta una volta per ripresa: `CxBase` e' la variabile che
 libnix usa per chiudere le librerie, e btsrec la azzerava.
 
-**Non provato.** Remove, Disable ed Enable da Exchange, `PUBSCREEN` con uno schermo diverso dal
-Workbench, finestre in parte fuori dallo schermo.
+**Non provato.** Remove, Disable ed Enable da Exchange, finestre in parte fuori dallo schermo.
 
 ## Pacchetto 0.5, 25.12.2026, stesso Vampire
 
@@ -85,3 +86,37 @@ registra; MultiView apre la guida; icon.library legge le due icone.
 
 **Non provato.** L'apertura della cartella da Workbench (qui c'e' Directory Opus), le altre pagine
 della guida a video, una macchina non di sviluppo.
+
+## Dopo la revisione, 25.12.2026, stesso Vampire
+
+| Prova | Risultato |
+|---|---|
+| Schermo intero, 32 s, due `ahistress` e `movewin`, su `Storage:` | 120 fotogrammi, 871 blocchi integri, ma il primo fotogramma rovinato sul disco: vedi sotto |
+| `overpatch` avviato prima e finito durante la ripresa | Avviso e codice 5; la ripresa dopo registra l'audio (30 blocchi) |
+| `PUBSCREEN colscreen` a 15 e 16 bit | Colori giusti entro la precisione dello schermo (7 su 255) |
+| `PUBSCREEN colscreen` a 8 bit | Immagine sbagliata, codice 0: ora viene rifiutato |
+| Schermo intero con `ChangeTaskPri 1` | Gli altri programmi quasi fermi: 3 blocchi audio al secondo, contro circa 15 a priorita' 0. Il consiglio vale solo per le finestre |
+
+### Scritture grandi su `Storage:`
+
+Il primo fotogramma intero (177 KB) arrivava rovinato: dal byte 1024 del file c'erano i dati che
+dovevano stare 130560 byte (255 settori) piu' avanti. btsrec non c'entra, lo fa anche una `Write()`
+normale (`tests/amiga/bigwrite.c`, 200000 byte, rilettura e confronto):
+
+| Dove | Pezzi | Risultato |
+|---|---|---|
+| `RAM:` | 200000 | giusto |
+| `Storage:` | 65536 | giusto |
+| `Storage:` | 126976 | giusto |
+| `Storage:` | 200000 | 143872 byte sbagliati, dal byte 1024 |
+
+Quindi il guasto e' sotto il filesystem, quando una scrittura viene divisa. Non si sa se nel driver
+o nella partizione; le altre partizioni non sono state provate. btsrec ora scrive a pezzi di 64 KB
+al massimo. Con la versione corretta, sempre su `Storage:`:
+
+| Prova | Risultato |
+|---|---|
+| Schermo intero, 30 s, due `ahistress` e `movewin` | 114 fotogrammi, nessuna immagine rovinata, 821 blocchi integri, nessuno perso |
+| `synctest`, 25 fps | Immagine rispetto al suono da +3 a +40 ms (un fotogramma dura 40 ms) |
+| Cartella che non esiste | Messaggio e codice 20 |
+| Memoria e librerie dopo tutte le prove | `ahi.device` resta aperto una volta: e' voluto, per la patch lasciata da `overpatch` |

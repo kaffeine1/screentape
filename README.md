@@ -28,7 +28,7 @@ Sull'Amiga, registrare:
 
     btsrec Work:prova.dat                            tutto lo schermo, fino allo stop
     btsrec Work:prova.dat WINDOW Say                 una finestra
-    btsrec Work:prova.dat 20 25 WINDOW "Multi#?"     20 s a 25 fotogrammi/s
+    btsrec Work:prova.dat 20 25 WINDOW "Say#?"       20 s a 25 fotogrammi/s
     btsrec Work:prova.dat LEFT 0 TOP 0 WIDTH 640 HEIGHT 400
     Run >NIL: btsrec Work:prova.dat WINDOW Say WAIT  parte quando si preme il tasto
 
@@ -36,7 +36,7 @@ Sull'Amiga, registrare:
 |---|---|---|
 | `SECONDS` | Durata, da 1 a 3600 | Un'ora |
 | `FPS` | Fotogrammi al secondo, da 1 a 50 | 20 |
-| `WINDOW` | Titolo della finestra, anche con i caratteri jolly di AmigaDOS. Se ce n'e' piu' d'una, quella davanti | Tutto lo schermo |
+| `WINDOW` | Titolo nella barra della finestra, tutto intero o con i caratteri jolly di AmigaDOS (`"#?parte#?"`). Se ce n'e' piu' d'una, quella davanti | Tutto lo schermo |
 | `PUBSCREEN` | Nome dello schermo pubblico | Quello predefinito |
 | `LEFT` `TOP` `WIDTH` `HEIGHT` | Area dello schermo | Fino al bordo |
 | `HOTKEY` | Tasto che ferma la ripresa | `ctrl alt r` |
@@ -46,10 +46,13 @@ La finestra viene seguita quando si sposta. L'immagine ha la misura che la fines
 all'inizio. Se la finestra si chiude la ripresa finisce e il file e' completo.
 
 Si ferma con il tasto, con CTRL-C o da Exchange (Remove). La priorita' e' quella della Shell: se
-il sistema e' carico, `ChangeTaskPri 1` prima di btsrec rende i fotogrammi piu' regolari.
+il sistema e' carico, `ChangeTaskPri 1` prima di btsrec rende piu' regolari i fotogrammi di una
+finestra. Non per lo schermo intero: gli altri programmi resterebbero quasi fermi.
 
-Codici d'uscita: 0 tutto bene, 5 file salvato ma con un avviso (audio o fotogrammi persi perche'
-il disco e' lento, oppure patch lasciata in memoria), 10 argomenti sbagliati, 20 errore.
+Codici d'uscita: 0 tutto bene; 5 file salvato ma con un avviso (audio o fotogrammi persi, oppure
+patch lasciata in memoria), o `WAIT` finito senza ripresa e quindi senza file; 10 argomenti
+mancanti, fuori misura o incompatibili; 20 errore, anche per una finestra, uno schermo, un'area o
+un tasto che non esistono.
 
 Sul Mac, vedere cosa contiene la ripresa e montare il video (servono numpy e ffmpeg):
 
@@ -80,17 +83,19 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - Provato solo sul Vampire (68080, OS 3.2, AHI 4.18, schermo RTG):
   [docs/prove-hardware.md](docs/prove-hardware.md).
 - Cattura quello che c'e' in quel rettangolo dello schermo, anche finestre sopra.
-- Serve cybergraphics.library: niente schermi AGA/ECS. Solo schermi pubblici.
-- Tutto lo schermo e' molto da leggere: sul Vampire a 1280x720 circa 5 fotogrammi al secondo.
+- Serve cybergraphics.library: niente schermi AGA/ECS, ne' a 256 colori o meno. Solo schermi
+  pubblici.
+- Tutto lo schermo e' molto da leggere: sul Vampire a 1280x720 circa 4 fotogrammi al secondo.
   Una finestra di 400x300 ne regge piu' di 20.
 - Vede solo chi usa ahi.device con `CMD_WRITE`: non chi usa l'interfaccia a basso livello
   di AHI ne' audio.device.
+- Un blocco audio di oltre 1 MB, inviato tutto insieme, non ci sta e si perde.
 - Memoria: circa 10 MB di fast RAM, di piu' per finestre molto grandi. Al massimo un'ora.
 - Il suono viene collocato quando il programma lo invia ad AHI: il ritardo proprio di AHI e
   della scheda non si misura. Un suono interrotto a meta' si riconosce solo se il programma
   riusa la stessa richiesta.
 - Se un altro programma modifica `BeginIO` durante la ripresa, il file si salva lo stesso, ma
-  la patch resta in memoria inattiva fino al riavvio (o alla ripresa successiva).
+  la patch resta in memoria inattiva fino al riavvio (circa 150 byte).
 
 ## Licenza
 

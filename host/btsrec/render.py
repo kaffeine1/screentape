@@ -4,11 +4,11 @@
 import os
 import subprocess
 import tempfile
-import wave
 
-from .mix import RATE, mix
+from .mix import write_wav
 
 MAX_W, MAX_H = 1920, 1080
+SLOWEST = 0.05      # s tra due fotogrammi, se la ripresa non dice quanti ne ha fatti
 
 
 def scale_for(w, h):
@@ -16,30 +16,32 @@ def scale_for(w, h):
     return max(1, min(MAX_W // w, MAX_H // h))
 
 
+def time_range(rec, start, end):
+    end = rec.duration if end is None else min(end, rec.duration)
+    if not 0 <= start < end:
+        raise ValueError('niente da montare tra questi tempi')
+    return start, end
+
+
 def render(rec, out, start=0.0, end=None, fps=25, scale=None):
     """Scrive `out` con la parte di ripresa tra start ed end, in secondi."""
-    end = rec.duration if end is None else min(end, rec.duration)
-    if end <= start:
-        raise ValueError('niente da montare tra questi tempi')
-    if not rec.updates:
+    start, end = time_range(rec, start, end)
+    if not rec.updates and not rec.frames:      # con dei fotogrammi: immagine sempre nera
         raise ValueError('la ripresa non contiene immagini')
     w, h = rec.width, rec.height
     k = scale or scale_for(w, h)
 
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'audio.wav')
-        with wave.open(wav, 'wb') as f:
-            f.setnchannels(2)
-            f.setsampwidth(2)
-            f.setframerate(RATE)
-            f.writeframes(mix(rec, start, end).astype('<i2').tobytes())
-        # yuv420p vuole lati pari
+        write_wav(rec, wav, start, end)
+        # yuv420p vuole lati pari. Senza matrice e indicazioni BT.709 i lettori sbagliano i colori
         p = subprocess.Popen(
             ['ffmpeg', '-y', '-loglevel', 'error',
              '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(fps), '-i', '-',
              '-i', wav,
              '-vf', f'scale={w * k}:{h * k}:flags=neighbor,pad=ceil(iw/2)*2:ceil(ih/2)*2,'
-                    'format=yuv420p',
+                    'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,'
+                    'setparams=color_primaries=bt709:color_trc=bt709',
              '-c:v', 'libx264', '-crf', '16', '-preset', 'medium',
              '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out],
             stdin=subprocess.PIPE)
@@ -47,7 +49,10 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
             # Una modifica e' avvenuta tra il fotogramma prima e quello che la mostra, in media a
             # meta'; lo stesso vale per i fotogrammi del video. Senza anticipo le immagini
             # sarebbero sempre un po' in ritardo sul suono.
-            early = ((rec.duration / rec.frames if rec.frames else 0) + 1 / fps) / 2
+            step = rec.duration / rec.frames if rec.frames else 0
+            if not rec.complete:        # contati solo i fotogrammi con modifiche
+                step = min(step, SLOWEST)
+            early = (step + 1 / fps) / 2
             images = rec.images()
             rgb = bytes(w * h * 3)
             nxt = next(images, None)
@@ -56,8 +61,16 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
                     rgb = nxt[1]
                     nxt = next(images, None)
                 p.stdin.write(rgb)
-            p.stdin.close()
         except BrokenPipeError:
             pass                    # ffmpeg si e' fermato: il motivo l'ha gia' scritto
-        if p.wait():
+        except BaseException:
+            p.kill()
+            raise
+        finally:
+            try:
+                p.stdin.close()
+            except BrokenPipeError:
+                pass
+            p.wait()
+        if p.returncode:
             raise RuntimeError(f'ffmpeg e\' uscito con codice {p.returncode}')

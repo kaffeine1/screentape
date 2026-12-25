@@ -1,12 +1,16 @@
 # btsrec - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Test del lettore BTS1: file costruiti a mano e ripresa originale."""
+import contextlib
 import hashlib
+import io
 import os
 import struct
 import tempfile
 import unittest
 
+from btsrec.cli import main
+from btsrec.mix import mix
 from btsrec.parse import load
 from tests.sample import sample
 
@@ -56,6 +60,68 @@ class Synthetic(unittest.TestCase):
     def test_wrong_magic(self):
         with self.assertRaises(ValueError):
             self.load_bytes(build(1, 1, 100, [], [], magic=b'NOPE'))
+
+
+def bts2(chunks, width=2, height=2, eclock=100):
+    out = struct.pack('>4s4I12x', b'BTS2', 2, width, height, eclock)
+    for kind, data in chunks:
+        out += struct.pack('>4sI', kind, len(data)) + data + bytes(-len(data) % 8)
+    return out
+
+
+class Bts2(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.path = os.path.join(d.name, 't.dat')
+        self.wav = os.path.join(d.name, 't.wav')
+
+    def write(self, data):
+        with open(self.path, 'wb') as f:
+            f.write(data)
+        return self.path
+
+    def run_main(self, *args):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                rc = main(args)
+            except SystemExit as e:
+                rc = e.code
+        return rc, err.getvalue()
+
+    def test_last_sound_of_an_interrupted_recording_is_heard(self):
+        sound = struct.pack('>8I', 200, 1, 8000, 0x10000, 0x8000, 0, 1, 1) + b'\x20\0' * 32000
+        rec = load(self.write(bts2([(b'AUDI', sound)])))
+        self.assertFalse(rec.complete)
+        self.assertEqual(rec.duration, 6.0)
+        self.assertEqual(int((mix(rec)[:, 0] != 0).sum()), 4 * 48000)
+
+    def test_damaged_rows(self):
+        def frame(*row, data=bytes(6), n=1):
+            return bts2([(b'VIDE', struct.pack('>2I4H', 0, n, *row) + data)])
+        good = load(self.write(frame(1, 0, 2, 0)))
+        self.assertEqual(len(list(good.images())), 1)
+        for bad in (frame(2, 0, 2, 0), frame(0, 1, 2, 0), frame(0, 0, 2, 0, n=2),
+                    frame(0, 0, 2, 6), frame(0, 0, 2, 4, data=b'\x05\1\2\3')):
+            rec = load(self.write(bad))
+            with self.assertRaisesRegex(ValueError, 'danneggiata'):
+                list(rec.images())
+
+    def test_mistakes_give_a_message_and_not_a_traceback(self):
+        for data in (bts2([], eclock=0) + bts2([(b'DONE', bytes(24))])[32:],
+                     bts2([], width=0), bts2([], height=1 << 30),
+                     build(2, 2, 100, [(0, 1, 8000, 0x10000, b'\1\2', 0)], [])[:40]):
+            rc, err = self.run_main('info', self.write(data))
+            self.assertEqual(rc, 1)
+            self.assertRegex(err, '^btsrec: .*danneggiata')
+        self.write(bts2([(b'DONE', struct.pack('>6I', 100, 20, 0, 0, 0, 0))]))
+        self.assertEqual(self.run_main('video', '--fps', '0', self.path, self.wav)[0], 2)
+        self.assertEqual(self.run_main('video', '--scale', '-1', self.path, self.wav)[0], 2)
+        self.assertEqual(self.run_main('audio', '--start', '5', self.path, self.wav)[0], 1)
+        self.assertEqual(self.run_main('audio', self.path, self.path)[0], 1)
+        self.assertEqual(load(self.path).duration, 1.0)         # non sovrascritta
+        self.assertEqual(self.run_main('audio', self.path, self.wav), (0, ''))
 
 
 class Sample(unittest.TestCase):

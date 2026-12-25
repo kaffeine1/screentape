@@ -56,3 +56,22 @@ Pacchetto (fase 5):
 - btsrec contiene la stringa per il comando `Version`.
 - Licenza GNU GPL versione 3 o successive. L'archivio contiene il sorgente completo e il testo
   della licenza.
+
+Correzioni dopo una revisione completa:
+
+- Con fotogrammi lenti (schermo intero) e musica, le immagini non arrivavano su disco e molte si
+  perdevano. Ora si scrive dal buffer piu' pieno.
+- Scritture su disco di 64 KB al massimo: su un disco del Vampire quelle oltre 128 KB circa
+  arrivavano rovinate, e con loro le immagini a schermo intero.
+- A disco pieno il file finisce con l'ultimo dato giusto.
+- btsrec lascia sempre un po' di CPU agli altri programmi, anche a priorita' alta.
+- Un blocco audio grande, o un fotogramma con poca memoria, si perdeva anche a buffer vuoto.
+- Se un programma toglieva la propria patch durante la ripresa, le successive erano mute.
+- Codice 5, non 0, quando gli ultimi blocchi audio vanno persi.
+- `video` e `audio` leggono la ripresa a pezzi: prima un'ora poteva chiedere decine di GB.
+- Riprese interrotte: immagini al tempo giusto e ultimo suono intero.
+- Audio al posto giusto anche se la ripresa comincia a meta' di una musica, se si e' perso un
+  blocco o se un suono riprende dopo una breve pausa.
+- Uno schermo a 256 colori viene rifiutato: dava immagini sbagliate senza avvisare.
+- Colori giusti nel video (BT.709), video di riprese tutte nere, messaggi chiari per file
+  danneggiati e argomenti sbagliati.

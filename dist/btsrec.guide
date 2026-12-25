@@ -17,7 +17,7 @@
 @NODE Needs "What it needs"
 
 - AmigaOS 3 and a 68020 or better
-- a graphics card screen with cybergraphics.library 40 (Picasso96 has it too)
+- a graphics card screen with more than 256 colours and cybergraphics.library 40 (Picasso96 has it too)
 - ahi.device 4
 - about 10 MB of free fast memory, more for a very large picture
 
@@ -34,21 +34,21 @@ The whole screen, until you stop it:
 
 One window:
 
-  @{b}btsrec Work:test.dat WINDOW MultiView@{ub}
+  @{b}btsrec Work:test.dat WINDOW "My window"@{ub}
 
-20 seconds at 25 frames a second, a title that starts with "Multi":
+20 seconds at 25 frames a second, a title that starts with "My":
 
-  @{b}btsrec Work:test.dat 20 25 WINDOW "Multi#?"@{ub}
+  @{b}btsrec Work:test.dat 20 25 WINDOW "My#?"@{ub}
 
 In the background, waiting for the hotkey:
 
-  @{b}Run >NIL: btsrec Work:test.dat WINDOW MultiView WAIT@{ub}
+  @{b}Run >NIL: btsrec Work:test.dat WINDOW "My window" WAIT@{ub}
 
 @{b}Ctrl Alt R@{ub} stops the recording, and starts it with WAIT. CTRL-C and Remove in Exchange stop it too.
 
 A window is followed when it moves. The picture keeps the size the window had at the start. When the window closes, the recording ends and the file is complete.
 
-Record to a hard disk rather than a slow card. If frames come irregularly on a busy system, type @{b}ChangeTaskPri 1@{ub} before btsrec.
+Record to a hard disk rather than a slow card. If frames of a window come irregularly on a busy system, type @{b}ChangeTaskPri 1@{ub} before btsrec. Not for a whole screen: reading it takes so long that the other programs would hardly run.
 @ENDNODE
 
 @NODE Args "Arguments"
@@ -61,7 +61,7 @@ FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/
 
 @{b}FPS@{ub}  Frames a second, 1 to 50. Without it: 20.
 
-@{b}WINDOW@{ub}  The title of the window, upper or lower case, AmigaDOS patterns allowed. With several, the frontmost. Without it: the screen.
+@{b}WINDOW@{ub}  The title of the window, upper or lower case, AmigaDOS patterns allowed. The whole title in the title bar of the window itself must match, so use "#?text#?" for a part of it. The text at the top of the screen does not count. With several, the frontmost. Without it: the screen.
 
 @{b}PUBSCREEN@{ub}  The name of a public screen. Without it: the default one.
 
@@ -75,12 +75,15 @@ FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/
 @NODE Codes "Messages and codes"
 
  0  Everything was recorded.
- 5  The file is good, but read the message: frames or sound were lost because the disk is too slow, or a small inactive patch stays in memory. Also when WAIT ended without a recording.
-10  Wrong arguments.
-20  It did not work, the message says why.
+ 5  The file is good, but read the message: frames or sound were lost, or a small inactive patch stays in memory. Also when WAIT ended without a recording; then there is no file.
+10  Wrong arguments: something missing or not a number, SECONDS or FPS out of range, or WINDOW together with an area.
+20  It did not work, the message says why. Also when the window, screen, area or hotkey does not exist.
+
+@{b}lost ... audio blocks and ... frames@{ub}
+The disk could not keep up. Record to a faster one, a smaller window or fewer frames. A single sound block over 1 MB is always lost.
 
 @{b}ahi.device was patched by another program too@{ub}
-Another program changed ahi.device during the recording, so btsrec cannot take its own patch out. The patch does nothing any more. The next recording uses it again, a restart removes it.
+Another program changed ahi.device during the recording, so btsrec cannot take its own patch out. The patch does nothing any more, and a restart removes it. The next recording works as usual.
 @ENDNODE
 
 @NODE Video "Making the video"
@@ -97,10 +100,11 @@ The sound of all programs is mixed into one stereo track. If a recording was cut
 
 @NODE Limits "Limits"
 
-- No AGA or ECS screens, and public screens only.
+- No AGA or ECS screens, no screens with 256 colours or less, and public screens only.
 - It records what is visible there, other windows in front too.
-- A whole screen is a lot to read: about 5 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
+- A whole screen is a lot to read: about 4 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
 - Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
+- A program can send its sound in blocks of up to 1 MB, larger ones are lost.
 - Only one btsrec can run at a time.
 @ENDNODE
 

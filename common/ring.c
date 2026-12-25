@@ -130,5 +130,10 @@ void ring_release(struct ring *r, uint32_t n)
     if (r->head == r->cap)
         r->head = 0;
     r->used -= n;
+    /* An empty ring starts over, or a chunk larger than half of it might fit neither
+     * after nor before this place. Here and not in ring_reserve(): only the consumer
+     * may move head. */
+    if (!r->used)
+        r->head = r->tail = 0;
     UNLOCK();
 }

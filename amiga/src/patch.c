@@ -3,8 +3,9 @@
 /* BeginIO() patch that can always be left behind safely.
  *
  * The stub lives in memory of its own, under a public semaphore, and is never
- * freed (about 150 bytes, once per boot; later runs use it again). The program
- * itself can go away as soon as patch_drain() says that nobody is in the hook.
+ * freed (about 150 bytes; later runs use it again if it could be taken out of the
+ * device). The program itself can go away as soon as patch_drain() says that nobody
+ * is in the hook.
  */
 #include <exec/memory.h>
 #include <exec/semaphores.h>
@@ -76,7 +77,24 @@ int patch_install(struct Device *dev, PatchHook hook)
             p->dev = NULL;
             dev->dd_Library.lib_OpenCnt--;
         }
-        if (!p->dev) {
+        /* Another vector: our stub may be called by it, or by nobody any more. That
+         * cannot be told, so it stays there, passing calls on, and a new one goes on top. */
+        if (p->dev == dev && vector(dev) != (APTR)p->code) {
+            if (fresh) {
+                RemSemaphore(&p->sem);
+                ReleaseSemaphore(&p->sem);
+                p = fresh;
+                fresh = NULL;
+                AttemptSemaphore(&p->sem);
+                AddSemaphore(&p->sem);
+            } else {
+                ReleaseSemaphore(&p->sem);
+                rc = PATCH_NOMEM;
+            }
+        }
+        if (rc != PATCH_OK)
+            ;
+        else if (!p->dev) {
             /* Set the original first: the stub can run right after SetFunction(). */
             p->state->original = vector(dev);
             SetFunction((struct Library *)dev, LVO_BEGINIO, (APTR)p->code);
