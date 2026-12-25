@@ -21,7 +21,7 @@ static void ver(ULONG seg)
         }
         Printf((CONST_STRPTR)"   hunk %ld at %08lx size %ld\n", (LONG)h, (ULONG)p, len);
         for (i = 0; i + 6 < len; i++)
-            if (!memcmp(p + i, "$VER:", 5) || !memcmp(p + i, "SFS", 3) && p[i+3] == ' ') {
+            if (!memcmp(p + i, "$VER:", 5) || (!memcmp(p + i, "SFS", 3) && p[i+3] == ' ')) {
                 char b[90]; int k;
                 for (k = 0; k < 89 && p[i+k] >= 32; k++) b[k] = p[i+k];
                 b[k] = 0; Printf((CONST_STRPTR)"   \"%s\"\n", (ULONG)b); break;
