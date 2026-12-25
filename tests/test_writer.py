@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """common/*.c, lo stesso codice che gira sull'Amiga, compilato per il Mac."""
 import ctypes
 import os
@@ -8,10 +10,10 @@ import tempfile
 import unittest
 
 from btsrec.parse import load
+from tests.sample import SAMPLE, sample
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMMON = os.path.join(HERE, '..', 'common')
-SAMPLE = os.path.join(HERE, 'samples', 'natale.dat')
 CC = shutil.which(os.environ.get('CC', 'cc'))
 U32 = ctypes.c_uint32
 AUDI, VIDE = 0x41554449, 0x56494445
@@ -74,7 +76,7 @@ class Writer(unittest.TestCase):
 
     def original_as_bts2(self):
         """La ripresa originale passata dal codice Amiga, con un buffer appena sufficiente."""
-        rec = load(SAMPLE)
+        rec = sample()
         w, h, eclock = rec.width, rec.height, 709379
         biggest = self.lib.bts_frame_max(w, h)
         ring = self.ring((biggest + 8 + 7) // 8 * 8 * 2)

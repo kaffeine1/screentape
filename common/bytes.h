@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Big endian numbers, as in the files. */
 #ifndef BYTES_H
 #define BYTES_H

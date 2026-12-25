@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Lettura delle riprese BTS1 e BTS2 (vedi docs/formato.md)."""
 import struct
 from dataclasses import dataclass, field

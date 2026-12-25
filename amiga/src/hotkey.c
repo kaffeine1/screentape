@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Commodity: a hotkey to start and stop, and control from Exchange. */
 #include <libraries/commodities.h>
 #include <proto/exec.h>

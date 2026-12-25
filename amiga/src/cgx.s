@@ -1,3 +1,5 @@
+| btsrec - Copyright (C) 2026 Michele Dipace
+| SPDX-License-Identifier: GPL-3.0-or-later
 | cybergraphics.library calls: the toolchain has no CyberGraphX SDK.
 
 	.text

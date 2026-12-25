@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """python3 check_stress.py RIPRESA ID...: controlla una ripresa fatta con piu' ahistress.
 
 Ogni blocco deve contenere un solo ID ripetuto: se due programmi si sono scritti addosso, no.

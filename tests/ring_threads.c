@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Several threads fill a small ring while another one empties it, as the
  * programs that play and btsrec do. Prints the first mistake, or nothing. */
 #include <pthread.h>

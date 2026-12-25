@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Archivio .lha senza compressione: mklha.py ARCHIVIO DATA CARTELLA
 
 DATA (gg.mm.aaaa) vale per tutti i file, cosi' lo stesso codice da' lo stesso archivio."""

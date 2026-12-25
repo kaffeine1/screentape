@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Prova completa: dalla ripresa originale all'MP4."""
 import json
 import os
@@ -8,10 +10,9 @@ import unittest
 
 import numpy as np
 
-from btsrec.parse import AudioBlock, Recording, Update, load
+from btsrec.parse import AudioBlock, Recording, Update
 from btsrec.render import render
-
-SAMPLE = os.path.join(os.path.dirname(__file__), 'samples', 'natale.dat')
+from tests.sample import sample
 
 
 def ffmpeg(*args):
@@ -33,7 +34,7 @@ class Render(unittest.TestCase):
         return {s['codec_type']: s for s in json.loads(r.stdout)['streams']}
 
     def test_original_recording(self):
-        render(load(SAMPLE), self.out, end=5)
+        render(sample(), self.out, end=5)
         self.assertEqual(os.listdir(self.dir), ['out.mp4'])
         s = self.probe()
         self.assertEqual((s['video']['width'], s['video']['height']), (1182, 886))
@@ -75,7 +76,7 @@ class Render(unittest.TestCase):
 
     def test_empty_ranges_are_refused(self):
         with self.assertRaises(ValueError):
-            render(load(SAMPLE), self.out, start=30)
+            render(sample(), self.out, start=30)
         with self.assertRaises(ValueError):
             render(Recording(4, 4, duration=1.0), self.out)
 

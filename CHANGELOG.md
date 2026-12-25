@@ -54,3 +54,5 @@ Pacchetto (fase 5):
 - `make dist` crea `btsrec-0.5.lha` con programma, guida AmigaGuide in inglese, icone e strumenti
   Python. Lo stesso codice da' sempre lo stesso archivio.
 - btsrec contiene la stringa per il comando `Version`.
+- Licenza GNU GPL versione 3 o successive. L'archivio contiene il sorgente completo e il testo
+  della licenza.

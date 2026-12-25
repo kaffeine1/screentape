@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Test del lettore BTS1: file costruiti a mano e ripresa originale."""
 import hashlib
 import os
@@ -6,8 +8,7 @@ import tempfile
 import unittest
 
 from btsrec.parse import load
-
-SAMPLE = os.path.join(os.path.dirname(__file__), 'samples', 'natale.dat')
+from tests.sample import sample
 
 
 def pad4(b):
@@ -62,7 +63,7 @@ class Sample(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.rec = load(SAMPLE)
+        cls.rec = sample()
 
     def test_video(self):
         rec = self.rec

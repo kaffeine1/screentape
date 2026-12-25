@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Riga di comando: python3 -m btsrec info|video|audio ..."""
 import argparse
 import sys

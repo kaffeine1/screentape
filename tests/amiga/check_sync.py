@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """python3 check_sync.py VIDEO.mp4: distanza tra lampi e bip di synctest nel video montato."""
 import subprocess
 import sys

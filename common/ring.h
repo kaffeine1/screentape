@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Ring buffer whose content is already in file format: a row of chunks
  *
  *     id, length, data padded to 8

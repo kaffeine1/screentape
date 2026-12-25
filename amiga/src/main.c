@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* btsrec: records a window or a screen, and what is written to ahi.device.
  *
  * Uses dos.library for all output: the stdio of libnix ends the program on
@@ -20,7 +22,7 @@
 #define DRAIN_TICKS  250
 
 /* For the Version command. */
-static const char version[] __attribute__((used)) = "$VER: btsrec " VERSION " (" DATE ")";
+static const char version[] __attribute__((used)) = "$VER: btsrec " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
 static struct Video video;
 

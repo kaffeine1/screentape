@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* BeginIO() patch that can always be left behind safely.
  *
  * The stub lives in memory of its own, under a public semaphore, and is never

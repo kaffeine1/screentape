@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Writes to disk without waiting, by sending ACTION_WRITE packets to the
  * filesystem itself. So one process is enough: nothing to shut down, no shared
  * state beyond the rings. */

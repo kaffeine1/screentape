@@ -1,3 +1,5 @@
+| btsrec - Copyright (C) 2026 Michele Dipace
+| SPDX-License-Identifier: GPL-3.0-or-later
 | Bare metal start on the QEMU m68k "virt" machine, and the calls that a C
 | compiler cannot make by itself.
 	.text

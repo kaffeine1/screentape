@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* ahistress ID SECONDS BYTES: sends silent blocks to ahi.device as fast as it
  * takes them, all filled with the byte ID. Run several at once during a
  * recording, then check it with tests/amiga/check_stress.py. */

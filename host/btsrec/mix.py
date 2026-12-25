@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Dai blocchi audio registrati a una traccia stereo allineata alle immagini.
 
 La ripresa dice quando ogni blocco e' stato *inviato* ad AHI. Un blocco senza link suona

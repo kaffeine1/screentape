@@ -1,3 +1,5 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Montaggio di una ripresa in MP4 con ffmpeg."""
 import os
 import subprocess

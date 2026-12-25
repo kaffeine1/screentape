@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* synctest COUNT: opens a window called "Say" and, a bit more than once a
  * second, makes it white and plays a quiet beep (16 bit stereo) at the same
  * moment. Record it, then check the MP4 with tests/amiga/check_sync.py.

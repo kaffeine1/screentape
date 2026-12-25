@@ -1,3 +1,6 @@
+# btsrec - Copyright (C) 2026 Michele Dipace
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
 # btsrec: build per AmigaOS 3 (68020+) e strumenti per il computer.
 #   make         compila build/btsrec
 #   make test    test degli strumenti host (non serve la toolchain Amiga)
@@ -75,12 +78,16 @@ $(TESTS):
 
 check: all $(BUILD)/test_patch test
 
-PACK := $(BUILD)/pack
+# Con il sorgente completo, come chiede la GPL. Fuori solo la ripresa in tests/samples: i test
+# che la usano si saltano da soli.
+PACK   := $(BUILD)/pack
+SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/btsrec-$(VERSION).lha
-	mkdir -p $(PACK)/btsrec/host/btsrec
-	cp $(BUILD)/btsrec $(PACK)/btsrec/
-	cp host/btsrec/*.py $(PACK)/btsrec/host/btsrec/
+	mkdir -p $(PACK)/btsrec/source
+	cp $(BUILD)/btsrec COPYING $(PACK)/btsrec/
+	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -path '*/samples/*' | \
+	  while read f; do mkdir -p $(PACK)/btsrec/source/`dirname $$f` && cp $$f $(PACK)/btsrec/source/$$f; done
 	sed 's/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g' dist/btsrec.guide > $(PACK)/btsrec/btsrec.guide
 	$(PYTHON) dist/mkicon.py guide $(PACK)/btsrec/btsrec.guide.info
 	$(PYTHON) dist/mkicon.py drawer $(PACK)/btsrec.info

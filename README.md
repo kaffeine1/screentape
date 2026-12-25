@@ -91,3 +91,12 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
   riusa la stessa richiesta.
 - Se un altro programma modifica `BeginIO` durante la ripresa, il file si salva lo stesso, ma
   la patch resta in memoria inattiva fino al riavvio (o alla ripresa successiva).
+
+## Licenza
+
+Copyright (C) 2026 Michele Dipace. btsrec e' software libero, sotto la GNU General Public License
+versione 3 o, a scelta, una successiva: vedi [COPYING](COPYING). Non c'e' alcuna garanzia.
+
+Chi distribuisce btsrec, anche modificato, deve dare anche il sorgente con la stessa licenza.
+L'archivio di `make dist` lo contiene gia'. Le riprese e i video che fai con btsrec sono tuoi: la
+licenza riguarda solo il programma.

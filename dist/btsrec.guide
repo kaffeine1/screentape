@@ -11,6 +11,7 @@
   @{"Messages and codes" LINK Codes}
   @{"Making the video  " LINK Video}
   @{"Limits            " LINK Limits}
+  @{"Licence           " LINK Licence}
 @ENDNODE
 
 @NODE Needs "What it needs"
@@ -84,7 +85,7 @@ Another program changed ahi.device during the recording, so btsrec cannot take i
 
 @NODE Video "Making the video"
 
-The drawer @{b}host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
+The drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
 
   python3 -m btsrec info test.dat
   python3 -m btsrec video test.dat test.mp4
@@ -101,4 +102,15 @@ The sound of all programs is mixed into one stereo track. If a recording was cut
 - A whole screen is a lot to read: about 5 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
 - Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
 - Only one btsrec can run at a time.
+@ENDNODE
+
+@NODE Licence "Licence"
+
+btsrec - Copyright (C) 2026 Michele Dipace
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+The licence is in the file COPYING, the complete source in the drawer source.
 @ENDNODE

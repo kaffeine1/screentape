@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Runs the real patch.c, stub.s, audio.c, bts2.c and ring.c on an emulated 68040, over
  * a small imitation of exec.library. Prints "ok" or "FAIL" lines on the UART. */
 #include <exec/types.h>

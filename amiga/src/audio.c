@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copies every CMD_WRITE sent to ahi.device. */
 #include <exec/memory.h>
 #include <proto/exec.h>

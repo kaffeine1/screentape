@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* overpatch SECONDS: patches BeginIO() of ahi.device like a careless other
  * program, waits, and puts back what it found. Start it during a recording. */
 #include <dos/dos.h>

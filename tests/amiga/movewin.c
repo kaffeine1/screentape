@@ -1,3 +1,5 @@
+/* btsrec - Copyright (C) 2026 Michele Dipace
+ * SPDX-License-Identifier: GPL-3.0-or-later */
 /* movewin SECONDS ROWS: opens a window called "Say" and moves a bar of this
  * many rows in it, 25 times a second. Stands in for a program to record. */
 #include <dos/dos.h>

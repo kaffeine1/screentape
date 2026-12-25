@@ -1,3 +1,5 @@
+| btsrec - Copyright (C) 2026 Michele Dipace
+| SPDX-License-Identifier: GPL-3.0-or-later
 | BeginIO() patch, position independent: patch.c copies it to memory that is
 | never freed, because a task can be stopped inside it at any moment.
 |
