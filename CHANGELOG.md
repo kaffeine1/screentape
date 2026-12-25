@@ -2,6 +2,13 @@
 
 ## Non rilasciato
 
+Nuovo nome (0.8):
+
+- btsrec diventa **ScreenTape**. La finestra e' `ScreenTape` (era `btsrecGUI`), il registratore
+  `screentape-rec` (era `btsrec`), l'app per il Mac `ScreenTapeVideo.app`, il pacchetto Python
+  `screentape`. Il formato dei file resta BTS2: le riprese gia' fatte si leggono come prima. Le
+  scelte salvate da btsrecGUI non passano a ScreenTape. Piu' sotto restano i nomi di allora.
+
 App per il Mac:
 
 - `make app` crea `btsrecVideo.app`: si trascina la ripresa nella finestra e il video MP4 compare

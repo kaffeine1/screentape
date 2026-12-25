@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* BeginIO() patch that can always be left behind safely.
  *
@@ -12,10 +12,10 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <string.h>
-#include "btsrec.h"
+#include "screentape.h"
 
 #define LVO_BEGINIO (-30)
-#define PATCH_NAME  "btsrec.beginio.1"      /* change it if PatchMem changes */
+#define PATCH_NAME  "screentape.beginio.1"      /* change it if PatchMem changes */
 
 extern UBYTE stub_start[], stub_state[], stub_end[];
 
@@ -26,7 +26,7 @@ struct StubState {              /* same layout as in stub.s */
 };
 
 struct PatchMem {
-    struct SignalSemaphore sem; /* held while a btsrec is recording */
+    struct SignalSemaphore sem; /* held while a program is recording */
     char name[sizeof(PATCH_NAME) + 5];  /* 22: keeps code on a longword */
     struct Device *dev;         /* device the stub is in, or NULL */
     struct StubState *state;

@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """common/*.c, lo stesso codice che gira sull'Amiga, compilato per il Mac."""
 import ctypes
@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from btsrec.parse import load
+from screentape.parse import load
 from tests.sample import SAMPLE, sample
 
 HERE = os.path.dirname(os.path.abspath(__file__))

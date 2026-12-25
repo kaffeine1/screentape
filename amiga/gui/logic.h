@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* The parts of the GUI that need no Amiga, so that the tests can run them. */
 #ifndef LOGIC_H
@@ -48,7 +48,7 @@ int area_between(struct Area *a, int x1, int y1, int x2, int y2, int width, int 
 /* Always true for none. */
 int area_fits(const struct Area *a, int width, int height);
 
-/* The arguments of btsrec, with a line feed at the end. title is NULL for the area,
+/* The arguments of screentape-rec, with a line feed at the end. title is NULL for the area,
  * and without an area too it is the whole screen. The title is taken literally, but any number matches where it has one: players and
  * disks change theirs all the time. Returns 0 if there is not enough room. */
 int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint32_t fps,
@@ -60,10 +60,10 @@ struct Result {
 /* From the first and the last 32 bytes of a recording. 0 if it is not complete. */
 int read_result(struct Result *r, const uint8_t head[32], const uint8_t tail[32]);
 
-/* btsrec had to end early (disk full), but the file can be used. */
+/* screentape-rec had to end early (disk full), but the file can be used. */
 int was_cut_short(const char *printed);
 
-/* What btsrec printed, translated, without the lines that say nothing new. */
+/* What screentape-rec printed, translated, without the lines that say nothing new. */
 void make_report(char *out, uint32_t size, const char *printed);
 
 #endif

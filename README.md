@@ -1,4 +1,4 @@
-# btsrec
+# ScreenTape
 
 Registra insieme una finestra (o un'area, o tutto lo schermo) e l'audio che i programmi mandano
 ad AHI, direttamente sull'Amiga. Nato il 25.12.2026 per il video di auguri con BackToSay sul Vampire.
@@ -17,25 +17,25 @@ ad AHI, direttamente sull'Amiga. Nato il 25.12.2026 per il video di auguri con B
 
 ## Uso
 
-Sul Mac, compilare (crea `build/btsrec` e `build/btsrecGUI`):
+Sul Mac, compilare (crea `build/screentape-rec` e `build/ScreenTape`):
 
     make
 
-Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `btsrecGUI`, scegliere
-una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere Registra. btsrecGUI si nasconde; `ctrl alt r`
+Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
+una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere Registra. ScreenTape si nasconde; `ctrl alt r`
 ferma la ripresa e lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di
-nuovo: torna con il pulsante Ferma. Il programma `btsrec` deve stare nella stessa cartella, o in `C:`.
+nuovo: torna con il pulsante Ferma. Il programma `screentape-rec` deve stare nella stessa cartella, o in `C:`.
 
 Dalla Shell:
 
-    btsrec FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,
-           WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S
+    screentape-rec FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,
+                   WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S
 
-    btsrec Work:prova.dat                            tutto lo schermo, fino allo stop
-    btsrec Work:prova.dat WINDOW Say                 una finestra
-    btsrec Work:prova.dat 20 25 WINDOW "Say#?"       20 s a 25 fotogrammi/s
-    btsrec Work:prova.dat LEFT 0 TOP 0 WIDTH 640 HEIGHT 400
-    Run >NIL: btsrec Work:prova.dat WINDOW Say WAIT  parte quando si preme il tasto
+    screentape-rec Work:prova.dat                            tutto lo schermo, fino allo stop
+    screentape-rec Work:prova.dat WINDOW Say                 una finestra
+    screentape-rec Work:prova.dat 20 25 WINDOW "Say#?"       20 s a 25 fotogrammi/s
+    screentape-rec Work:prova.dat LEFT 0 TOP 0 WIDTH 640 HEIGHT 400
+    Run >NIL: screentape-rec Work:prova.dat WINDOW Say WAIT  parte quando si preme il tasto
 
 | Argomento | Significato | Se manca |
 |---|---|---|
@@ -51,7 +51,7 @@ La finestra viene seguita quando si sposta. L'immagine ha la misura che la fines
 all'inizio. Se la finestra si chiude la ripresa finisce e il file e' completo.
 
 Si ferma con il tasto, con CTRL-C o da Exchange (Remove). La priorita' e' quella della Shell: se
-il sistema e' carico, `ChangeTaskPri 1` prima di btsrec rende piu' regolari i fotogrammi di una
+il sistema e' carico, `ChangeTaskPri 1` prima di screentape-rec rende piu' regolari i fotogrammi di una
 finestra. Non per lo schermo intero: gli altri programmi resterebbero quasi fermi.
 
 Codici d'uscita: 0 tutto bene; 5 file salvato ma con un avviso (audio o fotogrammi persi, oppure
@@ -59,7 +59,7 @@ patch lasciata in memoria), o `WAIT` finito senza ripresa e quindi senza file; 1
 mancanti, fuori misura o incompatibili; 20 errore, anche per una finestra, uno schermo, un'area o
 un tasto che non esistono.
 
-Poi, sul Mac, il video: si trascina la ripresa nella finestra di `btsrecVideo.app` e il file MP4
+Poi, sul Mac, il video: si trascina la ripresa nella finestra di `ScreenTapeVideo.app` e il file MP4
 compare accanto al file `.dat`. Non serve altro. L'app (macOS 13 o successivo, Apple Silicon e
 Intel) si crea con `make app` in `build/`; bastano gli strumenti da riga di comando di Apple. E'
 firmata solo per il Mac che la compila: su un altro, la prima volta, macOS la blocca e va
@@ -69,10 +69,10 @@ Oppure dalla riga di comando, anche per vedere cosa contiene la ripresa, tagliar
 l'audio (servono numpy e ffmpeg):
 
     export PYTHONPATH=host
-    python3 -m btsrec info prova.dat
-    python3 -m btsrec video prova.dat prova.mp4
-    python3 -m btsrec video --start 2 --end 9.5 prova.dat prova.mp4
-    python3 -m btsrec audio prova.dat prova.wav
+    python3 -m screentape info prova.dat
+    python3 -m screentape video prova.dat prova.mp4
+    python3 -m screentape video --start 2 --end 9.5 prova.dat prova.mp4
+    python3 -m screentape audio prova.dat prova.wav
 
 L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al loro posto.
 
@@ -80,8 +80,8 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
-    make dist     archivio build/btsrec-VERSIONE.lha con guida e icone
-    make app      build/btsrecVideo.app, l'app per il Mac
+    make dist     archivio build/ScreenTape-VERSIONE.lha con guida e icone
+    make app      build/ScreenTapeVideo.app, l'app per il Mac
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
@@ -89,7 +89,7 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `dist/`: guida AmigaGuide, icone e archivio
 - `mac/`: l'app per il Mac, in Swift
-- `host/btsrec/`: gli strumenti da riga di comando, in Python
+- `host/screentape/`: gli strumenti da riga di comando, in Python
 - `tests/`: i test; `tests/samples/natale.dat` e' la ripresa originale
 - `docs/`: [formato del file](docs/formato.md), [analisi e piano](docs/analisi.md)
 
@@ -114,9 +114,9 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 
 ## Licenza
 
-Copyright (C) 2026 Michele Dipace. btsrec e' software libero, sotto la GNU General Public License
+Copyright (C) 2026 Michele Dipace. ScreenTape e' software libero, sotto la GNU General Public License
 versione 3 o, a scelta, una successiva: vedi [COPYING](COPYING). Non c'e' alcuna garanzia.
 
-Chi distribuisce btsrec, anche modificato, deve dare anche il sorgente con la stessa licenza.
-L'archivio di `make dist` lo contiene gia'. Le riprese e i video che fai con btsrec sono tuoi: la
+Chi distribuisce ScreenTape, anche modificato, deve dare anche il sorgente con la stessa licenza.
+L'archivio di `make dist` lo contiene gia'. Le riprese e i video che fai con ScreenTape sono tuoi: la
 licenza riguarda solo il programma.

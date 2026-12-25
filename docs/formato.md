@@ -1,7 +1,7 @@
 # Formato delle riprese
 
 Tutti i numeri sono big endian. I tempi sono `ULONG` in tick EClock dall'inizio della ripresa.
-Il lettore e' `host/btsrec/parse.py`, che apre entrambe le versioni.
+Il lettore e' `host/screentape/parse.py`, che apre entrambe le versioni.
 
 # BTS2
 

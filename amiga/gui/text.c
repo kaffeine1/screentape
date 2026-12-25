@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* All texts of the GUI, in the order of enum Text. This file is UTF-8; the Makefile has
  * it compiled to ISO 8859-1, which is what the Amiga shows. */
@@ -33,8 +33,8 @@ static const char *const texts[TEXTS][LANGUAGES] = {
                            "Premi \"Disegna un'area\", poi trascina il mouse da un angolo all'altro." },
     [T_DRAG]           = { "Drag from one corner to the other. Esc or right button: go back.",
                            "Trascina da un angolo all'altro. Esc o tasto destro: indietro." },
-    [T_READY]          = { "Ready. This window hides while recording.\nCtrl Alt R stops it. If you forget the key,\nstart btsrecGUI again.",
-                           "Pronto. Durante la ripresa mi nascondo:\nper fermare premi Ctrl Alt R. Se scordi il tasto,\navvia di nuovo btsrecGUI." },
+    [T_READY]          = { "Ready. This window hides while recording.\nCtrl Alt R stops it. If you forget the key,\nstart ScreenTape again.",
+                           "Pronto. Durante la ripresa mi nascondo:\nper fermare premi Ctrl Alt R. Se scordi il tasto,\navvia di nuovo ScreenTape." },
     [T_RECORDING]      = { "\33bRecording\33n  %ld:%02ld\nCtrl Alt R stops it.",
                            "\33bSto registrando\33n  %ld:%02ld\nCtrl Alt R per fermare." },
     [T_STOPPING]       = { "Finishing the file...\n", "Finisco di scrivere il file...\n" },
@@ -50,8 +50,8 @@ static const char *const texts[TEXTS][LANGUAGES] = {
     [T_FAILED]         = { "The recording did not work.", "La ripresa non è riuscita." },
     [T_CUT_SHORT]      = { "\33bSaved, but it ended early: %s\33n", "\33bRipresa salvata, ma finita prima: %s\33n" },
     [T_CLOSE_REQUESTER] = { "Close the window for the drawer first.", "Prima chiudi la finestra per scegliere la cartella." },
-    [T_NO_ENGINE]      = { "The program btsrec is missing.\nIt must be in the same drawer as btsrecGUI, or in C:.",
-                           "Manca il programma btsrec.\nDeve stare nella stessa cartella di btsrecGUI, o in C:." },
+    [T_NO_ENGINE]      = { "The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.",
+                           "Manca il programma screentape-rec.\nDeve stare nella stessa cartella di ScreenTape, o in C:." },
     [T_NO_DRAWER]      = { "This drawer does not exist and cannot be made:\n%s",
                            "Questa cartella non esiste e non si può creare:\n%s" },
     [T_NO_NAME]        = { "This name cannot be used:\n%s", "Questo nome non si può usare:\n%s" },
@@ -68,13 +68,13 @@ static const char *const texts[TEXTS][LANGUAGES] = {
     [T_MENU_QUIT]      = { "Quit", "Esci" },
     [T_MENU_SETTINGS]  = { "Settings", "Impostazioni" },
     [T_MENU_MUI]       = { "MUI...", "MUI..." },
-    [T_ABOUT]          = { "\33bbtsrec %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.",
-                           "\33bbtsrec %s\33n\n\nRegistra una finestra, un'area o lo schermo,\ne l'audio mandato ad AHI.\n\n(C) 2026 Michele Dipace\nSoftware libero, GNU GPL 3 o successiva,\nsenza alcuna garanzia." },
+    [T_ABOUT]          = { "\33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.",
+                           "\33bScreenTape %s\33n\n\nRegistra una finestra, un'area o lo schermo,\ne l'audio mandato ad AHI.\n\n(C) 2026 Michele Dipace\nSoftware libero, GNU GPL 3 o successiva,\nsenza alcuna garanzia." },
     [T_DESCRIPTION]    = { "Records a window and AHI sound", "Registra una finestra e l'audio di AHI" },
     [T_SCREEN_NAME]    = { "Screen", "Schermo" },
     [T_AREA_NAME]      = { "Area", "Area" },
-    [T_NO_MUI]         = { "btsrecGUI needs MUI 3.8 or later.\nbtsrec itself works without it, from the Shell.",
-                           "btsrecGUI ha bisogno di MUI 3.8 o successivo.\nbtsrec funziona anche senza, dalla Shell." },
+    [T_NO_MUI]         = { "ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.",
+                           "ScreenTape ha bisogno di MUI 3.8 o successivo.\nscreentape-rec funziona anche senza, dalla Shell." },
 };
 
 const char *text(enum Text id)

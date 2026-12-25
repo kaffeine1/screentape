@@ -1,6 +1,6 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* Runs btsrec in a process of our own, with RunCommand(). That way the process is known,
+/* Runs screentape-rec in a process of our own, with RunCommand(). That way the process is known,
  * so that CTRL-C can be sent to it, and the return code arrives. */
 #include <dos/dostags.h>
 #include <proto/exec.h>
@@ -8,7 +8,7 @@
 #include <string.h>
 #include "gui.h"
 
-#define OUTPUT      "T:btsrecGUI.out"
+#define OUTPUT      "T:ScreenTape.out"
 #define STACK       16384
 #define HIDE_TICKS  25          /* until our own window is gone from the picture */
 
@@ -32,7 +32,7 @@ static void run(void)
     }
     old = SelectOutput(out);
     if ((seg = LoadSeg((CONST_STRPTR)program))) {
-        SetProgramName((CONST_STRPTR)"btsrec");
+        SetProgramName((CONST_STRPTR)"screentape-rec");
         result.rc = RunCommand(seg, STACK, (CONST_STRPTR)arguments, strlen(arguments));
         if (result.rc == -1)    /* no memory for the stack */
             result.error = ERROR_NO_FREE_STORE;
@@ -69,7 +69,7 @@ void engine_close(void)
 
 const char *engine_find(void)
 {
-    static const char *const places[] = { "PROGDIR:btsrec", "C:btsrec" };
+    static const char *const places[] = { "PROGDIR:screentape-rec", "C:screentape-rec" };
     BPTR lock;
     int i;
 
@@ -88,7 +88,7 @@ BOOL engine_start(const char *prog, const char *args)
     memset(&result, 0, sizeof(result));
     ended.mn_Length = sizeof(ended);
     Forbid();                   /* it must not end before child is set */
-    child = CreateNewProcTags(NP_Entry, (ULONG)child_main, NP_Name, (ULONG)"btsrec",
+    child = CreateNewProcTags(NP_Entry, (ULONG)child_main, NP_Name, (ULONG)"screentape-rec",
                               NP_Cli, TRUE, NP_StackSize, 8192, NP_Priority, 0, TAG_DONE);
     Permit();
     return child != NULL;

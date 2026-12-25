@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIdentifier</key><string>org.btsrec.video</string>
-	<key>CFBundleName</key><string>btsrec Video</string>
-	<key>CFBundleExecutable</key><string>btsrecVideo</string>
+	<key>CFBundleIdentifier</key><string>org.screentape.video</string>
+	<key>CFBundleName</key><string>ScreenTape Video</string>
+	<key>CFBundleExecutable</key><string>ScreenTapeVideo</string>
 	<key>CFBundleIconFile</key><string>icon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
@@ -18,13 +18,13 @@
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeName</key><string>btsrec recording</string>
+			<key>CFBundleTypeName</key><string>ScreenTape recording</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>CFBundleTypeExtensions</key><array><string>dat</string></array>
 		</dict>
 		<dict>
-			<key>CFBundleTypeName</key><string>btsrec recording without .dat</string>
+			<key>CFBundleTypeName</key><string>ScreenTape recording without .dat</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>LSItemContentTypes</key><array><string>public.data</string></array>

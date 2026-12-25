@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Interfaces between the Amiga modules of the GUI. */
 #ifndef GUI_H
@@ -33,15 +33,15 @@ BOOL area_open(const struct Area *old);
 int  area_poll(struct Area *a);         /* changes a only with AREA_DONE */
 void area_close(void);                  /* harmless when it is not open */
 
-/* engine.c: runs btsrec in a process of its own */
+/* engine.c: runs screentape-rec in a process of its own */
 extern ULONG engine_signal;     /* signal mask: call engine_poll() */
 struct EngineEnd {
-    LONG rc;                    /* of btsrec, or -1: it could not be started */
+    LONG rc;                    /* of screentape-rec, or -1: it could not be started */
     LONG error;                 /* then the IoErr() code */
 };
 BOOL engine_open(void);
 void engine_close(void);        /* not while it runs */
-const char *engine_find(void);  /* path of the program btsrec, or NULL */
+const char *engine_find(void);  /* path of the program screentape-rec, or NULL */
 /* The arguments must stay until it ends. */
 BOOL engine_start(const char *program, const char *arguments);
 void engine_stop(void);         /* like CTRL-C; harmless when nothing runs */

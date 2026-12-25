@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* colscreen DEPTH SECONDS: opens the public screen "colscreen" in the first
  * graphics card mode with this depth, at least 640 pixels wide, and draws eight
@@ -57,7 +57,7 @@ int main(int argc, char **argv)
     Printf((CONST_STRPTR)"mode %08lx, %ldx%ld, depth %ld\n", best, (LONG)s->Width, (LONG)s->Height,
            depth);
     Delay(secs * 50);
-    while (!CloseScreen(s))             /* btsrec still has it */
+    while (!CloseScreen(s))             /* screentape-rec still has it */
         Delay(10);
     return RETURN_OK;
 }

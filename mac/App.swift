@@ -1,4 +1,4 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The window: drop recordings, get videos.
 import AppKit
@@ -191,7 +191,7 @@ struct ContentView: View {
 func chooseFiles() {
     let panel = NSOpenPanel()
     panel.allowsMultipleSelection = true
-    panel.message = say("Recordings made with btsrec", "Riprese fatte con btsrec")
+    panel.message = say("Recordings made with ScreenTape", "Riprese fatte con ScreenTape")
     if panel.runModal() == .OK { Jobs.shared.add(panel.urls) }
 }
 
@@ -225,7 +225,7 @@ struct VideoApp: App {
     @NSApplicationDelegateAdaptor(Delegate.self) private var delegate
 
     var body: some Scene {
-        Window("btsrec Video", id: "main") { ContentView() }
+        Window("ScreenTape Video", id: "main") { ContentView() }
             .defaultSize(width: 520, height: 420)
             .commands {
                 CommandGroup(after: .newItem) {

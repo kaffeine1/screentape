@@ -1,9 +1,9 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """python3 check_colours.py RIPRESA: i colori ripresi da colscreen, accanto a quelli veri."""
 import sys
 
-from btsrec.parse import load
+from screentape.parse import load
 
 BARS = 0x000000, 0xffffff, 0xff0000, 0x00ff00, 0x0000ff, 0xc87828, 0x3c5a78, 0x808080
 

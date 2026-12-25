@@ -1,6 +1,6 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* The part of devices/ahi.h that btsrec needs: the toolchain has no AHI SDK. */
+/* The part of devices/ahi.h that screentape-rec needs: the toolchain has no AHI SDK. */
 #ifndef AHIREQ_H
 #define AHIREQ_H
 

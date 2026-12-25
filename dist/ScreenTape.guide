@@ -1,9 +1,9 @@
-@DATABASE btsrec.guide
-@$VER: btsrec.guide @VERSION@ (@DATE@)
+@DATABASE ScreenTape.guide
+@$VER: ScreenTape.guide @VERSION@ (@DATE@)
 @WORDWRAP
-@NODE Main "btsrec @VERSION@"
+@NODE Main "ScreenTape @VERSION@"
 
-@{b}btsrec@{ub} records a window, an area or a whole screen, together with the sound that programs send to AHI, while the Amiga keeps working. A small program then makes an MP4 video of it on a PC or Mac.
+@{b}ScreenTape@{ub} records a window, an area or a whole screen, together with the sound that programs send to AHI, while the Amiga keeps working. A small program then makes an MP4 video of it on a PC or Mac.
 
   @{"What it needs     " LINK Needs}
   @{"The window        " LINK Window}
@@ -24,23 +24,23 @@
 
 It was tested on a Vampire (68080) with AmigaOS 3.2 only.
 
-- MUI 3.8 or later for the window; @{b}btsrec@{ub} itself works without it
+- MUI 3.8 or later for the window; @{b}screentape-rec@{ub} itself works without it
 
-To install it, copy the whole drawer to your hard disk. @{b}btsrecGUI@{ub} looks for @{b}btsrec@{ub} in its own drawer, then in C:.
+To install it, copy the whole drawer to your hard disk. @{b}ScreenTape@{ub} looks for @{b}screentape-rec@{ub} in its own drawer, then in C:.
 @ENDNODE
 
 @NODE Window "The window"
 
-Start @{b}btsrecGUI@{ub} with a double click.
+Start @{b}ScreenTape@{ub} with a double click.
 
 1. Choose a window in the list, or the whole screen, or draw an area. The list follows what is open.
 2. Choose where to save. A free name is proposed, you can type another one.
-3. Press @{b}Record@{ub}. A window you chose comes to the front and btsrecGUI hides, so that it is not in the picture.
-4. @{b}Ctrl Alt R@{ub} stops the recording. btsrecGUI comes back and tells what was recorded.
+3. Press @{b}Record@{ub}. A window you chose comes to the front and ScreenTape hides, so that it is not in the picture.
+4. @{b}Ctrl Alt R@{ub} stops the recording. ScreenTape comes back and tells what was recorded.
 
-@{b}Draw an area@{ub} hides btsrecGUI and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, btsrecGUI comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit btsrecGUI.
+@{b}Draw an area@{ub} hides ScreenTape and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, ScreenTape comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit ScreenTape.
 
-If you forget the key, start btsrecGUI again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
+If you forget the key, start ScreenTape again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
 
 @{b}Motion@{ub} is the number of frames a second. Fewer make a smaller file and leave more time to other programs. @{b}Length@{ub} stops the recording by itself; a recording never lasts more than one hour.
 
@@ -51,25 +51,25 @@ Your choices are kept for the next time. The recording must then be made into a 
 
 The whole screen, until you stop it:
 
-  @{b}btsrec Work:test.dat@{ub}
+  @{b}screentape-rec Work:test.dat@{ub}
 
 One window:
 
-  @{b}btsrec Work:test.dat WINDOW "My window"@{ub}
+  @{b}screentape-rec Work:test.dat WINDOW "My window"@{ub}
 
 20 seconds at 25 frames a second, a title that starts with "My":
 
-  @{b}btsrec Work:test.dat 20 25 WINDOW "My#?"@{ub}
+  @{b}screentape-rec Work:test.dat 20 25 WINDOW "My#?"@{ub}
 
 In the background, waiting for the hotkey:
 
-  @{b}Run >NIL: btsrec Work:test.dat WINDOW "My window" WAIT@{ub}
+  @{b}Run >NIL: screentape-rec Work:test.dat WINDOW "My window" WAIT@{ub}
 
 @{b}Ctrl Alt R@{ub} stops the recording, and starts it with WAIT. CTRL-C and Remove in Exchange stop it too.
 
 A window is followed when it moves. The picture keeps the size the window had at the start. When the window closes, the recording ends and the file is complete.
 
-Record to a hard disk rather than a slow card. If frames of a window come irregularly on a busy system, type @{b}ChangeTaskPri 1@{ub} before btsrec. Not for a whole screen: reading it takes so long that the other programs would hardly run.
+Record to a hard disk rather than a slow card. If frames of a window come irregularly on a busy system, type @{b}ChangeTaskPri 1@{ub} before screentape-rec. Not for a whole screen: reading it takes so long that the other programs would hardly run.
 @ENDNODE
 
 @NODE Args "Arguments"
@@ -104,7 +104,7 @@ FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/
 The disk could not keep up. Record to a faster one, or choose a smaller window or area, or fewer frames. A single sound block over 1 MB is always lost.
 
 @{b}ahi.device was patched by another program too@{ub}
-Another program changed ahi.device during the recording, so btsrec cannot take its own patch out. The patch does nothing any more, and a restart removes it. The next recording works as usual.
+Another program changed ahi.device during the recording, so screentape-rec cannot take its own patch out. The patch does nothing any more, and a restart removes it. The next recording works as usual.
 @ENDNODE
 
 @NODE Video "Making the video"
@@ -113,10 +113,10 @@ Another program changed ahi.device during the recording, so btsrec cannot take i
 
 @{b}With Python:@{ub} the drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
 
-  python3 -m btsrec info test.dat
-  python3 -m btsrec video test.dat test.mp4
-  python3 -m btsrec video --start 2 --end 9.5 test.dat test.mp4
-  python3 -m btsrec audio test.dat test.wav
+  python3 -m screentape info test.dat
+  python3 -m screentape video test.dat test.mp4
+  python3 -m screentape video --start 2 --end 9.5 test.dat test.mp4
+  python3 -m screentape audio test.dat test.wav
 
 The sound of all programs is mixed into one stereo track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
 @ENDNODE
@@ -128,12 +128,12 @@ The sound of all programs is mixed into one stereo track. If a recording was cut
 - A whole screen is a lot to read: about 4 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
 - Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
 - A program can send its sound in blocks of up to 1 MB, larger ones are lost.
-- Only one btsrec can run at a time.
+- Only one screentape-rec can run at a time.
 @ENDNODE
 
 @NODE Licence "Licence"
 
-btsrec - Copyright (C) 2026 Michele Dipace
+ScreenTape - Copyright (C) 2026 Michele Dipace
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 

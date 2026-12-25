@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* walkwin: opens a window called "Walk", moves it in steps over all four edges
  * of the screen's middle, makes it smaller, then closes it. For recording a

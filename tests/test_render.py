@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Prova completa: dalla ripresa originale all'MP4."""
 import json
@@ -10,8 +10,8 @@ import unittest
 
 import numpy as np
 
-from btsrec.parse import AudioBlock, Recording, Update
-from btsrec.render import render
+from screentape.parse import AudioBlock, Recording, Update
+from screentape.render import render
 from tests.sample import sample
 
 

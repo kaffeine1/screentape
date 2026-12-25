@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* The real capture() and writer.c on a clock and a disk that are only numbers.
  * test_capture.py takes them out of the sources, without the #include lines.

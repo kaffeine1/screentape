@@ -1,7 +1,7 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* btsrecGUI: a window to choose what btsrec records. The recording is done by the program
- * btsrec, see engine.c. */
+/* ScreenTape: a window to choose what is recorded. The recording is done by the program
+ * screentape-rec, see engine.c. */
 #include <dos/dos.h>
 #include <libraries/asl.h>
 #include <libraries/gadtools.h>
@@ -17,13 +17,13 @@
 #include <proto/muimaster.h>
 #include <stdio.h>
 #include <string.h>
-#include "btsrec.h"
+#include "screentape.h"
 #include "gui.h"
 #include "logic.h"
 
-/* Not "btsrec": MUI makes a commodity of this name, and btsrec would find it and say that
- * it is running already. */
-#define TITLE     "btsrecGUI"
+/* MUI makes a commodity of this name. It must differ from the one of screentape-rec, which would
+ * find it and say that it is running already. */
+#define TITLE     "ScreenTape"
 #define MUI_MIN   19            /* MUI 3.8 */
 #define PATH_SIZE 256
 #define NAME_SIZE 27            /* with .dat it fits into the 30 of old filesystems */
@@ -242,7 +242,7 @@ static void propose_name_of_chosen(void)
     char base[NAME_MAX_LEN + 1];
 
     title_to_name(base, chosen.window ? chosen.title : text(chosen.is_area ? T_AREA_NAME : T_SCREEN_NAME));
-    propose_name(*base ? base : "btsrec");
+    propose_name(*base ? base : "Video");
 }
 
 static void choose(int i)
@@ -533,12 +533,12 @@ static BOOL build(void)
         MUIA_Application_Copyright, (ULONG)"(C) 2026 Michele Dipace, GNU GPL 3+",
         MUIA_Application_Author, (ULONG)"Michele Dipace",
         MUIA_Application_Description, (ULONG)text(T_DESCRIPTION),
-        MUIA_Application_Base, (ULONG)"BTSREC",
+        MUIA_Application_Base, (ULONG)"SCREENTAPE",
         MUIA_Application_SingleTask, TRUE,
         MUIA_Application_Menustrip, (ULONG)MUI_MakeObject(MUIO_MenustripNM, (ULONG)menu, 0),
         icon ? MUIA_Application_DiskObject : TAG_IGNORE, (ULONG)icon,
         SubWindow, (ULONG)(win = WindowObject,
-            MUIA_Window_Title, (ULONG)"btsrec",
+            MUIA_Window_Title, (ULONG)TITLE,
             MUIA_Window_ID, MAKE_ID('M', 'A', 'I', 'N'),
             WindowContents, (ULONG)(VGroup,
                 Child, (ULONG)(options = VGroup,

@@ -1,7 +1,7 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
 // From the recorded sound blocks to a stereo track that fits the pictures. This is
-// host/btsrec/mix.py step by step, where the reasons are explained; tests/test_mac.py checks that
+// host/screentape/mix.py step by step, where the reasons are explained; tests/test_mac.py checks that
 // both give the same samples.
 import Foundation
 

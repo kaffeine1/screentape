@@ -1,10 +1,10 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Commodity: a hotkey to start and stop, and control from Exchange. */
 #include <libraries/commodities.h>
 #include <proto/exec.h>
 #include <proto/commodities.h>
-#include "btsrec.h"
+#include "screentape.h"
 
 /* libnix opens and closes commodities.library. A CxBase of our own would be the same
  * variable, and clearing it makes libnix skip the libraries it closes after it. */
@@ -16,7 +16,7 @@ static CxObj *broker;
 const char *hotkey_open(const char *key)
 {
     static struct NewBroker nb = {
-        NB_VERSION, (STRPTR)"btsrec", (STRPTR)"btsrec", (STRPTR)"Records a window and AHI sound",
+        NB_VERSION, (STRPTR)"screentape-rec", (STRPTR)"screentape-rec", (STRPTR)"Records a window and AHI sound",
         NBU_UNIQUE, 0, 0, NULL, 0
     };
     CxObj *filter;
@@ -25,7 +25,7 @@ const char *hotkey_open(const char *key)
         return "not enough memory";
     nb.nb_Port = port;
     if (!(broker = CxBroker(&nb, NULL)))
-        return "btsrec is running already";
+        return "screentape-rec is running already";
     filter = CxFilter((ULONG)key);
     AttachCxObj(broker, filter);
     AttachCxObj(filter, CxSender(port, 1));

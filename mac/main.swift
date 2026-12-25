@@ -1,4 +1,4 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
 // With arguments it works without a window, for tests/test_mac.py:
 //   --video RECORDING OUT.mp4   --pcm RECORDING OUT   --rgb RECORDING OUT
@@ -42,7 +42,7 @@ if arguments.count == 4, ["--video", "--beside", "--pcm", "--rgb"].contains(argu
     do {
         try run(arguments[1], arguments[2], arguments[3])
     } catch {
-        FileHandle.standardError.write(Data("btsrec: \(describe(error))\n".utf8))
+        FileHandle.standardError.write(Data("screentape: \(describe(error))\n".utf8))
         exit(1)
     }
 } else {

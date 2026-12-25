@@ -1,6 +1,6 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* btsrec: records a window or a screen, and what is written to ahi.device.
+/* screentape-rec: records a window or a screen, and what is written to ahi.device.
  *
  * Uses dos.library for all output: the stdio of libnix ends the program on
  * CTRL-C without any cleanup. */
@@ -9,7 +9,7 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <string.h>
-#include "btsrec.h"
+#include "screentape.h"
 
 #define TEMPLATE "FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N," \
                  "WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S"
@@ -22,13 +22,13 @@
 #define DRAIN_TICKS  250
 
 /* For the Version command. */
-static const char version[] __attribute__((used)) = "$VER: btsrec " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
+static const char version[] __attribute__((used)) = "$VER: screentape-rec " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
 static struct Video video;
 
 static void say(const char *text)
 {
-    Printf((CONST_STRPTR)"btsrec: %s\n", (ULONG)text);
+    Printf((CONST_STRPTR)"screentape-rec: %s\n", (ULONG)text);
 }
 
 static BOOL stopped(void)
@@ -49,7 +49,7 @@ static BOOL wait_for_key(const char *key)
 {
     int k = HOTKEY_NONE;
 
-    Printf((CONST_STRPTR)"btsrec: press %s to start, and again to stop\n", (ULONG)key);
+    Printf((CONST_STRPTR)"screentape-rec: press %s to start, and again to stop\n", (ULONG)key);
     while (k == HOTKEY_NONE) {
         if (Wait(hotkey_signal | SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C)
             return FALSE;
@@ -101,7 +101,7 @@ static int record_to(const char *name, const struct Source *src, ULONG secs, ULO
                      const char *key, BOOL wait)
 {
     static const char *const patch_error[] = {
-        0, "another btsrec is recording", "not enough memory",
+        0, "another screentape-rec is recording", "not enough memory",
         "ahi.device was loaded again since the last run, restart the Amiga"
     };
     UBYTE head[BTS_HEADER_SIZE], done[8 + BTS_DONE_SIZE];
@@ -163,7 +163,7 @@ static int record_to(const char *name, const struct Source *src, ULONG secs, ULO
                audio_ring.peak / (audio_ring.cap / 100),
                video_ring.peak / (video_ring.cap / 100));
     if (audio_ring.lost || video.lost) {
-        Printf((CONST_STRPTR)"btsrec: lost %lu audio blocks and %lu frames: disk too slow, or a sound block over 1 MB\n",
+        Printf((CONST_STRPTR)"screentape-rec: lost %lu audio blocks and %lu frames: disk too slow, or a sound block over 1 MB\n",
                audio_ring.lost, video.lost);
         if (rc < RETURN_WARN)
             rc = RETURN_WARN;
@@ -202,7 +202,7 @@ int main(int argc, char **argv)
     memset(&src, 0, sizeof(src));
     rd = ReadArgs((CONST_STRPTR)TEMPLATE, (LONG *)&args, NULL);
     if (!rd) {
-        PrintFault(IoErr(), (CONST_STRPTR)"btsrec");
+        PrintFault(IoErr(), (CONST_STRPTR)"screentape-rec");
         return RETURN_ERROR;
     }
     secs = args.secs ? *args.secs : MAX_SECONDS;
@@ -214,9 +214,9 @@ int main(int argc, char **argv)
     if (args.width) src.width = *args.width;
     if (args.height) src.height = *args.height;
     if (secs < 1 || secs > MAX_SECONDS)
-        Printf((CONST_STRPTR)"btsrec: SECONDS must be 1 to %ld\n", (LONG)MAX_SECONDS);
+        Printf((CONST_STRPTR)"screentape-rec: SECONDS must be 1 to %ld\n", (LONG)MAX_SECONDS);
     else if (fps < 1 || fps > MAX_FPS)
-        Printf((CONST_STRPTR)"btsrec: FPS must be 1 to %ld\n", (LONG)MAX_FPS);
+        Printf((CONST_STRPTR)"screentape-rec: FPS must be 1 to %ld\n", (LONG)MAX_FPS);
     else if (args.window && (args.left || args.top || args.width || args.height))
         say("use either WINDOW or an area, not both");
     else {

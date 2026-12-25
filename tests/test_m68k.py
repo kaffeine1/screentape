@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Esegue patch.c, stub.s e audio.c veri su un 68040 emulato (tests/m68k).
 

@@ -1,8 +1,8 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* Interfaces between the modules of btsrec. */
-#ifndef BTSREC_H
-#define BTSREC_H
+/* Interfaces between the modules of screentape-rec. */
+#ifndef SCREENTAPE_H
+#define SCREENTAPE_H
 
 #include <exec/types.h>
 #include <exec/devices.h>

@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """python3 check_stress.py RIPRESA ID...: controlla una ripresa fatta con piu' ahistress.
 
@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'host'))
-from btsrec.parse import load  # noqa: E402
+from screentape.parse import load  # noqa: E402
 
 rec = load(sys.argv[1])
 want = {int(x) for x in sys.argv[2:]}

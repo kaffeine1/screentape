@@ -1,6 +1,6 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Reads BTS1 and BTS2 recordings, see docs/formato.md. The same as host/btsrec/parse.py: every
+// Reads BTS1 and BTS2 recordings, see docs/formato.md. The same as host/screentape/parse.py: every
 // number of the file is checked, because Swift stops the program on an overflow.
 import Foundation
 
@@ -38,7 +38,7 @@ final class Recording {
     private(set) var duration = 0.0
     private(set) var frames = 0, lostFrames = 0, lostBlocks = 0
 
-    /// Longer is not a recording but a damaged clock rate: btsrec stops after one hour.
+    /// Longer is not a recording but a damaged clock rate: ScreenTape stops after one hour.
     static let longest = 86400.0
 
     init(_ url: URL) throws {

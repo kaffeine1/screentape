@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* mountinfo: prints how every partition is mounted (MaxTransfer, Mask, ...) and the
  * filesystems in filesystem.resource. Only reads memory. */

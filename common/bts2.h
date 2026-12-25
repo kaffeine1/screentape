@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* BTS2 file format, writer side (docs/formato.md).
  * Portable: no Amiga includes, so the tests can run it on the Mac. */

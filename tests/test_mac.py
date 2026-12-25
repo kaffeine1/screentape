@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """L'app per il Mac (`make app`) deve dare gli stessi risultati degli strumenti in host/."""
 import os
@@ -12,8 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from btsrec.mix import mix
-from btsrec.parse import load
+from screentape.mix import mix
+from screentape.parse import load
 from tests.sample import SAMPLE
 from tests.test_parse import bts2, build
 
@@ -127,7 +127,7 @@ class Same(Base):
             with self.subTest(name=name):
                 rc, err, _, out = self.run_app('--video', data, name)
                 self.assertEqual(rc, 1, err)
-                self.assertRegex(err, '^btsrec: .')
+                self.assertRegex(err, '^screentape: .')
                 self.assertFalse(os.path.exists(out))
 
     def test_random_damage_never_crashes(self):

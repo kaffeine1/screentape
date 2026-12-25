@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Lettura delle riprese BTS1 e BTS2 (vedi docs/formato.md)."""
 import struct
@@ -178,4 +178,4 @@ def load(path):
             if not (0 < rec.width < 32768 and 0 < rec.height < 32768):
                 raise ValueError(f'{path}: {BROKEN}: immagine di {rec.width}x{rec.height}')
             return rec
-    raise ValueError(f'{path}: non e\' una ripresa di btsrec')
+    raise ValueError(f'{path}: non e\' una ripresa di ScreenTape')

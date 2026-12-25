@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Test del lettore BTS1: file costruiti a mano e ripresa originale."""
 import contextlib
@@ -9,9 +9,9 @@ import struct
 import tempfile
 import unittest
 
-from btsrec.cli import main
-from btsrec.mix import mix
-from btsrec.parse import load
+from screentape.cli import main
+from screentape.mix import mix
+from screentape.parse import load
 from tests.sample import sample
 
 
@@ -114,7 +114,7 @@ class Bts2(unittest.TestCase):
                      build(2, 2, 100, [(0, 1, 8000, 0x10000, b'\1\2', 0)], [])[:40]):
             rc, err = self.run_main('info', self.write(data))
             self.assertEqual(rc, 1)
-            self.assertRegex(err, '^btsrec: .*danneggiata')
+            self.assertRegex(err, '^screentape: .*danneggiata')
         self.write(bts2([(b'DONE', struct.pack('>6I', 100, 20, 0, 0, 0, 0))]))
         self.assertEqual(self.run_main('video', '--fps', '0', self.path, self.wav)[0], 2)
         self.assertEqual(self.run_main('video', '--scale', '-1', self.path, self.wav)[0], 2)

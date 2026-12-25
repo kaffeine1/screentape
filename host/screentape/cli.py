@@ -1,6 +1,6 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Riga di comando: python3 -m btsrec info|video|audio ..."""
+"""Riga di comando: python3 -m screentape info|video|audio ..."""
 import argparse
 import os
 import sys
@@ -37,7 +37,7 @@ def positive(text):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog='btsrec', description='Strumenti per le riprese btsrec')
+    ap = argparse.ArgumentParser(prog='screentape', description='Strumenti per le riprese di ScreenTape')
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('info', help='mostra cosa contiene una ripresa')
     p.add_argument('file')
@@ -64,6 +64,6 @@ def main(argv=None):
         else:
             write_wav(rec, args.out, *time_range(rec, args.start, args.end))
     except (ValueError, OSError, RuntimeError) as e:
-        print(f'btsrec: {e}', file=sys.stderr)
+        print(f'screentape: {e}', file=sys.stderr)
         return 1
     return 0

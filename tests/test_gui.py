@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """La parte della GUI che non ha bisogno di un Amiga: nomi, argomenti, messaggi."""
 import os
@@ -152,7 +152,7 @@ class Gui(unittest.TestCase):
         self.call('result', path, fails=True)
 
     def test_every_message_is_translated(self):
-        """Ogni frase che btsrec puo' dire e' in messages.inc, o si salta di proposito."""
+        """Ogni frase che screentape-rec puo' dire e' in messages.inc, o si salta di proposito."""
         found = set()
         for name in 'main.c', 'hotkey.c', 'video.c':
             with open(os.path.join(AMIGA, 'src', name)) as f:
@@ -165,22 +165,22 @@ class Gui(unittest.TestCase):
         for message in found:
             message = message.replace('\\"', '"')
             with self.subTest(message=message):
-                line = f'btsrec: {message}\n'
+                line = f'screentape-rec: {message}\n'
                 self.assertEqual(self.call('report', 500, line), '' if message.startswith('stopped') else message)
                 if not message.startswith('stopped'):
                     self.assertNotEqual(self.call('report', 500, line, language=1), message)
 
     def test_report(self):
-        good = ('btsrec: stopped\n164 frames 394x295 in 11 s, worst frame 345 ms\n'
+        good = ('screentape-rec: stopped\n164 frames 394x295 in 11 s, worst frame 345 ms\n'
                 'RAM:demo.dat: 289 KB, 18 audio blocks, buffers used up to 2% audio, 4% video\n')
         self.assertEqual(self.call('report', 500, good), '')
-        full = 'btsrec: the window has been closed\nWork:a.dat: disk is full\n' + good
+        full = 'screentape-rec: the window has been closed\nWork:a.dat: disk is full\n' + good
         self.assertEqual(self.call('report', 500, full), 'the window has been closed\nWork:a.dat: disk is full')
         self.assertEqual(self.call('report', 10, full), 'the windo')
         self.assertEqual(self.call('short', full), 'no')
         with open(os.path.join(AMIGA, 'src', 'main.c')) as f:
             said = re.search(r'say\("(the recording stops there[^"]*)"\)', f.read())
-        self.assertEqual(self.call('short', f'Work:a.dat: disk is full\nbtsrec: {said[1]}\n'), 'yes')
+        self.assertEqual(self.call('short', f'Work:a.dat: disk is full\nscreentape-rec: {said[1]}\n'), 'yes')
         self.assertEqual(self.call('report', 500, ''), '')
 
     def test_texts(self):

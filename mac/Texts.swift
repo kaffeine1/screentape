@@ -1,4 +1,4 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
@@ -11,11 +11,11 @@ private let isItalian = Bundle.main.preferredLocalizations.first?.hasPrefix("it"
 
 func describe(_ error: Error) -> String {
     switch error as? BtsError {
-    case .notRecording: return say("This is not a btsrec recording.", "Non è una ripresa di btsrec.")
+    case .notRecording: return say("This is not a ScreenTape recording.", "Non è una ripresa di ScreenTape.")
     case .damaged: return say("The recording is damaged.", "La ripresa è danneggiata.")
     case .version(let n):
-        return say("This recording was made by a later btsrec (format \(n)).",
-                   "Questa ripresa è di un btsrec più recente (formato \(n)).")
+        return say("This recording was made by a later ScreenTape (format \(n)).",
+                   "Questa ripresa è di un ScreenTape più recente (formato \(n)).")
     case .noPictures: return say("There are no pictures in this recording.", "In questa ripresa non ci sono immagini.")
     case .cancelled: return say("Stopped.", "Interrotto.")
     case .writing(let why): return say("The video cannot be written: \(why)", "Non riesco a scrivere il video: \(why)")

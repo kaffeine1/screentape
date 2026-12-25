@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* readtest FILE...: reads each file in 4 KB pieces and in larger ones, and compares.
  * Never writes. For disks that spoil large transfers: docs/disco-maxtransfer.md */

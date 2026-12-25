@@ -1,4 +1,4 @@
-# btsrec - Copyright (C) 2026 Michele Dipace
+# ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Linea temporale e missaggio dell'audio."""
 import unittest
@@ -6,8 +6,8 @@ from unittest import mock
 
 import numpy as np
 
-from btsrec.mix import RATE, mix, samples, segments
-from btsrec.parse import AudioBlock, Recording
+from screentape.mix import RATE, mix, samples, segments
+from screentape.parse import AudioBlock, Recording
 
 
 def block(t, data, request=0, link=0, freq=8000, typ=1, vol=0x10000, pos=0x8000):
@@ -135,7 +135,7 @@ class Mix(unittest.TestCase):
         rec = Recording(1, 1, audio=sorted(song + player(1.1, 2, base=0x200)), duration=5.0)
         whole = mix(rec)
         self.assertGreater(np.abs(whole).max(), 9000)
-        with mock.patch('btsrec.mix.SLICE', 997):
+        with mock.patch('screentape.mix.SLICE', 997):
             np.testing.assert_array_equal(mix(rec), whole)
 
     def test_two_loud_sounds_do_not_wrap_around(self):

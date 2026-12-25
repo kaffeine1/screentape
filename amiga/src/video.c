@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* Reads a window, an area or a whole public screen, and keeps what changed. */
 #include <exec/memory.h>
@@ -10,7 +10,7 @@
 #include <graphics/clip.h>
 #include <graphics/layers.h>
 #include <string.h>
-#include "btsrec.h"
+#include "screentape.h"
 
 #define CYBRMATTR_DEPTH      0x80000007UL
 #define CYBRMATTR_ISCYBERGFX 0x80000008UL

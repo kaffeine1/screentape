@@ -1,7 +1,7 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* bigwrite FILE BYTES PIECE: writes a file with plain Write() calls of PIECE bytes,
- * after 32 bytes like btsrec, reads it back 4 KB at a time and says where the data
+ * after 32 bytes like screentape-rec, reads it back 4 KB at a time and says where the data
  * is wrong. Some disks spoil what is written in one piece larger than MaxTransfer.
  * Every longword holds its own offset. Deletes the file at the end. */
 #include <dos/dos.h>

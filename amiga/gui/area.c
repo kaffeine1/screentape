@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* The user draws an area with the mouse. A window without borders covers the whole screen
  * and shows a copy of it: so nothing of ours stays on the screen, and no other program is

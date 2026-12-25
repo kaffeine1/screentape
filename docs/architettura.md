@@ -19,7 +19,7 @@ qualunque istruzione, quindi non si puo' mai sapere se e' sicuro liberare il cod
 patch. Le regole sono queste:
 
 1. **Lo stub non si libera mai.** Sta in un blocco suo (circa 130 byte), trovato tramite il
-   semaforo pubblico `btsrec.beginio.1`. Le riprese successive usano lo stesso blocco, se
+   semaforo pubblico `screentape.beginio.1`. Le riprese successive usano lo stesso blocco, se
    la patch si e' potuta togliere.
 2. **Lo stub conta chi c'e' dentro.** Alza `users` *prima* di leggere `hook`. Quindi quando
    `hook` e' 0 e `users` e' 0 nessuno e' nel codice del programma e nessuno puo' entrarci:
@@ -30,7 +30,7 @@ patch. Le regole sono queste:
    sapere se il vecchio viene ancora chiamato, e se non lo fosse la ripresa sarebbe muta.
 4. **Finche' lo stub e' nel device, il device non puo' essere scaricato**: patch.c tiene alto
    `lib_OpenCnt`.
-5. Il semaforo e' occupato durante la ripresa, quindi due btsrec non si sovrappongono.
+5. Il semaforo e' occupato durante la ripresa, quindi due screentape-rec non si sovrappongono.
 
 ## I buffer
 
@@ -54,7 +54,7 @@ certi dischi rovinano le scritture piu' grandi (`docs/prove-hardware.md`); fino 
 fila al filesystem. Se uno fallisce, il file viene tagliato dove finiscono i dati giusti.
 A ogni giro scrive dal buffer piu' pieno in proporzione: con l'audio sempre per primo,
 quando i fotogrammi sono piu' lenti della cadenza le immagini non arriverebbero mai su disco.
-Quando un fotogramma e' piu' lento della cadenza btsrec dorme comunque un quarto del tempo che ha
+Quando un fotogramma e' piu' lento della cadenza screentape-rec dorme comunque un quarto del tempo che ha
 impiegato, o a priorita' alta fermerebbe i programmi da riprendere.
 
 Il ciclo principale dorme finche' non arriva la sveglia del prossimo fotogramma, la
@@ -86,36 +86,36 @@ terminare il programma senza pulizia.
 | File | Compito |
 |---|---|
 | `amiga/gui/main.c` | La finestra MUI e il ciclo degli eventi |
-| `amiga/gui/engine.c` | Avvia btsrec in un processo proprio, lo ferma, raccoglie il risultato |
+| `amiga/gui/engine.c` | Avvia screentape-rec in un processo proprio, lo ferma, raccoglie il risultato |
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
 | `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
 | `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
 | `amiga/gui/text.c`, `messages.inc` | Testi in inglese e italiano |
 
-- **Il registratore resta un programma a parte.** `btsrecGUI` lo carica e lo esegue con
+- **Il registratore resta un programma a parte.** `ScreenTape` lo carica e lo esegue con
   `RunCommand()` in un processo creato da lui: cosi' conosce il processo a cui mandare CTRL-C e
   riceve il codice d'uscita. Il processo finisce sotto `Forbid()`, dopo aver mandato il messaggio:
   il suo codice non puo' essere tolto prima.
-- **Il riepilogo viene dal chunk `DONE`** del file, non da quello che btsrec stampa. Dei messaggi
+- **Il riepilogo viene dal chunk `DONE`** del file, non da quello che screentape-rec stampa. Dei messaggi
   si traducono gli avvisi e gli errori; un test controlla che non ne manchi nessuno.
-- **MUI registra una commodity con il titolo del programma.** Non puo' essere `btsrec`, o il
+- **MUI registra una commodity con il titolo del programma.** Non puo' essere `screentape-rec`, o il
   registratore direbbe di essere gia' in funzione.
 - **L'area si disegna su una copia dello schermo**, in una finestra senza bordi grande come lo
   schermo. Disegnare direttamente sullo schermo vorrebbe dire bloccare i layer, e quindi gli altri
   programmi, finche' l'utente non ha finito. Il riquadro ha una linea scura e una chiara: con il
-  disegno invertito (`COMPLEMENT`) sparirebbe sul grigio medio. btsrecGUI continua a rispondere
+  disegno invertito (`COMPLEMENT`) sparirebbe sul grigio medio. ScreenTape continua a rispondere
   mentre si disegna, quindi un secondo avvio, Exchange o `QUIT` da ARexx funzionano.
 - I titoli arrivano a `WINDOW` come schema AmigaDOS con i caratteri speciali protetti. Lo schema
   e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
   titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;
-  la finestra scelta viene portata davanti, e btsrec prende la prima.
+  la finestra scelta viene portata davanti, e screentape-rec prende la prima.
 
 ## L'app per il Mac
 
 | File | Compito |
 |---|---|
 | `mac/Recording.swift` | Legge BTS1 e BTS2; ogni numero del file viene controllato prima di usarlo |
-| `mac/Mix.swift` | Unisce l'audio, come `host/btsrec/mix.py` |
+| `mac/Mix.swift` | Unisce l'audio, come `host/screentape/mix.py` |
 | `mac/Video.swift` | Scrive l'MP4 con AVFoundation e lo mette accanto alla ripresa |
 | `mac/App.swift`, `Texts.swift` | La finestra, i testi in italiano e in inglese |
 | `mac/main.swift` | Avvio; con `--pcm`, `--rgb`, `--video`, `--beside` lavora senza finestra, per i test |

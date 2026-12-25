@@ -1,5 +1,8 @@
 # Prove su Amiga veri
 
+Fino alla 0.7 il programma si chiamava btsrec (`btsrec`, `btsrecGUI`): le prove di allora usano quei
+nomi.
+
 I programmi di prova si compilano con `make amiga-tests`:
 
 - `ahistress ID SECONDS BYTES`: suona blocchi muti pieni del byte `ID`. Se ne avviano piu'

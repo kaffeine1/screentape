@@ -1,6 +1,6 @@
-// btsrec - Copyright (C) 2026 Michele Dipace
+// ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Makes the MP4 with what macOS has built in. Same times and sizes as host/btsrec/render.py.
+// Makes the MP4 with what macOS has built in. Same times and sizes as host/screentape/render.py.
 import AVFoundation
 
 private let fps = 25
@@ -223,7 +223,7 @@ func freeName(for recording: URL) -> URL {
 func convert(_ rec: Recording, _ recording: URL, progress: @escaping (Double) -> Bool) throws -> URL {
     let files = FileManager.default
     // Better to know now than after the work. A real file, so that macOS asks for its permission now.
-    let probe = recording.deletingLastPathComponent().appendingPathComponent(".btsrec-\(UUID().uuidString)")
+    let probe = recording.deletingLastPathComponent().appendingPathComponent(".screentape-\(UUID().uuidString)")
     do {
         try Data().write(to: probe)
         try files.removeItem(at: probe)

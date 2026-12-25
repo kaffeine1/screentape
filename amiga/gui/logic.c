@@ -1,4 +1,4 @@
-/* btsrec - Copyright (C) 2026 Michele Dipace
+/* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 #include "logic.h"
 #include "bts2.h"
@@ -221,16 +221,19 @@ int read_result(struct Result *r, const uint8_t head[32], const uint8_t tail[32]
     return 1;
 }
 
-/* What btsrec says, and in Italian. tests/test_gui.py checks that nothing is missing. */
+/* What screentape-rec says, and in Italian. tests/test_gui.py checks that nothing is missing. */
 static const char *const messages[][LANGUAGES] = {
 #include "messages.inc"
 };
+
+#define PREFIX 16               /* "screentape-rec: " */
 
 /* These are in the summary already, or are no news. */
 static int is_noise(const char *line, uint32_t len)
 {
     static const char *const known[] = {
-        "btsrec: stopped", "btsrec: lost ", " audio blocks, buffers used up to ", " s, worst frame "
+        "screentape-rec: stopped", "screentape-rec: lost ", " audio blocks, buffers used up to ",
+        " s, worst frame "
     };
     uint32_t i, k, n;
 
@@ -268,9 +271,9 @@ void make_report(char *out, uint32_t size, const char *printed)
         if (o.p > out)
             put_char(&o, '\n');
         n = len;
-        if (n > 8 && !memcmp(line, "btsrec: ", 8)) {
-            line += 8;
-            n -= 8;
+        if (n > PREFIX && !memcmp(line, "screentape-rec: ", PREFIX)) {
+            line += PREFIX;
+            n -= PREFIX;
         }
         for (i = 0; i < sizeof(messages) / sizeof(*messages); i++)
             if (strlen(messages[i][ENGLISH]) == n && !memcmp(messages[i][ENGLISH], line, n))
