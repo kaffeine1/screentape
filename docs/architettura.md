@@ -86,7 +86,7 @@ terminare il programma senza pulizia.
 | File | Compito |
 |---|---|
 | `amiga/gui/main.c` | La finestra MUI e il ciclo degli eventi |
-| `amiga/gui/engine.c` | Avvia screentape-rec in un processo proprio, lo ferma, raccoglie il risultato |
+| `amiga/gui/engine.c` | Avvia screentape-rec o screentape-mp4 in un processo proprio, lo ferma, raccoglie il risultato |
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
 | `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
 | `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
@@ -98,6 +98,9 @@ terminare il programma senza pulizia.
   il suo codice non puo' essere tolto prima.
 - **Il riepilogo viene dal chunk `DONE`** del file, non da quello che screentape-rec stampa. Dei messaggi
   si traducono gli avvisi e gli errori; un test controlla che non ne manchi nessuno.
+- **L'avanzamento del video** passa da una porta pubblica, `SCREENTAPE.PROGRESS`, che contiene due
+  numeri (`amiga/include/progress.h`). screentape-mp4 li scrive sotto `Forbid()` solo se la porta e' per
+  lui; la finestra li legge una volta al secondo. Da solo, nella Shell, non trova la porta e stampa.
 - **MUI registra una commodity con il titolo del programma.** Non puo' essere `screentape-rec`, o il
   registratore direbbe di essere gia' in funzione.
 - **L'area si disegna su una copia dello schermo**, in una finestra senza bordi grande come lo
@@ -109,6 +112,39 @@ terminare il programma senza pulizia.
   e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
   titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;
   la finestra scelta viene portata davanti, e screentape-rec prende la prima.
+
+## Il video MP4
+
+| File | Compito |
+|---|---|
+| `mp4/main.c` | Argomenti, file, memoria e CTRL-C sull'Amiga |
+| `mp4/io_host.c` | Le stesse funzioni sul computer, per i test |
+| `mp4/recording.c` | Legge BTS1 e BTS2 a pezzi; ogni numero del file viene controllato prima di usarlo |
+| `mp4/segments.c`, `mix.c` | Unisce l'audio, come `host/screentape/mix.py`, un pezzo alla volta |
+| `mp4/h264.c`, `aac.c` | Usano minih264 e vo-aacenc ([mp4/README.md](../mp4/README.md)) |
+| `mp4/container.c` | Scrive il file MP4 |
+| `mp4/movie.c` | Mette insieme il tutto e stima quanto manca |
+
+- **E' un programma a parte e parte a ripresa chiusa.** Se qualcosa va storto la ripresa e' gia' salva.
+  Gira a priorita' -1, cosi' l'Amiga si puo' usare.
+- **Il codice dei test e' quello dell'Amiga.** Sul computer si compila con i controlli degli accessi alla
+  memoria; `test_mp4.py` confronta anche il file fatto dal programma 68k in vamos, che deve essere
+  identico byte per byte.
+- **Si comprime solo quello che cambia.** La ripresa dice quali tratti di riga sono cambiati, quindi si
+  sa quali macroblocchi (16x16 punti) toccare; gli altri si saltano senza guardarli. Un'immagine completa,
+  da cui si puo' saltare nel video, c'e' ogni 30 secondi, perche' a schermo intero richiede secondi.
+  Il silenzio lungo si comprime una volta sola.
+- I tempi sono in 90000esimi di secondo e le immagini durano quanto serve: non se ne inventano.
+- L'indice va alla fine del file, che si scrive a pezzi di 64 KB al massimo come le riprese.
+- Le tabelle di minih264 vogliono una pila grande: `__stkinit` di libnix passa a una di 200000 byte.
+
+## Il compilatore
+
+GCC 6.5.0b della toolchain aggiunge ottimizzazioni sue per il 68k, che si comandano con `-fbbb=`. Con
+`-O2 -mtune=68040` e con `-O3` una di queste ha perso il valore restituito da `copy_pixels()` in
+`recording.c`: il video usciva sbagliato solo sull'Amiga. `-fbbb=-` le spegne tutte, e sul Vampire
+non si misura differenza di velocita'. Vale per tutti i programmi, anche se negli altri non si e' visto
+nessun errore. Anche `-m68080` e' da evitare: con quello il Vampire si e' riavviato.
 
 ## L'app per il Mac
 

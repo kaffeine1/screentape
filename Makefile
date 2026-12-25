@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # ScreenTape: build per AmigaOS 3 (68020+) e strumenti per il computer.
-#   make         compila build/screentape-rec e build/ScreenTape
+#   make         compila build/screentape-rec, build/screentape-mp4 e build/ScreenTape
 #   make test    test degli strumenti host (non serve la toolchain Amiga)
 #   make check   build e tutti i test, anche quello su 68040 emulato (serve qemu)
 #   make dist    archivio build/ScreenTape-VERSIONE.lha
@@ -10,11 +10,14 @@
 # La toolchain si puo' cambiare: make GCC=/percorso/m68k-amigaos-gcc
 
 GCC    ?= $(HOME)/amiga-dev/toolchain-amiga6-20261028/bin/m68k-amigaos-gcc
-CFLAGS ?= -O1 -noixemul -m68020
+# -fbbb=- spegne le ottimizzazioni che questa versione di GCC (6.5.0b) aggiunge: ne abbiamo vista una
+# perdere il risultato di una funzione (docs/architettura.md). Un altro GCC non conosce l'opzione.
+SAFE   ?= -fbbb=-
+CFLAGS ?= -O1 -noixemul -m68020 $(SAFE)
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.8
+VERSION := 0.9
 DATE    := 25.12.2026
 
 BUILD   := build
@@ -30,11 +33,39 @@ M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio
 
 .PHONY: all check test clean amiga-tests dist app
 
-all: $(BUILD)/screentape-rec $(BUILD)/ScreenTape
+all: $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape
 
 $(BUILD)/screentape-rec: $(OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(OBJS)
 
+# Il video MP4. Le parti in minih264 e vo-aacenc non sono nostre (mp4/README.md). Lo stesso codice,
+# senza main.c, gira anche sul computer: build/host/screentape-mp4, per test_mp4.
+AAC       := $(wildcard mp4/vo-aacenc/aacenc/src/*.c mp4/vo-aacenc/aacenc/basic_op/*.c) mp4/vo-aacenc/common/cmnMemory.c
+MP4_SRC   := $(addprefix mp4/,recording.c segments.c mix.c h264.c aac.c container.c movie.c)
+MP4_INC   := -Imp4 -Icommon -Iamiga/include $(addprefix -Imp4/vo-aacenc/,common/include aacenc/inc aacenc/basic_op)
+MP4_DEP   := $(wildcard mp4/*.h mp4/*/*.h mp4/vo-aacenc/*/*/*.h) common/bytes.h common/bts2.h amiga/include/progress.h Makefile
+MP4_FLAGS ?= -O2 -noixemul -m68020-60 $(SAFE)
+MP4_OBJS  := $(patsubst %.c,$(BUILD)/%.o,$(MP4_SRC) mp4/main.c $(AAC))
+HOST_OBJS := $(patsubst %.c,$(BUILD)/host/%.o,$(MP4_SRC) mp4/io_host.c $(AAC))
+
+$(BUILD)/screentape-mp4: $(MP4_OBJS)
+	$(GCC) $(MP4_FLAGS) -o $@ $(MP4_OBJS) -lm
+
+$(BUILD)/mp4/%.o: mp4/%.c $(MP4_DEP)
+	@mkdir -p $(@D)
+	$(GCC) $(MP4_FLAGS) $(if $(filter mp4/vo-aacenc/% mp4/h264.c,$<),-w -D__unused=,$(WARN)) -DNDEBUG \
+	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' $(MP4_INC) -c -o $@ $<
+
+# Con i controlli del compilatore: un accesso fuori posto ferma il test.
+HOST_CFLAGS ?= -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined
+$(BUILD)/host/screentape-mp4: $(HOST_OBJS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(HOST_OBJS)
+
+$(BUILD)/host/mp4/%.o: mp4/%.c $(MP4_DEP)
+	@mkdir -p $(@D)
+	$(CC) $(HOST_CFLAGS) $(if $(filter mp4/vo-aacenc/% mp4/h264.c,$<),-w -fno-sanitize=undefined -fwrapv,$(WARN)) $(MP4_INC) -c -o $@ $<
+
+# (La regola generale viene dopo: make 3.81 prende la prima che va bene.)
 $(BUILD)/%.o: %.c $(HEADERS) Makefile
 	@mkdir -p $(BUILD)
 	$(GCC) $(CFLAGS) $(WARN) -Iamiga/include -Icommon -c -o $@ $<
@@ -46,7 +77,7 @@ GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o t
 $(BUILD)/ScreenTape: $(GUI_OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui
 
-$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h amiga/gui/messages.inc $(HEADERS) Makefile
+$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h amiga/gui/messages.inc amiga/include/progress.h $(HEADERS) Makefile
 	@mkdir -p $(BUILD)/gui
 	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign -finput-charset=UTF-8 -fexec-charset=ISO-8859-1 \
 	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Iamiga/gui -c -o $@ $<
@@ -88,7 +119,7 @@ $(TESTS):
 	@PYTHONPATH=host $(PYTHON) -m unittest tests/$@.py
 
 # Prima il programma di prova, anche con -j: senza, test_m68k si salta da solo.
-check: all $(BUILD)/test_patch
+check: all $(BUILD)/test_patch $(BUILD)/host/screentape-mp4
 	@$(MAKE) --no-print-directory test
 
 # Su un Mac anche l'app: test_mac prova il programma compilato, che non deve essere vecchio.
@@ -102,11 +133,11 @@ endif
 # Con il sorgente completo, come chiede la GPL. Fuori riprese, video e appunti privati; i test
 # che usano la ripresa in tests/samples si saltano da soli.
 PACK   := $(BUILD)/pack
-SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host mac tests
+SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host mac mp4 tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/ScreenTape-$(VERSION).lha
 	mkdir -p $(PACK)/ScreenTape/source
-	cp $(BUILD)/screentape-rec $(BUILD)/ScreenTape COPYING $(PACK)/ScreenTape/
+	cp $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape COPYING $(PACK)/ScreenTape/
 	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' \
 	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
 	  while read f; do mkdir -p $(PACK)/ScreenTape/source/`dirname $$f` && cp $$f $(PACK)/ScreenTape/source/$$f; done

@@ -1,7 +1,7 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* ScreenTape: a window to choose what is recorded. The recording is done by the program
- * screentape-rec, see engine.c. */
+ * screentape-rec and the MP4 video by screentape-mp4, see engine.c. */
 #include <dos/dos.h>
 #include <libraries/asl.h>
 #include <libraries/gadtools.h>
@@ -20,6 +20,7 @@
 #include "screentape.h"
 #include "gui.h"
 #include "logic.h"
+#include "progress.h"
 
 /* MUI makes a commodity of this name. It must differ from the one of screentape-rec, which would
  * find it and say that it is running already. */
@@ -36,14 +37,15 @@ extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
 
 enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN,
-       ID_DRAW, ID_SHOWN };
+       ID_DRAW, ID_SHOWN, ID_VIDEO };
 
 struct Library *MUIMasterBase;
 
 static const char version[] __attribute__((used)) =
     "$VER: " TITLE " " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
-static Object *app, *win, *options, *list, *draw, *popup, *drawer, *name, *quality, *length, *status, *record, *stop;
+static Object *app, *win, *options, *list, *draw, *popup, *drawer, *name, *quality, *length, *video, *status;
+static Object *gauge, *record, *stop;
 static struct DiskObject *icon;
 
 static struct Entry entries[MAX_WINDOWS], fresh[MAX_WINDOWS];
@@ -54,10 +56,13 @@ static BOOL have_chosen;
 static struct Area area;        /* what the user drew */
 static enum { NOT_DRAWING, HIDING, DRAWING } drawing;
 
-static BOOL recording, stopping, quitting;
+static BOOL recording, making;  /* what runs: at most one of them */
+static BOOL stopping, quitting;
 static BOOL has_summary;        /* the last result is shown: leave it there */
 static char auto_name[40];      /* the last name we proposed */
 static char path[PATH_SIZE];    /* of the running recording */
+static char video_path[PATH_SIZE];      /* of the video that is being made */
+static char summary[1600];      /* of the last recording, shown while its video is made */
 static ULONG fps;               /* same */
 static char arguments[PATH_SIZE * 2 + 400];
 
@@ -121,12 +126,19 @@ static BOOL area_missing(void)
     return have_chosen && chosen.is_area && !area.width;
 }
 
-/* What cannot be recorded now is greyed out. */
+static BOOL busy(void)
+{
+    return recording || making;
+}
+
+/* What cannot be done now is greyed out. */
 static void update_gadgets(void)
 {
-    set(options, MUIA_Disabled, recording);
-    set(record, MUIA_Disabled, recording || !have_chosen || area_missing());
-    set(stop, MUIA_Disabled, !recording || stopping);
+    set(options, MUIA_Disabled, busy());
+    set(record, MUIA_Disabled, busy() || !have_chosen || area_missing());
+    set(stop, MUIA_Disabled, !busy() || stopping);
+    set(gauge, MUIA_ShowMe, making);
+    DoMethod(win, MUIM_Window_SetMenuState, ID_VIDEO, !busy());
 }
 
 static int find_chosen(void)
@@ -213,6 +225,13 @@ static BOOL make_path(char *file, const char *n)
     return TRUE;
 }
 
+static BOOL has_video(const char *file)
+{
+    char v[PATH_SIZE];
+
+    return video_name(v, sizeof(v), file, 1) && exists(v);
+}
+
 /* The first free name: Say-01, Say-02... It must fit into the gadget. */
 static void propose_name(const char *base)
 {
@@ -221,7 +240,7 @@ static void propose_name(const char *base)
 
     for (i = 1; i < 1000; i++) {
         sprintf(auto_name, "%.22s-%02d", base, i);
-        if (!make_path(file, auto_name) || !exists(file))
+        if (!make_path(file, auto_name) || (!exists(file) && !has_video(file)))
             break;
     }
     set(name, MUIA_String_Contents, (ULONG)auto_name);
@@ -261,7 +280,7 @@ static void selected(void)
 {
     LONG i = (LONG)value(list, MUIA_List_Active);
 
-    if (recording)
+    if (busy())
         return;
     if (i < 0 || i >= entry_count) {
         /* The window has been closed, which can be the reason why the recording ended: then
@@ -288,7 +307,7 @@ static void come_back(void)
 
 static void start_drawing(void)
 {
-    if (recording || drawing != NOT_DRAWING)
+    if (busy() || drawing != NOT_DRAWING)
         return;
     if (value(popup, MUIA_Popasl_Active)) {     /* it would be in the way */
         tell(T_CLOSE_REQUESTER, NULL);
@@ -348,11 +367,11 @@ static void save_settings(void)
 
 static void start_recording(void)
 {
-    const char *program = engine_find();
+    const char *program = engine_find(RECORDER);
     const char *dir = (const char *)value(drawer, MUIA_String_Contents);
     const char *n = (const char *)value(name, MUIA_String_Contents);
 
-    if (recording || drawing != NOT_DRAWING || !have_chosen || area_missing())
+    if (busy() || drawing != NOT_DRAWING || !have_chosen || area_missing())
         return;
     if (!program) {
         tell(T_NO_ENGINE, NULL);
@@ -388,7 +407,7 @@ static void start_recording(void)
         return;
     }
     save_settings();
-    if (!engine_start(program, arguments)) {
+    if (!engine_start(RECORDER, program, arguments)) {
         tell(T_NO_START, NULL);
         return;
     }
@@ -399,13 +418,18 @@ static void start_recording(void)
     set(app, MUIA_Application_Iconified, TRUE);
 }
 
-static void stop_recording(void)
+static void show_progress(void);
+
+static void stop_work(void)
 {
-    if (!recording || stopping)
+    if (!busy() || stopping)
         return;
     stopping = TRUE;
     engine_stop();
-    show(text(T_STOPPING));
+    if (recording)
+        show(text(T_STOPPING));
+    else
+        show_progress();
     update_gadgets();
 }
 
@@ -423,10 +447,124 @@ static BOOL read_file(struct Result *r)
     return ok;
 }
 
-static void finished(const struct EngineEnd *end)
+/* ---- the video ---- */
+
+static void show_progress(void)
 {
-    static char printed[1024], report[1024], message[1600];
+    static char lines[2][120];          /* MUI does not look again at the same address */
+    static int which;
+    ULONG left, percent = engine_progress(&left);
+    char *line = lines[which ^= 1];
+
+    if (stopping)
+        strcpy(line, text(T_VIDEO_STOPPING));
+    else if (left == PROGRESS_UNKNOWN || !percent)
+        sprintf(line, text(T_MAKING), (long)percent);
+    else if (left < 90)
+        sprintf(line, text(T_MAKING_SEC), (long)percent, (long)left);
+    else
+        sprintf(line, text(T_MAKING_MIN), (long)percent, (long)(left + 30) / 60);
+    SetAttrs(gauge, MUIA_Gauge_InfoText, (ULONG)line, MUIA_Gauge_Current, percent, TAG_DONE);
+}
+
+/* Beside the recording, with a name that is free. NULL, or why not. */
+static const char *start_video(const char *from)
+{
+    const char *program = engine_find(VIDEO_MAKER);
+    ULONG n = 1;
+
+    if (!program)
+        return text(T_NO_VIDEO_MAKER);
+    do
+        if (!video_name(video_path, sizeof(video_path), from, n))
+            return text(T_VIDEO_FAILED);
+    while (exists(video_path) && ++n < 1000);
+    if (!make_video_command(arguments, sizeof(arguments), from, video_path))
+        return text(T_VIDEO_FAILED);
+    if (!engine_start(VIDEO_MAKER, program, arguments))
+        return text(T_NO_START);
+    making = TRUE;
+    stopping = FALSE;
+    show_progress();
+    update_gadgets();
+    return NULL;
+}
+
+/* From the menu: for a recording that is there already. */
+static void choose_video(void)
+{
+    static char from[PATH_SIZE];
+    struct FileRequester *r;
+    const char *problem;
+    BOOL ok = FALSE;
+
+    if (busy() || drawing != NOT_DRAWING)
+        return;
+    if (value(popup, MUIA_Popasl_Active)) {
+        tell(T_CLOSE_REQUESTER, NULL);
+        return;
+    }
+    set(app, MUIA_Application_Sleep, TRUE);
+    r = MUI_AllocAslRequestTags(ASL_FileRequest, ASLFR_TitleText, (ULONG)text(T_CHOOSE_RECORDING),
+                                ASLFR_Window, value(win, MUIA_Window_Window),
+                                ASLFR_InitialDrawer, value(drawer, MUIA_String_Contents),
+                                ASLFR_InitialPattern, (ULONG)"#?.dat", ASLFR_DoPatterns, TRUE,
+                                ASLFR_RejectIcons, TRUE, TAG_DONE);
+    if (r) {
+        if (MUI_AslRequestTags(r, TAG_DONE) && *r->fr_File) {
+            strncpy(from, (const char *)r->fr_Drawer, sizeof(from) - 1);
+            ok = AddPart((STRPTR)from, r->fr_File, sizeof(from)) != 0;
+        }
+        MUI_FreeAslRequest(r);
+    }
+    set(app, MUIA_Application_Sleep, FALSE);
+    if (!ok)
+        return;
+    has_summary = TRUE;
+    *summary = 0;
+    if ((problem = start_video(from)))
+        show(problem);
+    else
+        show(FilePart((CONST_STRPTR)from));
+}
+
+static void video_finished(const struct EngineEnd *end)
+{
+    static char printed[1024], report[1024], message[3000];
+    BOOL stopped = stopping;
     char *p = message;
+
+    making = stopping = FALSE;
+    engine_output(printed, sizeof(printed));
+    make_report(report, sizeof(report), printed);
+    if (end->rc == -1)
+        Fault(end->error, NULL, (STRPTR)report, sizeof(report));
+    if (end->rc == RETURN_OK)
+        p += sprintf(p, text(T_VIDEO_READY), FilePart((CONST_STRPTR)video_path));
+    else if (stopped && end->rc == RETURN_WARN)
+        p += sprintf(p, "%s", text(T_VIDEO_STOPPED));
+    else {
+        p += sprintf(p, "%s", text(T_VIDEO_FAILED));
+        if (*report)
+            p += sprintf(p, "\n%s", report);
+    }
+    if (*summary)
+        sprintf(p, "\n%s", summary);
+    show(message);
+    has_summary = TRUE;
+    update_gadgets();
+    if (!quitting) {
+        refresh_list();
+        selected();             /* the choice may have gone meanwhile */
+    }
+}
+
+static void recording_finished(const struct EngineEnd *end)
+{
+    static char printed[1024], report[1024];
+    char *p = summary;
+    const char *problem;
+    BOOL good = FALSE;
     struct Result r;
 
     recording = stopping = FALSE;
@@ -447,19 +585,24 @@ static void finished(const struct EngineEnd *end)
         else if (end->rc == RETURN_OK)
             p += sprintf(p, "%s", text(T_NOTHING_LOST));
         propose_next_name();
+        good = TRUE;
     } else if (was_cut_short(printed)) {
         p += sprintf(p, text(T_CUT_SHORT), FilePart((CONST_STRPTR)path));
         propose_next_name();
     } else
         p += sprintf(p, "\33b%s\33n", text(T_FAILED));
     if (*report)
-        sprintf(p, "\n%s", report);
-    show(message);
+        p += sprintf(p, "\n%s", report);
+    show(summary);
     has_summary = TRUE;
     update_gadgets();
     if (!quitting) {
         come_back();
         refresh_list();
+        if (good && value(video, MUIA_Selected) && (problem = start_video(path))) {
+            sprintf(p, "\n%s", problem);
+            show(summary);
+        }
     }
 }
 
@@ -476,7 +619,9 @@ static void tick(void)
             tell(T_NO_START, NULL);
         }
     } else if (value(win, MUIA_Window_Open)) {
-        if (!recording)
+        if (making)
+            show_progress();
+        else if (!recording)
             refresh_list();
         else if (!stopping) {
             s = clock_now() / clock_rate;
@@ -500,7 +645,7 @@ static Object *button(enum Text label)
 
 static BOOL build(void)
 {
-    static struct NewMenu menu[10];
+    static struct NewMenu menu[12];
     static const char *motions[4], *lengths[7];
     static char dir[PATH_SIZE];
     int i;
@@ -514,6 +659,8 @@ static BOOL build(void)
 #define MENU(t, l, k, id) (menu[i].nm_Type = (t), menu[i].nm_Label = (STRPTR)(l), \
                            menu[i].nm_CommKey = (STRPTR)(k), menu[i++].nm_UserData = (APTR)(id))
     MENU(NM_TITLE, text(T_MENU_PROJECT), NULL, 0);
+    MENU(NM_ITEM, text(T_MENU_VIDEO), "M", ID_VIDEO);
+    MENU(NM_ITEM, NM_BARLABEL, NULL, 0);
     MENU(NM_ITEM, text(T_MENU_ABOUT), "?", ID_ABOUT);
     MENU(NM_ITEM, text(T_MENU_ABOUT_MUI), NULL, ID_ABOUT_MUI);
     MENU(NM_ITEM, NM_BARLABEL, NULL, 0);
@@ -586,6 +733,13 @@ static BOOL build(void)
                             MUIA_Cycle_Entries, (ULONG)lengths,
                             MUIA_ObjectID, 3,
                         End),
+                        Child, (ULONG)Label1(text(T_VIDEO)),
+                        Child, (ULONG)(HGroup,
+                            Child, (ULONG)(video = MUI_MakeObject(MUIO_Checkmark, 0)),
+                            Child, (ULONG)(TextObject,
+                                MUIA_Text_Contents, (ULONG)text(T_VIDEO_HINT),
+                            End),
+                        End),
                     End),
                 End),
                 Child, (ULONG)(ListviewObject,
@@ -594,6 +748,12 @@ static BOOL build(void)
                     MUIA_Listview_List, (ULONG)(status = FloattextObject,
                         ReadListFrame,
                     End),
+                End),
+                Child, (ULONG)(gauge = GaugeObject,
+                    GaugeFrame,
+                    MUIA_Gauge_Horiz, TRUE,
+                    MUIA_Gauge_Max, 100,
+                    MUIA_ShowMe, FALSE,
                 End),
                 Child, (ULONG)(HGroup,
                     MUIA_Group_SameWidth, TRUE,
@@ -606,6 +766,7 @@ static BOOL build(void)
     if (!app)
         return FALSE;
 
+    SetAttrs(video, MUIA_Selected, TRUE, MUIA_CycleChain, TRUE, MUIA_ObjectID, 4, TAG_DONE);
     DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_CLOSE);
     DoMethod(app, MUIM_Notify, MUIA_Application_DoubleStart, TRUE,
@@ -629,11 +790,11 @@ static void close_request(void)
     /* From Exchange or ARexx our window can be hidden, and then no question can be shown. */
     BOOL can_ask = !value(app, MUIA_Application_ForceQuit) && !value(app, MUIA_Application_Iconified);
 
-    if (recording) {
-        if (can_ask && !ask(T_QUIT_BUTTONS, T_QUIT_NOW, NULL))
+    if (busy()) {
+        if (can_ask && !ask(T_QUIT_BUTTONS, recording ? T_QUIT_NOW : T_QUIT_VIDEO, NULL))
             return;
         quitting = TRUE;
-        stop_recording();       /* it can have ended by now: then its message is waiting */
+        stop_work();            /* it can have ended by now: then its message is waiting */
         return;
     }
     if (can_ask && value(popup, MUIA_Popasl_Active)) {
@@ -646,7 +807,7 @@ static void close_request(void)
 /* MUI 3.8 would hang in MUI_DisposeObject() while the requester for the drawer is open. */
 static BOOL may_leave(void)
 {
-    return quitting && !recording && !value(popup, MUIA_Popasl_Active);
+    return quitting && !busy() && !value(popup, MUIA_Popasl_Active);
 }
 
 static void handle(ULONG id)
@@ -660,13 +821,16 @@ static void handle(ULONG id)
         start_recording();
         break;
     case ID_STOP:
-        stop_recording();
+        stop_work();
         break;
     case ID_SELECT:
         selected();
         break;
     case ID_AGAIN:              /* started a second time */
         come_back();
+        break;
+    case ID_VIDEO:
+        choose_video();
         break;
     case ID_DRAW:
         start_drawing();
@@ -699,10 +863,14 @@ static void loop(void)
         sigs = Wait(sigs | engine_signal | clock_signal | area_signal | SIGBREAKF_CTRL_C);
         if (sigs & SIGBREAKF_CTRL_C) {
             quitting = TRUE;
-            stop_recording();
+            stop_work();
         }
-        if ((sigs & engine_signal) && engine_poll(&end))
-            finished(&end);
+        if ((sigs & engine_signal) && engine_poll(&end)) {
+            if (making)
+                video_finished(&end);
+            else
+                recording_finished(&end);
+        }
         if (sigs & area_signal)
             poll_drawing();
         if (sigs & clock_signal)

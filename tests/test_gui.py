@@ -100,6 +100,28 @@ class Gui(unittest.TestCase):
         self.assertEqual(self.call('command', 1000, 'RAM:a.dat', 10, 25, 'Say'),
                          '"RAM:a.dat" 10 25 WINDOW "Say"\n')
 
+    def test_video_name(self):
+        """Accanto alla ripresa, e mai piu' lungo dei 30 caratteri dei vecchi dischi."""
+        for recording, n, video in (
+                ('Work:Film/Say-01.dat', 1, 'Work:Film/Say-01.mp4'), ('Work:Film/Say-01.dat', 2, 'Work:Film/Say-01-2.mp4'),
+                ('RAM:a.DAT', 1, 'RAM:a.mp4'), ('RAM:x.dat/film', 1, 'RAM:x.dat/film.mp4'), ('.dat', 1, '.mp4'),
+                ('W:' + 'n' * 26 + '.dat', 1, 'W:' + 'n' * 26 + '.mp4'),
+                ('W:' + 'n' * 26 + '.dat', 9, 'W:' + 'n' * 24 + '-9.mp4'),
+                ('W:' + 'n' * 26 + '.dat', 10, 'W:' + 'n' * 23 + '-10.mp4'),
+                ('W:' + 'n' * 26 + '.dat', 123, 'W:' + 'n' * 22 + '-123.mp4'),
+                ('W:' + 'n' * 50 + '.dat', 2, 'W:' + 'n' * 50 + '-2.mp4')):
+            with self.subTest(recording=recording, n=n):
+                self.assertEqual(self.call('video', 256, recording, n), video)
+        self.assertEqual(self.call('video', 10, 'RAM:a.dat', 1), 'RAM:a.mp4')
+        self.call('video', 9, 'RAM:a.dat', 1, fails=True)
+
+    def test_video_command(self):
+        a, b = 'Work:una "strana" *cartella*/x.dat', 'Work:una "strana" *cartella*/x-2.mp4'
+        line = self.call('make', 500, a, b)
+        self.assertEqual(read_args(line), [a, 'TO', b])
+        self.assertEqual(self.call('make', len(line) + 1, a, b), line)
+        self.call('make', len(line), a, b, fails=True)
+
     def test_area(self):
         """Il riquadro tra due angoli, in qualunque ordine, resta nello schermo."""
         for corners, area in (((100, 50, 419, 289), (100, 50, 320, 240)), ((419, 289, 100, 50), (100, 50, 320, 240)),
@@ -152,7 +174,7 @@ class Gui(unittest.TestCase):
         self.call('result', path, fails=True)
 
     def test_every_message_is_translated(self):
-        """Ogni frase che screentape-rec puo' dire e' in messages.inc, o si salta di proposito."""
+        """Ogni frase che i programmi possono dire e' in messages.inc, o si salta di proposito."""
         found = set()
         for name in 'main.c', 'hotkey.c', 'video.c':
             with open(os.path.join(AMIGA, 'src', name)) as f:
@@ -162,6 +184,14 @@ class Gui(unittest.TestCase):
             for block in re.findall(r'patch_error\[\] = \{(.*?)\};', source, re.S):
                 found.update(re.findall(r'"((?:[^"\\]|\\.)*)"', block))
         self.assertGreater(len(found), 15)
+        with open(os.path.join(HERE, '..', 'mp4', 'movie.c')) as f:
+            video = re.findall(r'return "([^"]*)";', f.read())
+        self.assertGreater(len(video), 10)
+        for message in video:
+            line = f'screentape-mp4: {message}\n'
+            with self.subTest(message=message):
+                self.assertEqual(self.call('report', 500, line), message)
+                self.assertNotEqual(self.call('report', 500, line, language=1), message)
         for message in found:
             message = message.replace('\\"', '"')
             with self.subTest(message=message):
@@ -182,6 +212,7 @@ class Gui(unittest.TestCase):
             said = re.search(r'say\("(the recording stops there[^"]*)"\)', f.read())
         self.assertEqual(self.call('short', f'Work:a.dat: disk is full\nscreentape-rec: {said[1]}\n'), 'yes')
         self.assertEqual(self.call('report', 500, ''), '')
+        self.assertEqual(self.call('report', 500, 'RAM:a.mp4: 12 s, 23 pictures, with sound, 257 KB\n'), '')
 
     def test_texts(self):
         both = [self.call('texts', language=n).split('\0')[:-1] for n in (0, 1)]

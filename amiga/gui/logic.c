@@ -110,6 +110,33 @@ void add_suffix(char *name, uint32_t size)
         strcat(name, ".dat");
 }
 
+#define FILE_MAX 30             /* characters in a name on old filesystems */
+
+int video_name(char *out, uint32_t size, const char *recording, uint32_t n)
+{
+    struct Out o = out_open(out, size);
+    uint32_t len = strlen(recording), start = len, room = FILE_MAX - 4, k;
+
+    while (start && recording[start - 1] != '/' && recording[start - 1] != ':')
+        start--;
+    if (has_suffix(recording + start))
+        len -= 4;
+    if (n > 1)
+        for (room -= 2, k = n; k > 9; k /= 10)
+            room--;
+    /* a name that is longer already comes from a filesystem that can do that */
+    if (n > 1 && len - start > room && strlen(recording + start) <= FILE_MAX)
+        len = start + room;
+    for (k = 0; k < len; k++)
+        put_char(&o, recording[k]);
+    if (n > 1) {
+        put_char(&o, '-');
+        put_number(&o, n);
+    }
+    put_text(&o, ".mp4");
+    return !o.full;
+}
+
 /* ---- areas ---- */
 
 static int clamp(int n, int size)
@@ -199,6 +226,20 @@ int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint
     return !o.full;
 }
 
+int make_video_command(char *out, uint32_t size, const char *from, const char *to)
+{
+    struct Out o = out_open(out, size);
+
+    put_char(&o, '"');
+    while (*from)
+        put_quoted(&o, *from++);
+    put_text(&o, "\" TO \"");
+    while (*to)
+        put_quoted(&o, *to++);
+    put_text(&o, "\"\n");
+    return !o.full;
+}
+
 /* ---- the result ---- */
 
 static uint32_t get32(const uint8_t *p)
@@ -221,19 +262,19 @@ int read_result(struct Result *r, const uint8_t head[32], const uint8_t tail[32]
     return 1;
 }
 
-/* What screentape-rec says, and in Italian. tests/test_gui.py checks that nothing is missing. */
+/* What our programs say, and in Italian. tests/test_gui.py checks that nothing is missing. */
 static const char *const messages[][LANGUAGES] = {
 #include "messages.inc"
 };
 
-#define PREFIX 16               /* "screentape-rec: " */
+#define PREFIX 16               /* "screentape-rec: ", "screentape-mp4: " */
 
 /* These are in the summary already, or are no news. */
 static int is_noise(const char *line, uint32_t len)
 {
     static const char *const known[] = {
         "screentape-rec: stopped", "screentape-rec: lost ", " audio blocks, buffers used up to ",
-        " s, worst frame "
+        " s, worst frame ", " pictures, "
     };
     uint32_t i, k, n;
 
@@ -271,7 +312,7 @@ void make_report(char *out, uint32_t size, const char *printed)
         if (o.p > out)
             put_char(&o, '\n');
         n = len;
-        if (n > PREFIX && !memcmp(line, "screentape-rec: ", PREFIX)) {
+        if (n > PREFIX && (!memcmp(line, "screentape-rec: ", PREFIX) || !memcmp(line, "screentape-mp4: ", PREFIX))) {
             line += PREFIX;
             n -= PREFIX;
         }

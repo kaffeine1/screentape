@@ -166,3 +166,27 @@ al massimo. Con la versione corretta, sempre su `Storage:`:
 
 **Non provato.** Uno schermo piu' grande del monitor, il cambio di risoluzione con un'area gia'
 disegnata (il controllo dell'area e' provato solo sul Mac), i testi inglesi a video.
+
+## Il video MP4 sull'Amiga (0.9), 25.12.2026, stesso Vampire, in italiano
+
+| Prova | Risultato |
+|---|---|
+| Ripresa originale (20 s, 394x296, 44100 Hz mono) | 8-9 s; file identico byte per byte a quello fatto sul Mac |
+| Finestra `Say`, 11 s, con il video automatico | File identico a quello del Mac; immagine rispetto al suono da -15 a +12 ms |
+| Finestra `Say`, 531 s, 10615 fotogrammi, chiusa durante la ripresa | Niente perso; video in 4 minuti e 20; da -25 a +25 ms su 462 bip, senza deriva; 11 MB |
+| Tutto lo schermo a 1280x720, 131 s, 544 fotogrammi | Video in 109 s (188 s prima delle ultime ottimizzazioni) |
+| Qualita' rispetto alla ripresa (PSNR) | 37 dB la finestra, 39 dB lo schermo intero |
+| Ferma a meta' video | "Video interrotto", nessun file a meta', la ripresa resta |
+| Chiudere la finestra durante il video | Chiede; Annulla continua, "Ferma ed esci" interrompe e cancella il video a meta' |
+| Video di una ripresa gia' fatta, dal menu e con Amiga M | Funziona |
+| Disco pieno (`RAD:`) | "Disco pieno", nessun file a meta' |
+| Ripresa che non esiste, dalla Shell | "Oggetto non trovato", codice 10 |
+| Finestra senza suono | Video senza traccia audio |
+| Pacchetto 0.9 estratto con LhA, avvio con `WBRun`, ripresa e video | Funziona |
+
+Nel video di 531 s le immagini sono identiche a quelle fatte sul Mac e in vamos. Nell'audio cambiano 24
+blocchi AAC su circa 22900, al massimo di 13 su 32768: non si sente. La causa non e' stata cercata; e'
+probabile un arrotondamento diverso della FPU del 68080.
+
+**Non provato.** Un 68020-68060 vero, un Amiga senza FPU, MUI 3.8, una ripresa di un'ora, la memoria che
+finisce durante il video (il caso dell'audio e' corretto e letto nel codice, non provocato).

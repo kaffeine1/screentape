@@ -2,6 +2,15 @@
 
 ## Non rilasciato
 
+Video MP4 sull'Amiga (0.9):
+
+- Nuovo programma `screentape-mp4`: fa il video MP4 da una ripresa, senza un altro computer.
+  Dalla Shell: `screentape-mp4 prova.dat`.
+- `ScreenTape` lo avvia da solo alla fine della ripresa (casella "Video MP4"), con una barra che
+  dice quanto manca. "Ferma" lo interrompe; la ripresa resta sempre. Il video di una ripresa gia'
+  fatta si chiede dal menu Progetto.
+- I programmi si compilano con `-fbbb=-`: un'ottimizzazione della toolchain sbagliava il codice.
+
 Nuovo nome (0.8):
 
 - btsrec diventa **ScreenTape**. La finestra e' `ScreenTape` (era `btsrecGUI`), il registratore

@@ -33,17 +33,20 @@ BOOL area_open(const struct Area *old);
 int  area_poll(struct Area *a);         /* changes a only with AREA_DONE */
 void area_close(void);                  /* harmless when it is not open */
 
-/* engine.c: runs screentape-rec in a process of its own */
+/* engine.c: runs one of our programs in a process of its own */
+enum Program { RECORDER, VIDEO_MAKER };
 extern ULONG engine_signal;     /* signal mask: call engine_poll() */
 struct EngineEnd {
-    LONG rc;                    /* of screentape-rec, or -1: it could not be started */
+    LONG rc;                    /* of the program, or -1: it could not be started */
     LONG error;                 /* then the IoErr() code */
 };
 BOOL engine_open(void);
 void engine_close(void);        /* not while it runs */
-const char *engine_find(void);  /* path of the program screentape-rec, or NULL */
+const char *engine_find(enum Program p);        /* its path, or NULL */
 /* The arguments must stay until it ends. */
-BOOL engine_start(const char *program, const char *arguments);
+BOOL engine_start(enum Program p, const char *program, const char *arguments);
+/* Of VIDEO_MAKER: percent done, and how many seconds are left or PROGRESS_UNKNOWN. */
+ULONG engine_progress(ULONG *left);
 void engine_stop(void);         /* like CTRL-C; harmless when nothing runs */
 BOOL engine_poll(struct EngineEnd *end);        /* TRUE once, when it has ended */
 void engine_output(char *buf, LONG size);       /* what it printed; deletes the file */

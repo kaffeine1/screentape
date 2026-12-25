@@ -1,7 +1,7 @@
 # ScreenTape
 
 Registra insieme una finestra (o un'area, o tutto lo schermo) e l'audio che i programmi mandano
-ad AHI, direttamente sull'Amiga. Nato il 25.12.2026 per il video di auguri con BackToSay sul Vampire.
+ad AHI, direttamente sull'Amiga, e ne fa un video MP4. Nato il 25.12.2026 per il video di auguri con BackToSay sul Vampire.
 
 ## Come funziona
 
@@ -12,19 +12,26 @@ ad AHI, direttamente sull'Amiga. Nato il 25.12.2026 per il video di auguri con B
 - **Tempi:** audio e fotogrammi usano lo stesso orologio (`ReadEClock()`).
 - **Disco:** audio e immagini si scrivono mentre la ripresa e' in corso, quindi la durata non
   dipende dalla memoria. Se la ripresa si interrompe, il file resta leggibile fin li'.
-- Alla fine toglie la patch e aspetta che nessun programma la stia usando. I dettagli sono in
+- **MP4:** a ripresa finita e salvata, `screentape-mp4` unisce l'audio dei programmi e comprime
+  tutto in H.264 e AAC.
+- Alla fine della ripresa toglie la patch e aspetta che nessun programma la stia usando. I dettagli sono in
   [docs/architettura.md](docs/architettura.md).
 
 ## Uso
 
-Sul Mac, compilare (crea `build/screentape-rec` e `build/ScreenTape`):
+Sul Mac, compilare (crea `screentape-rec`, `screentape-mp4` e `ScreenTape` in `build/`):
 
     make
 
 Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
 una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere Registra. ScreenTape si nasconde; `ctrl alt r`
 ferma la ripresa e lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di
-nuovo: torna con il pulsante Ferma. Il programma `screentape-rec` deve stare nella stessa cartella, o in `C:`.
+nuovo: torna con il pulsante Ferma.
+
+Poi ScreenTape fa da solo il video MP4, accanto alla ripresa. La ripresa `.dat` resta finche' non la si
+cancella: se il video viene interrotto si rifa' dal menu Progetto. Chi preferisce farlo sul Mac
+spegne la casella "Video MP4". I programmi `screentape-rec` e `screentape-mp4` devono stare nella
+stessa cartella di ScreenTape, o in `C:`.
 
 Dalla Shell:
 
@@ -54,12 +61,23 @@ Si ferma con il tasto, con CTRL-C o da Exchange (Remove). La priorita' e' quella
 il sistema e' carico, `ChangeTaskPri 1` prima di screentape-rec rende piu' regolari i fotogrammi di una
 finestra. Non per lo schermo intero: gli altri programmi resterebbero quasi fermi.
 
-Codici d'uscita: 0 tutto bene; 5 file salvato ma con un avviso (audio o fotogrammi persi, oppure
+Codici d'uscita di screentape-rec: 0 tutto bene; 5 file salvato ma con un avviso (audio o fotogrammi persi, oppure
 patch lasciata in memoria), o `WAIT` finito senza ripresa e quindi senza file; 10 argomenti
 mancanti, fuori misura o incompatibili; 20 errore, anche per una finestra, uno schermo, un'area o
 un tasto che non esistono.
 
-Poi, sul Mac, il video: si trascina la ripresa nella finestra di `ScreenTapeVideo.app` e il file MP4
+Il video, sempre sull'Amiga:
+
+    screentape-mp4 FROM/A,TO
+
+    screentape-mp4 Work:prova.dat                            crea Work:prova.mp4
+    screentape-mp4 Work:prova.dat Work:video/auguri.mp4
+
+CTRL-C lo interrompe e cancella il file a meta'. Un file con lo stesso nome viene sostituito. Codici
+d'uscita: 0 tutto bene, 5 interrotto, 10 errore. Sul Vampire una finestra di 400x300 richiede da meta'
+a tre quarti della durata della ripresa; lo schermo intero a 1280x720 poco meno della durata.
+
+Oppure sul Mac, molto piu' in fretta: si trascina la ripresa nella finestra di `ScreenTapeVideo.app` e il file MP4
 compare accanto al file `.dat`. Non serve altro. L'app (macOS 13 o successivo, Apple Silicon e
 Intel) si crea con `make app` in `build/`; bastano gli strumenti da riga di comando di Apple. E'
 firmata solo per il Mac che la compila: su un altro, la prima volta, macOS la blocca e va
@@ -86,6 +104,7 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 
 - `amiga/src/`: il registratore
 - `amiga/gui/`: la finestra MUI, che avvia il registratore
+- `mp4/`: il video MP4 sull'Amiga; contiene due librerie di altri, vedi [mp4/README.md](mp4/README.md)
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `dist/`: guida AmigaGuide, icone e archivio
 - `mac/`: l'app per il Mac, in Swift
@@ -106,6 +125,8 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
   di AHI ne' audio.device.
 - Un blocco audio di oltre 1 MB, inviato tutto insieme, non ci sta e si perde.
 - Memoria: circa 10 MB di fast RAM, di piu' per finestre molto grandi. Al massimo un'ora.
+- Il video MP4 non supera 2 GB. Senza un processore veloce ci vuole molto: su un 68020 o 68030 e'
+  meglio farlo sul Mac.
 - Il suono viene collocato quando il programma lo invia ad AHI: il ritardo proprio di AHI e
   della scheda non si misura. Un suono interrotto a meta' si riconosce solo se il programma
   riusa la stessa richiesta.
@@ -116,6 +137,9 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 
 Copyright (C) 2026 Michele Dipace. ScreenTape e' software libero, sotto la GNU General Public License
 versione 3 o, a scelta, una successiva: vedi [COPYING](COPYING). Non c'e' alcuna garanzia.
+
+`screentape-mp4` contiene anche minih264 (CC0) e vo-aacenc (Copyright 2003-2010 VisualOn, Apache License
+2.0): vedi [mp4/README.md](mp4/README.md).
 
 Chi distribuisce ScreenTape, anche modificato, deve dare anche il sorgente con la stessa licenza.
 L'archivio di `make dist` lo contiene gia'. Le riprese e i video che fai con ScreenTape sono tuoi: la

@@ -18,6 +18,8 @@ enum Text {
     T_EXISTS, T_EXISTS_BUTTONS, T_QUIT_NOW, T_QUIT_BUTTONS,
     T_MENU_PROJECT, T_MENU_ABOUT, T_MENU_ABOUT_MUI, T_MENU_QUIT,
     T_MENU_SETTINGS, T_MENU_MUI, T_ABOUT, T_DESCRIPTION, T_SCREEN_NAME, T_AREA_NAME, T_NO_MUI,
+    T_VIDEO, T_VIDEO_HINT, T_MENU_VIDEO, T_CHOOSE_RECORDING, T_MAKING, T_MAKING_SEC, T_MAKING_MIN,
+    T_VIDEO_STOPPING, T_VIDEO_READY, T_VIDEO_FAILED, T_VIDEO_STOPPED, T_NO_VIDEO_MAKER, T_QUIT_VIDEO,
     TEXTS
 };
 
@@ -35,6 +37,12 @@ void strip_number(char *name);
 void next_base(char *name, int typed);
 /* Adds .dat unless it is there. size is the room in name. */
 void add_suffix(char *name, uint32_t size);
+
+/* The nth name to try for the video of a recording: Say-01.mp4, Say-01-2.mp4... beside it.
+ * Returns 0 if there is not enough room. */
+int video_name(char *out, uint32_t size, const char *recording, uint32_t n);
+/* The arguments of screentape-mp4, with a line feed at the end. 0: not enough room. */
+int make_video_command(char *out, uint32_t size, const char *from, const char *to);
 
 /* A part of the screen; width 0: none. */
 struct Area {
@@ -63,7 +71,7 @@ int read_result(struct Result *r, const uint8_t head[32], const uint8_t tail[32]
 /* screentape-rec had to end early (disk full), but the file can be used. */
 int was_cut_short(const char *printed);
 
-/* What screentape-rec printed, translated, without the lines that say nothing new. */
+/* What screentape-rec or screentape-mp4 printed, translated, without the lines that say nothing new. */
 void make_report(char *out, uint32_t size, const char *printed);
 
 #endif

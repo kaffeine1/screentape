@@ -26,6 +26,12 @@ int main(int argc, char **argv)
         if (!make_command(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5]),
                           (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL, NULL))
             return 1;
+    } else if (!strcmp(what, "video")) {        /* size recording number */
+        if (!video_name(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5])))
+            return 1;
+    } else if (!strcmp(what, "make")) {         /* size from to */
+        if (!make_video_command(buf, (uint32_t)atoi(argv[3]), argv[4], argv[5]))
+            return 1;
     } else if (!strcmp(what, "area")) {         /* x1 y1 x2 y2 width height */
         struct Area a;
         int n[6], i, ok;

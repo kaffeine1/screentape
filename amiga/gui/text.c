@@ -75,6 +75,23 @@ static const char *const texts[TEXTS][LANGUAGES] = {
     [T_AREA_NAME]      = { "Area", "Area" },
     [T_NO_MUI]         = { "ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.",
                            "ScreenTape ha bisogno di MUI 3.8 o successivo.\nscreentape-rec funziona anche senza, dalla Shell." },
+    [T_VIDEO]          = { "MP4 video", "Video MP4" },
+    [T_VIDEO_HINT]     = { "make it right after the recording", "fallo subito dopo la ripresa" },
+    [T_MENU_VIDEO]     = { "Make a video from a recording...", "Fai il video di una ripresa..." },
+    [T_CHOOSE_RECORDING] = { "Which recording?", "Quale ripresa?" },
+    /* MUI prints these with %, so a percent sign needs four */
+    [T_MAKING]         = { "Making the video: %ld%%%%", "Faccio il video: %ld%%%%" },
+    [T_MAKING_SEC]     = { "Making the video: %ld%%%%, %ld s left", "Faccio il video: %ld%%%%, mancano %ld s" },
+    [T_MAKING_MIN]     = { "Making the video: %ld%%%%, %ld min left", "Faccio il video: %ld%%%%, mancano %ld min" },
+    [T_VIDEO_STOPPING] = { "Stopping...", "Interrompo..." },
+    [T_VIDEO_READY]    = { "\33bVideo ready: %s\33n", "\33bVideo pronto: %s\33n" },
+    [T_VIDEO_FAILED]   = { "\33bThe video could not be made.\33n", "\33bNon sono riuscito a fare il video.\33n" },
+    [T_VIDEO_STOPPED]  = { "\33bVideo stopped.\33n The recording is still there: you can make the video later, from the Project menu.",
+                           "\33bVideo interrotto.\33n La ripresa è ancora lì: il video si può fare più tardi, dal menu Progetto." },
+    [T_NO_VIDEO_MAKER] = { "The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.",
+                           "Manca il programma screentape-mp4: deve stare nella stessa cartella di ScreenTape, o in C:." },
+    [T_QUIT_VIDEO]     = { "The video is not finished.\nStop it and quit?\nThe recording stays.",
+                           "Il video non è finito.\nLo interrompo ed esco?\nLa ripresa resta." },
 };
 
 const char *text(enum Text id)

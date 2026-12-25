@@ -1,12 +1,14 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* Runs screentape-rec in a process of our own, with RunCommand(). That way the process is known,
+/* Runs screentape-rec or screentape-mp4 in a process of our own, with RunCommand(). That way the process is known,
  * so that CTRL-C can be sent to it, and the return code arrives. */
 #include <dos/dostags.h>
+#include <proto/alib.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <string.h>
 #include "gui.h"
+#include "progress.h"
 
 #define OUTPUT      "T:ScreenTape.out"
 #define STACK       16384
@@ -17,7 +19,9 @@ ULONG engine_signal;
 static struct MsgPort *port;
 static struct Message ended;
 static struct Process *volatile child;  /* NULL when it has ended; change under Forbid() */
+static struct Progress progress;        /* public: screentape-mp4 writes there */
 static const char *program, *arguments;
+static BOOL hide;
 static struct EngineEnd result;
 
 static void run(void)
@@ -25,14 +29,15 @@ static void run(void)
     BPTR out, old, seg;
 
     result.rc = -1;
-    Delay(HIDE_TICKS);
+    if (hide)
+        Delay(HIDE_TICKS);
     if (!(out = Open((CONST_STRPTR)OUTPUT, MODE_NEWFILE))) {
         result.error = IoErr();
         return;
     }
     old = SelectOutput(out);
     if ((seg = LoadSeg((CONST_STRPTR)program))) {
-        SetProgramName((CONST_STRPTR)"screentape-rec");
+        SetProgramName(FilePart((CONST_STRPTR)program));
         result.rc = RunCommand(seg, STACK, (CONST_STRPTR)arguments, strlen(arguments));
         if (result.rc == -1)    /* no memory for the stack */
             result.error = ERROR_NO_FREE_STORE;
@@ -57,19 +62,29 @@ BOOL engine_open(void)
     if (!(port = CreateMsgPort()))
         return FALSE;
     engine_signal = 1UL << port->mp_SigBit;
+    progress.port.mp_Node.ln_Type = NT_MSGPORT;
+    progress.port.mp_Node.ln_Name = PROGRESS_PORT;
+    progress.port.mp_Flags = PA_IGNORE;
+    NewList(&progress.port.mp_MsgList);
+    AddPort(&progress.port);
     return TRUE;
 }
 
 void engine_close(void)
 {
-    if (port)
+    if (port) {
+        RemPort(&progress.port);
         DeleteMsgPort(port);
+    }
     port = NULL;
 }
 
-const char *engine_find(void)
+const char *engine_find(enum Program p)
 {
-    static const char *const places[] = { "PROGDIR:screentape-rec", "C:screentape-rec" };
+    static const char *const names[][2] = {
+        { "PROGDIR:screentape-rec", "C:screentape-rec" }, { "PROGDIR:screentape-mp4", "C:screentape-mp4" }
+    };
+    const char *const *places = names[p];
     BPTR lock;
     int i;
 
@@ -81,17 +96,29 @@ const char *engine_find(void)
     return NULL;
 }
 
-BOOL engine_start(const char *prog, const char *args)
+BOOL engine_start(enum Program p, const char *prog, const char *args)
 {
     program = prog;
     arguments = args;
+    hide = p == RECORDER;
+    progress.percent = 0;
+    progress.left = PROGRESS_UNKNOWN;
     memset(&result, 0, sizeof(result));
     ended.mn_Length = sizeof(ended);
     Forbid();                   /* it must not end before child is set */
-    child = CreateNewProcTags(NP_Entry, (ULONG)child_main, NP_Name, (ULONG)"screentape-rec",
-                              NP_Cli, TRUE, NP_StackSize, 8192, NP_Priority, 0, TAG_DONE);
+    child = CreateNewProcTags(NP_Entry, (ULONG)child_main, NP_Name, (ULONG)FilePart((CONST_STRPTR)prog),
+                              NP_Cli, TRUE, NP_StackSize, 8192,
+                              /* a video takes long: the Amiga stays free for other work */
+                              NP_Priority, p == RECORDER ? 0 : -1, TAG_DONE);
+    progress.worker = child ? &child->pr_Task : NULL;
     Permit();
     return child != NULL;
+}
+
+ULONG engine_progress(ULONG *left)
+{
+    *left = progress.left;
+    return progress.percent;
 }
 
 void engine_stop(void)
