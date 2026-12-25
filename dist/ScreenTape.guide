@@ -28,6 +28,8 @@ It was tested on a Vampire (68080) with AmigaOS 3.2 only.
 - MUI 3.8 or later for the window; @{b}screentape-rec@{ub} itself works without it
 
 To install it, copy the whole drawer to your hard disk. @{b}ScreenTape@{ub} looks for @{b}screentape-rec@{ub} and @{b}screentape-mp4@{ub} in its own drawer, then in C:.
+
+The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian need fonts with their letters, as in every other program.
 @ENDNODE
 
 @NODE Window "The window"

@@ -1,0 +1,435 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+## version $VER: ScreenTape.catalog
+## language svenska
+## codeset 0
+;
+T_WHAT
+Vad som ska spelas in
+; What to record
+;
+T_HOW
+Hur det ska spelas in
+; How to record
+;
+T_SCREEN
+Hela skärmen
+; The whole screen
+;
+T_AREA
+Det ritade området
+; The area I drew
+;
+T_DRAW
+_Rita ett område med musen...
+; _Draw an area with the mouse...
+;
+T_DRAWER
+Spara i
+; Save in
+;
+T_CHOOSE_DRAWER
+Var inspelningarna ska sparas
+; Where to save the recordings
+;
+T_NAME
+Namn
+; Name
+;
+T_QUALITY
+Rörelse
+; Motion
+;
+T_LENGTH
+Längd
+; Length
+;
+T_LIGHT
+Enkel (10 bilder per sekund)
+; Light (10 frames a second)
+;
+T_SMOOTH
+Jämn (20 bilder per sekund)
+; Smooth (20 frames a second)
+;
+T_BEST
+Bäst (25 bilder per sekund)
+; Best (25 frames a second)
+;
+T_UNTIL_STOP
+Tills jag stoppar (högst 1 timme)
+; Until I stop it (1 hour at most)
+;
+T_10_SEC
+10 sekunder
+; 10 seconds
+;
+T_30_SEC
+30 sekunder
+; 30 seconds
+;
+T_1_MIN
+1 minut
+; 1 minute
+;
+T_5_MIN
+5 minuter
+; 5 minutes
+;
+T_30_MIN
+30 minuter
+; 30 minutes
+;
+T_RECORD
+_Spela in
+; _Record
+;
+T_STOP
+S_toppa
+; _Stop
+;
+T_CHOOSE
+\33bVad vill du spela in?\33n\nVälj i listan, eller rita ett område med musen.
+; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE
+\33bDet du valde finns inte längre.\33n\nVälj på nytt i listan.
+; \33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+T_DRAG
+Dra från ett hörn till det motsatta. Esc eller höger musknapp avbryter.
+; Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY
+\33bRedo.\33n Det här fönstret göms så länge.\nStoppa med \33bCtrl Alt R\33n.\nGlömt tangenterna? Starta ScreenTape igen.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING
+\33bSpelar in.\33n\nTryck på Stoppa eller Ctrl Alt R för att stoppa.
+; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING
+\33bSkriver klart filen...\33n
+; \33bFinishing the file...\33n
+;
+T_SAVED
+Inspelningen är sparad: %s
+; Recording saved: %s
+;
+T_FACTS
+%ld s, %ld bilder, 
+; %ld s, %ld frames, 
+;
+T_WITH_SOUND
+med ljud. 
+; with sound. 
+;
+T_NO_SOUND
+utan ljud. 
+; no sound. 
+;
+T_NOTHING_LOST
+Inget gick förlorat.
+; Nothing was lost.
+;
+T_LOST
+Förlorade bilder: %ld, förlorade ljudbitar: %ld. Disken är för långsam: prova ett mindre område eller färre bilder per sekund.
+; Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW
+Bilder per sekund: bara omkring %ld. Ett mindre fönster eller område ger en jämnare video.
+; Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+T_FAILED
+Inspelningen misslyckades.
+; The recording did not work.
+;
+T_CUT_SHORT
+\33bSparad, men avbruten i förtid: %s\33n
+; \33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER
+Stäng först fönstret där du väljer låda.
+; Close the window for the drawer first.
+;
+T_NO_ENGINE
+Programmet screentape-rec saknas.\nDet måste ligga i samma låda som ScreenTape, eller i C:.
+; The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER
+Lådan finns inte och kan inte skapas:\n%s
+; This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME
+Det här namnet kan inte användas:\n%s
+; This name cannot be used:\n%s
+;
+T_WINDOW_GONE
+Fönstret finns inte längre.
+; That window is not there any more.
+;
+T_NO_START
+Det finns inte tillräckligt med minne för att starta.
+; Not enough memory to start.
+;
+T_EXISTS
+%s\nfinns redan. Vill du ersätta filen?
+; %s\nexists already. Replace it?
+;
+T_EXISTS_BUTTONS
+_Ersätt|*_Avbryt
+; _Replace|*_Cancel
+;
+T_QUIT_NOW
+En inspelning pågår.\nVill du stoppa den och avsluta?
+; A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS
+_Stoppa och avsluta|*_Avbryt
+; _Stop and quit|*_Cancel
+;
+T_MENU_PROJECT
+Projekt
+; Project
+;
+T_MENU_ABOUT
+Om...
+; About...
+;
+T_MENU_ABOUT_MUI
+Om MUI...
+; About MUI...
+;
+T_MENU_QUIT
+Avsluta
+; Quit
+;
+T_MENU_SETTINGS
+Inställningar
+; Settings
+;
+T_MENU_MUI
+MUI...
+; MUI...
+;
+T_ABOUT
+\33bScreenTape %s\33n\n\nSpelar in ett fönster, ett område eller skärmen,\noch ljudet som skickas till AHI.\n\n(C) 2026 Michele Dipace\nFri programvara, GNU GPL 3 eller senare,\nutan någon garanti.
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+T_DESCRIPTION
+Spelar in ett fönster och AHI-ljud
+; Records a window and AHI sound
+;
+T_SCREEN_NAME
+Skarm
+; Screen
+;
+T_AREA_NAME
+Omrade
+; Area
+;
+T_NO_MUI
+ScreenTape kräver MUI 3.8 eller senare.\nscreentape-rec fungerar även utan MUI, från Shell.
+; ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+T_VIDEO
+MP4-video
+; MP4 video
+;
+T_VIDEO_HINT
+skapa den direkt efter inspelningen
+; make it right after the recording
+;
+T_MENU_VIDEO
+Skapa en video av en inspelning...
+; Make a video from a recording...
+;
+T_CHOOSE_RECORDING
+Vilken inspelning?
+; Which recording?
+;
+T_MAKING
+%ld %%%%
+; %ld%%%%
+;
+T_MAKING_SEC
+%ld %%%%, %ld s kvar
+; %ld%%%%, %ld s left
+;
+T_MAKING_MIN
+%ld %%%%, %ld min kvar
+; %ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING
+Stoppar...
+; Stopping...
+;
+T_VIDEO_READY
+\33bVideon är klar: %s\33n
+; \33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED
+\33bDet gick inte att skapa videon.\33n
+; \33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED
+\33bVideon stoppades.\33n\nInspelningen finns kvar: du kan skapa videon senare från menyn Projekt.
+; \33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER
+Programmet screentape-mp4 saknas: det måste ligga i samma låda som ScreenTape, eller i C:.
+; The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO
+Videon är inte klar.\nVill du stoppa den och avsluta?\nInspelningen finns kvar.
+; The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE
+\33bSkapar videon: %s\33n
+; \33bMaking the video: %s\33n
+;
+T_BESIDE
+Videon ligger i %s
+; It is in %s
+;
+T_KEYS
+pnelv
+; inmlv
+;
+T_HELP_DRAW
+Gömmer det här fönstret. Dra från ett hörn\ntill det motsatta; Esc avbryter.
+; Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER
+Här hamnar inspelningen och videon.\nLådan skapas om den inte finns.
+; The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY
+Fler bilder ger jämnare rörelse, men kräver\nen snabbare disk och mer plats.
+; More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO
+Inspelningen sparas alltid. Utan bock kan du\nskapa videon senare från menyn Projekt.
+; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP
+Stoppar inspelningen eller videon.\nÄven Ctrl Alt R stoppar inspelningen.
+; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+M_NO_CGX
+cybergraphics.library 40 eller senare krävs.
+; needs cybergraphics.library 40
+;
+M_NO_SCREEN
+Det finns ingen publik skärm med det namnet.
+; no public screen with that name
+;
+M_NO_RTG
+Det här är ingen RTG-skärm.
+; this is not an RTG screen
+;
+M_FEW_COLOURS
+Det krävs en skärm med fler än 256 färger.
+; needs a screen with more than 256 colours
+;
+M_NO_WINDOW
+Fönstret finns inte längre, eller har bytt titel.
+; no window with that title on the screen
+;
+M_NO_AREA
+Området ligger inte på skärmen.
+; that area is not on the screen
+;
+M_NO_FAST
+Det finns inte tillräckligt med fast-minne.
+; not enough fast memory
+;
+M_NO_MEMORY
+Det finns inte tillräckligt med minne.
+; not enough memory
+;
+M_RUNNING
+screentape-rec körs redan.
+; screentape-rec is running already
+;
+M_OTHER_RUNS
+En annan inspelning pågår redan.
+; another screentape-rec is recording
+;
+M_BAD_KEY
+HOTKEY är inget giltigt kortkommando: prova till exempel "ctrl alt r".
+; HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN
+ahi.device har laddats om sedan förra inspelningen: starta om Amigan.
+; ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER
+Kan inte öppna timer.device.
+; cannot open timer.device
+;
+M_NO_AHI
+Kan inte öppna ahi.device 4: är AHI installerat?
+; cannot open ahi.device 4
+;
+M_CLOSED
+Inspelningen tog slut eftersom fönstret stängdes.
+; the window has been closed
+;
+M_LAST_BLOCKS
+Ett program skickar fortfarande ljud: slutet av ljudet saknas.
+; a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE
+Inspelningen slutar där, men det som finns i filen går att använda.
+; the recording stops there, what is in the file can be used
+;
+M_PATCHED
+Även ett annat program har ändrat ahi.device: en liten inaktiv del blir kvar i minnet tills Amigan startas om.
+; ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH
+Ange antingen WINDOW eller ett område, inte båda.
+; use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS
+Det går inte att läsa eller skriva en fil.
+; cannot read or write
+;
+M_NOT_RECORDING
+Filen är ingen inspelning från ScreenTape.
+; this is not a recording of ScreenTape
+;
+M_NEWER
+Inspelningen kräver en nyare version av ScreenTape.
+; this recording needs a newer version of ScreenTape
+;
+M_DAMAGED
+Inspelningen är skadad.
+; the recording is damaged
+;
+M_NO_PICTURES
+Det finns inga bilder i inspelningen.
+; there are no pictures in the recording
+;
+M_STOPPED
+Stoppat, ingen video har skapats.
+; stopped, no video has been made
+;
+M_TOO_LARGE_FILE
+Videon skulle bli större än 2 GB.
+; the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE
+Bilderna är för stora för en video.
+; the pictures are too large for a video
+;
+M_SAME_NAME
+Videon måste ha ett annat namn än inspelningen.
+; the video needs another name than the recording
+;
+M_NO_ENCODER
+Bilderna eller ljudet kan inte kodas.
+; the pictures or the sound cannot be encoded
+;

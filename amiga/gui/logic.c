@@ -262,11 +262,6 @@ int read_result(struct Result *r, const uint8_t head[32], const uint8_t tail[32]
     return 1;
 }
 
-/* What our programs say, and in Italian. tests/test_gui.py checks that nothing is missing. */
-static const char *const messages[][LANGUAGES] = {
-#include "messages.inc"
-};
-
 #define PREFIX 16               /* "screentape-rec: ", "screentape-mp4: " */
 
 /* These are in the summary already, or are no news. */
@@ -316,11 +311,12 @@ void make_report(char *out, uint32_t size, const char *printed)
             line += PREFIX;
             n -= PREFIX;
         }
-        for (i = 0; i < sizeof(messages) / sizeof(*messages); i++)
-            if (strlen(messages[i][ENGLISH]) == n && !memcmp(messages[i][ENGLISH], line, n))
+        /* Our programs speak English. tests/test_gui.py checks that no message is missing. */
+        for (i = FIRST_MESSAGE; i < TEXTS; i++)
+            if (strlen(text_in_english((enum Text)i)) == n && !memcmp(text_in_english((enum Text)i), line, n))
                 break;
-        if (i < sizeof(messages) / sizeof(*messages))
-            put_text(&o, messages[i][language]);
+        if (i < TEXTS)
+            put_text(&o, text((enum Text)i));
         else
             while (n--)
                 put_char(&o, *line++);

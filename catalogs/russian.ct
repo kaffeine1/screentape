@@ -1,0 +1,435 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+## version $VER: ScreenTape.catalog
+## language russian
+## codeset 2104
+;
+T_WHAT
+Что записывать
+; What to record
+;
+T_HOW
+Как записывать
+; How to record
+;
+T_SCREEN
+Весь экран
+; The whole screen
+;
+T_AREA
+Выделенная область
+; The area I drew
+;
+T_DRAW
+Выделить область _мышью...
+; _Draw an area with the mouse...
+;
+T_DRAWER
+Сохранить в
+; Save in
+;
+T_CHOOSE_DRAWER
+Куда сохранять записи
+; Where to save the recordings
+;
+T_NAME
+Имя
+; Name
+;
+T_QUALITY
+Плавность
+; Motion
+;
+T_LENGTH
+Длительность
+; Length
+;
+T_LIGHT
+Низкая (10 кадров в секунду)
+; Light (10 frames a second)
+;
+T_SMOOTH
+Хорошая (20 кадров в секунду)
+; Smooth (20 frames a second)
+;
+T_BEST
+Наилучшая (25 кадров в секунду)
+; Best (25 frames a second)
+;
+T_UNTIL_STOP
+До остановки (не более 1 часа)
+; Until I stop it (1 hour at most)
+;
+T_10_SEC
+10 секунд
+; 10 seconds
+;
+T_30_SEC
+30 секунд
+; 30 seconds
+;
+T_1_MIN
+1 минута
+; 1 minute
+;
+T_5_MIN
+5 минут
+; 5 minutes
+;
+T_30_MIN
+30 минут
+; 30 minutes
+;
+T_RECORD
+_Записать
+; _Record
+;
+T_STOP
+_Остановить
+; _Stop
+;
+T_CHOOSE
+\33bЧто вы хотите записать?\33n\nВыберите в списке или выделите область мышью.
+; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE
+\33bВыбранного объекта больше нет.\33n\nВыберите снова в списке.
+; \33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+T_DRAG
+Растяните рамку от угла к углу. Esc или правая кнопка: отмена.
+; Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY
+\33bМожно записывать.\33n Окно пока скроется.\nОстановка: \33bCtrl Alt R\33n.\nЗабыли клавиши? Запустите ScreenTape снова.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING
+\33bИдёт запись.\33n\nЧтобы закончить, нажмите «Остановить» или Ctrl Alt R.
+; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING
+\33bСохранение файла...\33n
+; \33bFinishing the file...\33n
+;
+T_SAVED
+Запись сохранена: %s
+; Recording saved: %s
+;
+T_FACTS
+%ld с, кадров: %ld, 
+; %ld s, %ld frames, 
+;
+T_WITH_SOUND
+со звуком. 
+; with sound. 
+;
+T_NO_SOUND
+без звука. 
+; no sound. 
+;
+T_NOTHING_LOST
+Ничего не потеряно.
+; Nothing was lost.
+;
+T_LOST
+Потеряно кадров: %ld, фрагментов звука: %ld. Диск слишком медленный: уменьшите область или число кадров в секунду.
+; Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW
+Всего около %ld кадр/с: чем меньше окно или область, тем плавнее видео.
+; Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+T_FAILED
+Запись не удалась.
+; The recording did not work.
+;
+T_CUT_SHORT
+\33bЗапись сохранена, но закончилась раньше времени: %s\33n
+; \33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER
+Сначала закройте окно выбора ящика.
+; Close the window for the drawer first.
+;
+T_NO_ENGINE
+Не найдена программа screentape-rec.\nОна должна быть в одном ящике со ScreenTape или в C:.
+; The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER
+Этого ящика нет, и создать его не удалось:\n%s
+; This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME
+Это имя использовать нельзя:\n%s
+; This name cannot be used:\n%s
+;
+T_WINDOW_GONE
+Этого окна больше нет.
+; That window is not there any more.
+;
+T_NO_START
+Не хватает памяти, чтобы начать.
+; Not enough memory to start.
+;
+T_EXISTS
+%s\nуже существует. Заменить?
+; %s\nexists already. Replace it?
+;
+T_EXISTS_BUTTONS
+_Заменить|*_Отмена
+; _Replace|*_Cancel
+;
+T_QUIT_NOW
+Идёт запись.\nОстановить её и выйти?
+; A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS
+Остановить и _выйти|*_Отмена
+; _Stop and quit|*_Cancel
+;
+T_MENU_PROJECT
+Проект
+; Project
+;
+T_MENU_ABOUT
+О программе...
+; About...
+;
+T_MENU_ABOUT_MUI
+О MUI...
+; About MUI...
+;
+T_MENU_QUIT
+Выход
+; Quit
+;
+T_MENU_SETTINGS
+Настройки
+; Settings
+;
+T_MENU_MUI
+MUI...
+; MUI...
+;
+T_ABOUT
+\33bScreenTape %s\33n\n\nЗаписывает окно, область или весь экран\nи звук, который идёт через AHI.\n\n(C) 2026 Michele Dipace\nСвободная программа, GNU GPL 3 или новее,\nбез каких-либо гарантий.
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+T_DESCRIPTION
+Записывает окно и звук AHI
+; Records a window and AHI sound
+;
+T_SCREEN_NAME
+Ekran
+; Screen
+;
+T_AREA_NAME
+Oblast
+; Area
+;
+T_NO_MUI
+Для ScreenTape нужен MUI 3.8 или новее.\nСам screentape-rec работает и без него, из Shell.
+; ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+T_VIDEO
+Видео MP4
+; MP4 video
+;
+T_VIDEO_HINT
+создать сразу после записи
+; make it right after the recording
+;
+T_MENU_VIDEO
+Создать видео из записи...
+; Make a video from a recording...
+;
+T_CHOOSE_RECORDING
+Выберите запись
+; Which recording?
+;
+T_MAKING
+%ld%%%%
+; %ld%%%%
+;
+T_MAKING_SEC
+%ld%%%%, осталось %ld с
+; %ld%%%%, %ld s left
+;
+T_MAKING_MIN
+%ld%%%%, осталось %ld мин
+; %ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING
+Остановка...
+; Stopping...
+;
+T_VIDEO_READY
+\33bВидео готово: %s\33n
+; \33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED
+\33bНе удалось создать видео.\33n
+; \33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED
+\33bСоздание видео остановлено.\33n\nСама запись осталась: видео можно создать позже через меню «Проект».
+; \33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER
+Не найдена программа screentape-mp4: она должна быть в одном ящике со ScreenTape или в C:.
+; The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO
+Видео ещё не готово.\nОстановить его создание и выйти?\nСама запись останется.
+; The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE
+\33bСоздание видео: %s\33n
+; \33bMaking the video: %s\33n
+;
+T_BESIDE
+Сохранено в %s
+; It is in %s
+;
+T_KEYS
+сипдв
+; inmlv
+;
+T_HELP_DRAW
+Это окно скроется. Растяните рамку от угла\nк углу; Esc: отмена.
+; Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER
+Сюда попадут запись и видео.\nЕсли ящика нет, он будет создан.
+; The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY
+Чем больше кадров, тем плавнее, но нужны\nболее быстрый диск и больше места.
+; More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO
+Запись останется в любом случае. Без галочки видео\nможно создать позже через меню «Проект».
+; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP
+Останавливает запись или создание видео.\nCtrl Alt R тоже останавливает запись.
+; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+M_NO_CGX
+Нужна cybergraphics.library 40 или новее.
+; needs cybergraphics.library 40
+;
+M_NO_SCREEN
+Нет публичного экрана с таким именем.
+; no public screen with that name
+;
+M_NO_RTG
+Это не экран видеокарты (RTG).
+; this is not an RTG screen
+;
+M_FEW_COLOURS
+На экране должно быть больше 256 цветов.
+; needs a screen with more than 256 colours
+;
+M_NO_WINDOW
+На экране нет окна с таким заголовком.
+; no window with that title on the screen
+;
+M_NO_AREA
+Эта область не помещается на экране.
+; that area is not on the screen
+;
+M_NO_FAST
+Не хватает памяти Fast.
+; not enough fast memory
+;
+M_NO_MEMORY
+Не хватает памяти.
+; not enough memory
+;
+M_RUNNING
+Программа screentape-rec уже запущена.
+; screentape-rec is running already
+;
+M_OTHER_RUNS
+Другой screentape-rec уже ведёт запись.
+; another screentape-rec is recording
+;
+M_BAD_KEY
+Недопустимая клавиша в HOTKEY, попробуйте, например, "ctrl alt r".
+; HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN
+После прошлой записи ahi.device был загружен заново: перезагрузите Amiga.
+; ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER
+Не удалось открыть timer.device.
+; cannot open timer.device
+;
+M_NO_AHI
+Не удалось открыть ahi.device 4. Установлен ли AHI?
+; cannot open ahi.device 4
+;
+M_CLOSED
+Окно было закрыто.
+; the window has been closed
+;
+M_LAST_BLOCKS
+Какая-то программа ещё выводит звук: самый конец звука потерян.
+; a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE
+Запись на этом обрывается, но всё, что есть в файле, можно использовать.
+; the recording stops there, what is in the file can be used
+;
+M_PATCHED
+Другая программа тоже изменила ahi.device: в памяти остаётся маленький неактивный патч.
+; ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH
+Укажите WINDOW или область, но не то и другое вместе.
+; use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS
+Не удалось прочитать или записать файл.
+; cannot read or write
+;
+M_NOT_RECORDING
+Это не запись ScreenTape.
+; this is not a recording of ScreenTape
+;
+M_NEWER
+Для этой записи нужна более новая версия ScreenTape.
+; this recording needs a newer version of ScreenTape
+;
+M_DAMAGED
+Запись повреждена.
+; the recording is damaged
+;
+M_NO_PICTURES
+В записи нет ни одного кадра.
+; there are no pictures in the recording
+;
+M_STOPPED
+Остановлено, видео не создано.
+; stopped, no video has been made
+;
+M_TOO_LARGE_FILE
+Видео получилось бы больше 2 ГБ.
+; the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE
+Кадры слишком большие для видео.
+; the pictures are too large for a video
+;
+M_SAME_NAME
+Имя видео должно отличаться от имени записи.
+; the video needs another name than the recording
+;
+M_NO_ENCODER
+Не удалось сжать изображение или звук.
+; the pictures or the sound cannot be encoded
+;

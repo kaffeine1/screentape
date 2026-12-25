@@ -6,12 +6,23 @@
 #include <string.h>
 #include "logic.h"
 
+/* As if a catalog had every text, with <> around it. */
+static const char *marked(enum Text id, const char *english)
+{
+    static char out[500];
+
+    (void)id;
+    snprintf(out, sizeof(out), "<%s>", english);
+    return out;
+}
+
 int main(int argc, char **argv)
 {
     char buf[1024];
     const char *what = argv[1];
 
-    language = atoi(argv[2]);
+    if (atoi(argv[2]))
+        translate = marked;
     if (!strcmp(what, "name"))
         title_to_name(buf, argv[3]);
     else if (!strcmp(what, "strip"))
@@ -58,11 +69,6 @@ int main(int argc, char **argv)
             || !read_result(&r, head, tail))
             return 1;
         snprintf(buf, sizeof(buf), "%u %u %u %u %u", r.seconds, r.frames, r.frames_lost, r.blocks, r.blocks_lost);
-    } else if (!strcmp(what, "texts")) {
-        int i;
-        for (i = 0; i < TEXTS; i++)
-            printf("%s%c", text((enum Text)i) ? text((enum Text)i) : "MISSING", 0);
-        return 0;
     } else
         return 2;
     fputs(buf, stdout);

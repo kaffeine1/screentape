@@ -1,0 +1,435 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+## version $VER: ScreenTape.catalog
+## language norsk
+## codeset 0
+;
+T_WHAT
+Hva som skal tas opp
+; What to record
+;
+T_HOW
+Hvordan det skal tas opp
+; How to record
+;
+T_SCREEN
+Hele skjermen
+; The whole screen
+;
+T_AREA
+Det tegnede området
+; The area I drew
+;
+T_DRAW
+_Tegn et område med musen...
+; _Draw an area with the mouse...
+;
+T_DRAWER
+Lagre i
+; Save in
+;
+T_CHOOSE_DRAWER
+Hvor opptakene skal lagres
+; Where to save the recordings
+;
+T_NAME
+Navn
+; Name
+;
+T_QUALITY
+Bevegelse
+; Motion
+;
+T_LENGTH
+Varighet
+; Length
+;
+T_LIGHT
+Enkel (10 bilder i sekundet)
+; Light (10 frames a second)
+;
+T_SMOOTH
+Jevn (20 bilder i sekundet)
+; Smooth (20 frames a second)
+;
+T_BEST
+Best (25 bilder i sekundet)
+; Best (25 frames a second)
+;
+T_UNTIL_STOP
+Til jeg stopper (høyst 1 time)
+; Until I stop it (1 hour at most)
+;
+T_10_SEC
+10 sekunder
+; 10 seconds
+;
+T_30_SEC
+30 sekunder
+; 30 seconds
+;
+T_1_MIN
+1 minutt
+; 1 minute
+;
+T_5_MIN
+5 minutter
+; 5 minutes
+;
+T_30_MIN
+30 minutter
+; 30 minutes
+;
+T_RECORD
+Ta _opp
+; _Record
+;
+T_STOP
+_Stopp
+; _Stop
+;
+T_CHOOSE
+\33bHva vil du ta opp?\33n\nVelg i listen, eller tegn et område med musen.
+; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE
+\33bDet du valgte, finnes ikke lenger.\33n\nVelg på nytt i listen.
+; \33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+T_DRAG
+Dra fra et hjørne til det motsatte. Esc eller høyre museknapp avbryter.
+; Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY
+\33bKlar.\33n Dette vinduet skjules så lenge.\nStopp med \33bCtrl Alt R\33n.\nGlemt tastene? Start ScreenTape på nytt.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING
+\33bTar opp.\33n\nTrykk på Stopp eller Ctrl Alt R for å stoppe.
+; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING
+\33bGjør ferdig filen...\33n
+; \33bFinishing the file...\33n
+;
+T_SAVED
+Opptaket er lagret: %s
+; Recording saved: %s
+;
+T_FACTS
+%ld s, %ld bilder, 
+; %ld s, %ld frames, 
+;
+T_WITH_SOUND
+med lyd. 
+; with sound. 
+;
+T_NO_SOUND
+uten lyd. 
+; no sound. 
+;
+T_NOTHING_LOST
+Ingenting gikk tapt.
+; Nothing was lost.
+;
+T_LOST
+Tapte bilder: %ld, tapte lydbiter: %ld. Disken er for treg: prøv et mindre område eller færre bilder i sekundet.
+; Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW
+Bilder i sekundet: bare rundt %ld. Et mindre vindu eller område gir en jevnere video.
+; Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+T_FAILED
+Opptaket mislyktes.
+; The recording did not work.
+;
+T_CUT_SHORT
+\33bLagret, men avbrutt før tiden: %s\33n
+; \33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER
+Lukk først vinduet der du velger skuff.
+; Close the window for the drawer first.
+;
+T_NO_ENGINE
+Programmet screentape-rec mangler.\nDet må ligge i samme skuff som ScreenTape, eller i C:.
+; The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER
+Skuffen finnes ikke og kan ikke opprettes:\n%s
+; This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME
+Dette navnet kan ikke brukes:\n%s
+; This name cannot be used:\n%s
+;
+T_WINDOW_GONE
+Vinduet finnes ikke lenger.
+; That window is not there any more.
+;
+T_NO_START
+Det er ikke nok minne til å starte.
+; Not enough memory to start.
+;
+T_EXISTS
+%s\nfinnes allerede. Vil du erstatte filen?
+; %s\nexists already. Replace it?
+;
+T_EXISTS_BUTTONS
+_Erstatt|*_Avbryt
+; _Replace|*_Cancel
+;
+T_QUIT_NOW
+Et opptak pågår.\nVil du stoppe det og avslutte?
+; A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS
+_Stopp og avslutt|*_Avbryt
+; _Stop and quit|*_Cancel
+;
+T_MENU_PROJECT
+Prosjekt
+; Project
+;
+T_MENU_ABOUT
+Om...
+; About...
+;
+T_MENU_ABOUT_MUI
+Om MUI...
+; About MUI...
+;
+T_MENU_QUIT
+Avslutt
+; Quit
+;
+T_MENU_SETTINGS
+Innstillinger
+; Settings
+;
+T_MENU_MUI
+MUI...
+; MUI...
+;
+T_ABOUT
+\33bScreenTape %s\33n\n\nTar opp et vindu, et område eller skjermen,\nog lyden som sendes til AHI.\n\n(C) 2026 Michele Dipace\nFri programvare, GNU GPL 3 eller nyere,\nuten noen garanti.
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+T_DESCRIPTION
+Tar opp et vindu og lyden fra AHI
+; Records a window and AHI sound
+;
+T_SCREEN_NAME
+Skjerm
+; Screen
+;
+T_AREA_NAME
+Omraade
+; Area
+;
+T_NO_MUI
+ScreenTape krever MUI 3.8 eller nyere.\nscreentape-rec virker også uten MUI, fra Shell.
+; ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+T_VIDEO
+MP4-video
+; MP4 video
+;
+T_VIDEO_HINT
+lag den rett etter opptaket
+; make it right after the recording
+;
+T_MENU_VIDEO
+Lag en video av et opptak...
+; Make a video from a recording...
+;
+T_CHOOSE_RECORDING
+Hvilket opptak?
+; Which recording?
+;
+T_MAKING
+%ld %%%%
+; %ld%%%%
+;
+T_MAKING_SEC
+%ld %%%%, %ld s igjen
+; %ld%%%%, %ld s left
+;
+T_MAKING_MIN
+%ld %%%%, %ld min igjen
+; %ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING
+Stopper...
+; Stopping...
+;
+T_VIDEO_READY
+\33bVideoen er klar: %s\33n
+; \33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED
+\33bVideoen kunne ikke lages.\33n
+; \33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED
+\33bVideoen ble stoppet.\33n\nOpptaket er der fortsatt: du kan lage videoen senere fra menyen Prosjekt.
+; \33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER
+Programmet screentape-mp4 mangler: det må ligge i samme skuff som ScreenTape, eller i C:.
+; The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO
+Videoen er ikke ferdig.\nVil du stoppe den og avslutte?\nOpptaket beholdes.
+; The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE
+\33bLager videoen: %s\33n
+; \33bMaking the video: %s\33n
+;
+T_BESIDE
+Videoen ligger i %s
+; It is in %s
+;
+T_KEYS
+lnbvm
+; inmlv
+;
+T_HELP_DRAW
+Skjuler dette vinduet. Dra fra et hjørne\ntil det motsatte; Esc avbryter.
+; Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER
+Her lagres opptaket og videoen.\nSkuffen opprettes hvis den ikke finnes.
+; The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY
+Flere bilder gir jevnere bevegelse, men krever\nen raskere disk og mer plass.
+; More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO
+Opptaket beholdes alltid. Uten hake kan du\nlage videoen senere fra menyen Prosjekt.
+; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP
+Stopper opptaket eller videoen.\nCtrl Alt R stopper også opptaket.
+; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+M_NO_CGX
+Krever cybergraphics.library 40 eller nyere.
+; needs cybergraphics.library 40
+;
+M_NO_SCREEN
+Det finnes ingen offentlig skjerm med det navnet.
+; no public screen with that name
+;
+M_NO_RTG
+Dette er ikke en RTG-skjerm.
+; this is not an RTG screen
+;
+M_FEW_COLOURS
+Krever en skjerm med flere enn 256 farger.
+; needs a screen with more than 256 colours
+;
+M_NO_WINDOW
+Vinduet finnes ikke lenger, eller har byttet tittel.
+; no window with that title on the screen
+;
+M_NO_AREA
+Området ligger ikke på skjermen.
+; that area is not on the screen
+;
+M_NO_FAST
+Det er ikke nok Fast RAM.
+; not enough fast memory
+;
+M_NO_MEMORY
+Det er ikke nok minne.
+; not enough memory
+;
+M_RUNNING
+screentape-rec kjører allerede.
+; screentape-rec is running already
+;
+M_OTHER_RUNS
+Et annet opptak pågår allerede.
+; another screentape-rec is recording
+;
+M_BAD_KEY
+HOTKEY er ikke en gyldig hurtigtast: prøv for eksempel "ctrl alt r".
+; HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN
+ahi.device er lastet på nytt siden forrige opptak: start Amigaen på nytt.
+; ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER
+Kan ikke åpne timer.device.
+; cannot open timer.device
+;
+M_NO_AHI
+Kan ikke åpne ahi.device 4: er AHI installert?
+; cannot open ahi.device 4
+;
+M_CLOSED
+Opptaket sluttet fordi vinduet ble lukket.
+; the window has been closed
+;
+M_LAST_BLOCKS
+Et program sender fortsatt lyd: slutten av lyden mangler.
+; a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE
+Opptaket stopper der, men det som er i filen, kan brukes.
+; the recording stops there, what is in the file can be used
+;
+M_PATCHED
+Et annet program har også endret ahi.device: en liten inaktiv del blir liggende i minnet til Amigaen startes på nytt.
+; ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH
+Angi enten WINDOW eller et område, ikke begge deler.
+; use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS
+Kan ikke lese eller skrive en fil.
+; cannot read or write
+;
+M_NOT_RECORDING
+Filen er ikke et opptak fra ScreenTape.
+; this is not a recording of ScreenTape
+;
+M_NEWER
+Opptaket krever en nyere versjon av ScreenTape.
+; this recording needs a newer version of ScreenTape
+;
+M_DAMAGED
+Opptaket er skadet.
+; the recording is damaged
+;
+M_NO_PICTURES
+Det er ingen bilder i opptaket.
+; there are no pictures in the recording
+;
+M_STOPPED
+Stoppet, det er ikke laget noen video.
+; stopped, no video has been made
+;
+M_TOO_LARGE_FILE
+Videoen ville blitt større enn 2 GB.
+; the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE
+Bildene er for store til en video.
+; the pictures are too large for a video
+;
+M_SAME_NAME
+Videoen må ha et annet navn enn opptaket.
+; the video needs another name than the recording
+;
+M_NO_ENCODER
+Bildene eller lyden kan ikke kodes.
+; the pictures or the sound cannot be encoded
+;

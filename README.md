@@ -106,6 +106,9 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - `amiga/src/`: il registratore
 - `amiga/gui/`: la finestra MUI, che avvia il registratore
 - `mp4/`: il video MP4 sull'Amiga; contiene due librerie di altri, vedi [mp4/README.md](mp4/README.md)
+- `catalogs/`: i testi della finestra nelle varie lingue. Per aggiungerne una si copia un `.ct`, si
+  traduce e si lancia `make catalogs`, che dice cosa non va. Sull'Amiga, dopo aver cambiato un
+  catalogo, `Avail FLUSH` fa rileggere il file
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `dist/`: guida AmigaGuide, icone e archivio
 - `mac/`: l'app per il Mac, in Swift

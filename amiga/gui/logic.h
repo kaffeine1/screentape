@@ -6,26 +6,13 @@
 
 #include <stdint.h>
 
-enum { ENGLISH, ITALIAN, LANGUAGES };
+/* Every text has a number; made from catalogs/ScreenTape.cd. Those from FIRST_MESSAGE on are what
+ * our other programs say. */
+#include "texts.h"
 
-enum Text {
-    T_WHAT, T_HOW, T_SCREEN, T_AREA, T_DRAW, T_DRAWER, T_CHOOSE_DRAWER, T_NAME, T_QUALITY, T_LENGTH,
-    T_LIGHT, T_SMOOTH, T_BEST,
-    T_UNTIL_STOP, T_10_SEC, T_30_SEC, T_1_MIN, T_5_MIN, T_30_MIN,
-    T_RECORD, T_STOP, T_CHOOSE, T_GONE, T_DRAG, T_READY, T_RECORDING, T_STOPPING,
-    T_SAVED, T_FACTS, T_WITH_SOUND, T_NO_SOUND, T_NOTHING_LOST, T_LOST, T_SLOW,
-    T_FAILED, T_CUT_SHORT, T_CLOSE_REQUESTER, T_NO_ENGINE, T_NO_DRAWER, T_NO_NAME, T_WINDOW_GONE, T_NO_START,
-    T_EXISTS, T_EXISTS_BUTTONS, T_QUIT_NOW, T_QUIT_BUTTONS,
-    T_MENU_PROJECT, T_MENU_ABOUT, T_MENU_ABOUT_MUI, T_MENU_QUIT,
-    T_MENU_SETTINGS, T_MENU_MUI, T_ABOUT, T_DESCRIPTION, T_SCREEN_NAME, T_AREA_NAME, T_NO_MUI,
-    T_VIDEO, T_VIDEO_HINT, T_MENU_VIDEO, T_CHOOSE_RECORDING, T_MAKING, T_MAKING_SEC, T_MAKING_MIN,
-    T_VIDEO_STOPPING, T_VIDEO_READY, T_VIDEO_FAILED, T_VIDEO_STOPPED, T_NO_VIDEO_MAKER, T_QUIT_VIDEO,
-    T_MAKING_TITLE, T_BESIDE, T_KEYS,
-    T_HELP_DRAW, T_HELP_DRAWER, T_HELP_QUALITY, T_HELP_VIDEO, T_HELP_STOP,
-    TEXTS
-};
-
-extern int language;
+/* Gives the text in the user's language, or the English one. NULL: English. */
+extern const char *(*translate)(enum Text id, const char *english);
+const char *text_in_english(enum Text id);
 const char *text(enum Text id);
 
 #define NAME_MAX_LEN 20         /* with -01.dat it fits into the 30 of old filesystems */

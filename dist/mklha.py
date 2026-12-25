@@ -6,6 +6,7 @@ DATA (gg.mm.aaaa) vale per tutti i file, cosi' lo stesso codice da' lo stesso ar
 import os
 import struct
 import sys
+import unicodedata
 
 
 def crc16(data):
@@ -19,7 +20,7 @@ def crc16(data):
 
 def member(name, data, stamp):
     """Intestazione di livello 0, come LhA per Amiga: attributi 0 = ----rwed."""
-    name = name.encode('ascii')
+    name = unicodedata.normalize('NFC', name).encode('latin-1')       # Catalogs/français
     body = b'-lh0-' + struct.pack('<IIIBBB', len(data), len(data), stamp, 0, 0, len(name))
     body += name + struct.pack('<H', crc16(data))
     return bytes([len(body), sum(body) & 255]) + body + data

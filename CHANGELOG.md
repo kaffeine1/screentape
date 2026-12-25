@@ -2,6 +2,13 @@
 
 ## Non rilasciato
 
+Lingue (0.11):
+
+- La finestra parla la lingua scelta nelle preferenze Locale: italiano, tedesco, francese, spagnolo,
+  portoghese, portoghese del Brasile, olandese, svedese, danese, norvegese, polacco e russo, oltre
+  all'inglese. Sono cataloghi di locale.library nella cartella `Catalogs`, accanto al programma.
+- Una lingua si aggiunge con un file in `catalogs/`; `make catalogs` controlla che sia completa.
+
 Finestra rifatta (0.10):
 
 - Tre parti dall'alto in basso: cosa registrare, come registrare, cosa succede adesso. Corretti il

@@ -90,7 +90,8 @@ terminare il programma senza pulizia.
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
 | `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
 | `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
-| `amiga/gui/text.c`, `messages.inc` | Testi in inglese e italiano |
+| `amiga/gui/text.c` | I testi: inglesi nel programma, o dal catalogo |
+| `catalogs/ScreenTape.cd`, `*.ct` | Tutti i testi inglesi, e una traduzione per lingua |
 
 - **Il registratore resta un programma a parte.** `ScreenTape` lo carica e lo esegue con
   `RunCommand()` in un processo creato da lui: cosi' conosce il processo a cui mandare CTRL-C e
@@ -101,6 +102,13 @@ terminare il programma senza pulizia.
 - **L'avanzamento del video** passa da una porta pubblica, `SCREENTAPE.PROGRESS`, che contiene due
   numeri (`amiga/include/progress.h`). screentape-mp4 li scrive sotto `Forbid()` solo se la porta e' per
   lui; la finestra li legge una volta al secondo. Da solo, nella Shell, non trova la porta e stampa.
+- **Le lingue sono cataloghi di locale.library.** `dist/mkcat.py` fa da `ScreenTape.cd` i testi inglesi
+  per il C (`build/gui/texts.h`) e da ogni `.ct` un `Catalogs/<lingua>/ScreenTape.catalog`, dopo aver
+  controllato lunghezze, segnaposto, sequenze, caratteri e lettere dei tasti. Il numero di un testo e'
+  il suo posto nel `.cd`: per questo un catalogo vale solo per la versione di ScreenTape con cui e'
+  nato, altrimenti la finestra resta in inglese. Il programma cerca per nome il file nella cartella
+  `Catalogs` accanto a se': locale.library 47.31 dovrebbe farlo da sola, ma decide dai flag che
+  `Lock()` lascia nel processore, e sul Vampire non la trova.
 - **MUI registra una commodity con il titolo del programma.** Non puo' essere `screentape-rec`, o il
   registratore direbbe di essere gia' in funzione.
 - **L'area si disegna su una copia dello schermo**, in una finestra senza bordi grande come lo

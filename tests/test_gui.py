@@ -6,12 +6,15 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AMIGA = os.path.join(HERE, '..', 'amiga')
 GUI = os.path.join(AMIGA, 'gui')
+MKCAT = os.path.join(HERE, '..', 'dist', 'mkcat.py')
+CD = os.path.join(HERE, '..', 'catalogs', 'ScreenTape.cd')
 CC = shutil.which(os.environ.get('CC', 'cc'))
 
 SPECIAL = "#?()|~[]%'*"
@@ -71,13 +74,14 @@ class Gui(unittest.TestCase):
         cls.addClassCleanup(d.cleanup)
         cls.dir = d.name
         cls.exe = os.path.join(d.name, 'logic')
+        subprocess.run([sys.executable, MKCAT, 'header', CD, '9.9', os.path.join(d.name, 'texts.h')], check=True)
         subprocess.run([CC, '-O1', '-Wall', '-Wextra', '-Werror', '-fsanitize=address,undefined',
-                        '-I', GUI, '-I', os.path.join(HERE, '..', 'common'), '-o', cls.exe,
+                        '-I', GUI, '-I', d.name, '-I', os.path.join(HERE, '..', 'common'), '-o', cls.exe,
                         os.path.join(HERE, 'gui_logic.c'), os.path.join(GUI, 'logic.c'),
                         os.path.join(GUI, 'text.c')], check=True)
 
-    def call(self, what, *args, language=0, fails=False):
-        r = subprocess.run([self.exe, what, str(language), *map(str, args)], capture_output=True, text=True)
+    def call(self, what, *args, translated=0, fails=False):
+        r = subprocess.run([self.exe, what, str(translated), *map(str, args)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1 if fails else 0, r.stderr)
         return r.stdout
 
@@ -174,7 +178,7 @@ class Gui(unittest.TestCase):
         self.call('result', path, fails=True)
 
     def test_every_message_is_translated(self):
-        """Ogni frase che i programmi possono dire e' in messages.inc, o si salta di proposito."""
+        """Ogni frase che i programmi possono dire e' in ScreenTape.cd, o si salta di proposito."""
         found = set()
         for name in 'main.c', 'hotkey.c', 'video.c':
             with open(os.path.join(AMIGA, 'src', name)) as f:
@@ -191,14 +195,14 @@ class Gui(unittest.TestCase):
             line = f'screentape-mp4: {message}\n'
             with self.subTest(message=message):
                 self.assertEqual(self.call('report', 500, line), message)
-                self.assertNotEqual(self.call('report', 500, line, language=1), message)
+                self.assertEqual(self.call('report', 500, line, translated=1), f'<{message}>')
         for message in found:
             message = message.replace('\\"', '"')
             with self.subTest(message=message):
                 line = f'screentape-rec: {message}\n'
                 self.assertEqual(self.call('report', 500, line), '' if message.startswith('stopped') else message)
                 if not message.startswith('stopped'):
-                    self.assertNotEqual(self.call('report', 500, line, language=1), message)
+                    self.assertEqual(self.call('report', 500, line, translated=1), f'<{message}>')
 
     def test_report(self):
         good = ('screentape-rec: stopped\n164 frames 394x295 in 11 s, worst frame 345 ms\n'
@@ -213,34 +217,6 @@ class Gui(unittest.TestCase):
         self.assertEqual(self.call('short', f'Work:a.dat: disk is full\nscreentape-rec: {said[1]}\n'), 'yes')
         self.assertEqual(self.call('report', 500, ''), '')
         self.assertEqual(self.call('report', 500, 'RAM:a.mp4: 12 s, 23 pictures, with sound, 257 KB\n'), '')
-
-    def test_letters(self):
-        """In una lingua nessun comando ha la lettera di un altro, e ognuna sta nella sua scritta."""
-        with open(os.path.join(GUI, 'text.c'), encoding='utf-8') as f:
-            source = f.read()
-
-        def texts(name):
-            return re.search(r'\[%s\]\s*= \{ "(.*?)",\s*"(.*?)" \}' % name, source).groups()
-
-        for language in (0, 1):
-            letters = texts('T_KEYS')[language]
-            for letter, name in zip(letters, ('T_DRAWER', 'T_NAME', 'T_QUALITY', 'T_LENGTH', 'T_VIDEO'), strict=True):
-                self.assertIn(letter, texts(name)[language].lower())
-            for name in 'T_DRAW', 'T_RECORD', 'T_STOP':
-                letters += texts(name)[language].split('_')[1][0].lower()
-            self.assertEqual(len(set(letters)), 8, letters)
-
-    def test_texts(self):
-        both = [self.call('texts', language=n).split('\0')[:-1] for n in (0, 1)]
-        self.assertEqual(len(both[0]), len(both[1]))
-        for english, italian in zip(*both):
-            with self.subTest(english=english):
-                self.assertTrue(english and italian)
-                self.assertNotIn('MISSING', (english, italian))
-                self.assertEqual(re.findall(r'%\w+', english), re.findall(r'%\w+', italian))
-                self.assertEqual(english.count('|'), italian.count('|'))
-                self.assertEqual(english.count('\x1b'), italian.count('\x1b'))
-                italian.encode('latin-1')
 
 
 if __name__ == '__main__':

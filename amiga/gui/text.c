@@ -1,122 +1,18 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* All texts of the GUI, in the order of enum Text. This file is UTF-8; the Makefile has
- * it compiled to ISO 8859-1, which is what the Amiga shows. */
+/* The words of the window: English here, other languages in the catalogs, see catalogs/. */
+#define WITH_TEXTS
+#include <stddef.h>
 #include "logic.h"
 
-int language = ENGLISH;
+const char *(*translate)(enum Text id, const char *english_text);
 
-static const char *const texts[TEXTS][LANGUAGES] = {
-    [T_WHAT]           = { "What to record", "Cosa registrare" },
-    [T_HOW]            = { "How to record", "Come registrare" },
-    [T_SCREEN]         = { "The whole screen", "Tutto lo schermo" },
-    [T_AREA]           = { "The area I drew",
-                           "L'area disegnata" },
-    [T_DRAW]           = { "_Draw an area with the mouse...",
-                           "_Disegna un'area con il mouse..." },
-    [T_DRAWER]         = { "Save in", "Salva in" },
-    [T_CHOOSE_DRAWER]  = { "Where to save the recordings", "Dove salvare le riprese" },
-    [T_NAME]           = { "Name", "Nome" },
-    [T_QUALITY]        = { "Motion", "Movimento" },
-    [T_LENGTH]         = { "Length", "Durata" },
-    [T_LIGHT]          = { "Light (10 frames a second)", "Leggero (10 immagini al secondo)" },
-    [T_SMOOTH]         = { "Smooth (20 frames a second)", "Fluido (20 immagini al secondo)" },
-    [T_BEST]           = { "Best (25 frames a second)", "Massimo (25 immagini al secondo)" },
-    [T_UNTIL_STOP]     = { "Until I stop it (1 hour at most)", "Finché non fermo (massimo 1 ora)" },
-    [T_10_SEC]         = { "10 seconds", "10 secondi" },
-    [T_30_SEC]         = { "30 seconds", "30 secondi" },
-    [T_1_MIN]          = { "1 minute", "1 minuto" },
-    [T_5_MIN]          = { "5 minutes", "5 minuti" },
-    [T_30_MIN]         = { "30 minutes", "30 minuti" },
-    [T_RECORD]         = { "_Record", "_Registra" },
-    [T_STOP]           = { "_Stop", "_Ferma" },
-    [T_CHOOSE]         = { "\33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.",
-                           "\33bCosa vuoi registrare?\33n\nScegli nell'elenco, oppure disegna un'area con il mouse." },
-    [T_GONE]           = { "\33bWhat you chose is not there any more.\33n\nChoose again in the list.",
-                           "\33bQuello che avevi scelto non c'è più.\33n\nScegli di nuovo nell'elenco." },
-    [T_DRAG]           = { "Drag from one corner to the other. Esc or right button: go back.",
-                           "Trascina da un angolo all'altro. Esc o tasto destro: indietro." },
-    [T_READY]          = { "\33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.",
-                           "\33bPronto.\33n Durante la ripresa mi nascondo.\nPer fermare: \33bCtrl Alt R\33n.\nSe scordi il tasto, avvia di nuovo ScreenTape." },
-    [T_RECORDING]      = { "\33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.",
-                           "\33bSto registrando.\33n\nPer fermare premi Ferma, o Ctrl Alt R." },
-    [T_STOPPING]       = { "\33bFinishing the file...\33n",
-                           "\33bFinisco di scrivere il file...\33n" },
-    [T_SAVED]          = { "Recording saved: %s",
-                           "Ripresa salvata: %s" },
-    [T_FACTS]          = { "%ld s, %ld frames, ", "%ld s, %ld immagini, " },
-    [T_WITH_SOUND]     = { "with sound. ", "con l'audio. " },
-    [T_NO_SOUND]       = { "no sound. ", "nessun suono. " },
-    [T_NOTHING_LOST]   = { "Nothing was lost.", "Non si è perso niente." },
-    [T_LOST]           = { "Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.",
-                           "Perse %ld immagini e %ld parti di audio. Il disco è troppo lento: prova un'area più piccola o meno movimento." },
-    [T_SLOW]           = { "Only about %ld frames a second: a smaller window or area gives a smoother video.",
-                           "Solo circa %ld immagini al secondo: con una finestra o un'area più piccola il video è più fluido." },
-    [T_FAILED]         = { "The recording did not work.", "La ripresa non è riuscita." },
-    [T_CUT_SHORT]      = { "\33bSaved, but it ended early: %s\33n", "\33bRipresa salvata, ma finita prima: %s\33n" },
-    [T_CLOSE_REQUESTER] = { "Close the window for the drawer first.", "Prima chiudi la finestra per scegliere la cartella." },
-    [T_NO_ENGINE]      = { "The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.",
-                           "Manca il programma screentape-rec.\nDeve stare nella stessa cartella di ScreenTape, o in C:." },
-    [T_NO_DRAWER]      = { "This drawer does not exist and cannot be made:\n%s",
-                           "Questa cartella non esiste e non si può creare:\n%s" },
-    [T_NO_NAME]        = { "This name cannot be used:\n%s", "Questo nome non si può usare:\n%s" },
-    [T_WINDOW_GONE]    = { "That window is not there any more.", "Quella finestra non c'è più." },
-    [T_NO_START]       = { "Not enough memory to start.", "Non c'è abbastanza memoria per cominciare." },
-    [T_EXISTS]         = { "%s\nexists already. Replace it?", "%s\nesiste già. Lo sostituisco?" },
-    [T_EXISTS_BUTTONS] = { "_Replace|*_Cancel", "_Sostituisci|*_Annulla" },
-    [T_QUIT_NOW]       = { "A recording is running.\nStop it and quit?",
-                           "Una ripresa è in corso.\nLa fermo ed esco?" },
-    [T_QUIT_BUTTONS]   = { "_Stop and quit|*_Cancel", "_Ferma ed esci|*_Annulla" },
-    [T_MENU_PROJECT]   = { "Project", "Progetto" },
-    [T_MENU_ABOUT]     = { "About...", "Informazioni..." },
-    [T_MENU_ABOUT_MUI] = { "About MUI...", "Informazioni su MUI..." },
-    [T_MENU_QUIT]      = { "Quit", "Esci" },
-    [T_MENU_SETTINGS]  = { "Settings", "Impostazioni" },
-    [T_MENU_MUI]       = { "MUI...", "MUI..." },
-    [T_ABOUT]          = { "\33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.",
-                           "\33bScreenTape %s\33n\n\nRegistra una finestra, un'area o lo schermo,\ne l'audio mandato ad AHI.\n\n(C) 2026 Michele Dipace\nSoftware libero, GNU GPL 3 o successiva,\nsenza alcuna garanzia." },
-    [T_DESCRIPTION]    = { "Records a window and AHI sound", "Registra una finestra e l'audio di AHI" },
-    [T_SCREEN_NAME]    = { "Screen", "Schermo" },
-    [T_AREA_NAME]      = { "Area", "Area" },
-    [T_NO_MUI]         = { "ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.",
-                           "ScreenTape ha bisogno di MUI 3.8 o successivo.\nscreentape-rec funziona anche senza, dalla Shell." },
-    [T_VIDEO]          = { "MP4 video", "Video MP4" },
-    [T_VIDEO_HINT]     = { "make it right after the recording", "fallo subito dopo la ripresa" },
-    /* the letters for the drawer, name, motion, length and MP4 video; the others follow a _ */
-    [T_KEYS]           = { "inmlv",
-                           "snmuv" },
-    [T_MENU_VIDEO]     = { "Make a video from a recording...", "Fai il video di una ripresa..." },
-    [T_CHOOSE_RECORDING] = { "Which recording?", "Quale ripresa?" },
-    [T_MAKING_TITLE]   = { "\33bMaking the video: %s\33n",
-                           "\33bFaccio il video: %s\33n" },
-    /* MUI prints these with %, so a percent sign needs four */
-    [T_MAKING]         = { "%ld%%%%", "%ld%%%%" },
-    [T_MAKING_SEC]     = { "%ld%%%%, %ld s left", "%ld%%%%, mancano %ld s" },
-    [T_MAKING_MIN]     = { "%ld%%%%, %ld min left", "%ld%%%%, mancano %ld min" },
-    [T_VIDEO_STOPPING] = { "Stopping...", "Interrompo..." },
-    [T_VIDEO_READY]    = { "\33bVideo ready: %s\33n", "\33bVideo pronto: %s\33n" },
-    [T_BESIDE]         = { "It is in %s",
-                           "È in %s" },
-    [T_VIDEO_FAILED]   = { "\33bThe video could not be made.\33n", "\33bNon sono riuscito a fare il video.\33n" },
-    [T_VIDEO_STOPPED]  = { "\33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.",
-                           "\33bVideo interrotto.\33n\nLa ripresa è ancora lì: il video si può fare più tardi, dal menu Progetto." },
-    [T_NO_VIDEO_MAKER] = { "The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.",
-                           "Manca il programma screentape-mp4: deve stare nella stessa cartella di ScreenTape, o in C:." },
-    [T_QUIT_VIDEO]     = { "The video is not finished.\nStop it and quit?\nThe recording stays.",
-                           "Il video non è finito.\nLo interrompo ed esco?\nLa ripresa resta." },
-    [T_HELP_DRAW]      = { "Hides this window. Drag from one corner\nto the other; Esc goes back.",
-                           "Nasconde questa finestra. Trascina da un angolo\nall'altro; Esc torna indietro." },
-    [T_HELP_DRAWER]    = { "The recording and its video go here.\nThe drawer is made if it does not exist.",
-                           "Qui finiscono la ripresa e il suo video.\nSe la cartella non esiste viene creata." },
-    [T_HELP_QUALITY]   = { "More frames look smoother, but need\na faster disk and more space.",
-                           "Più immagini: più fluido, ma serve\nun disco più veloce e più spazio." },
-    [T_HELP_VIDEO]     = { "The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.",
-                           "La ripresa resta comunque. Senza il segno, il video\nsi può fare dopo, dal menu Progetto." },
-    [T_HELP_STOP]      = { "Ends the recording or the video.\nCtrl Alt R ends a recording too.",
-                           "Ferma la ripresa o il video.\nAnche Ctrl Alt R ferma la ripresa." },
-};
+const char *text_in_english(enum Text id)
+{
+    return english[id];
+}
 
 const char *text(enum Text id)
 {
-    return texts[id][language];
+    return translate ? translate(id, english[id]) : english[id];
 }

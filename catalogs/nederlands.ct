@@ -1,0 +1,435 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+## version $VER: ScreenTape.catalog
+## language nederlands
+## codeset 0
+;
+T_WHAT
+Wat je opneemt
+; What to record
+;
+T_HOW
+Hoe je opneemt
+; How to record
+;
+T_SCREEN
+Het hele scherm
+; The whole screen
+;
+T_AREA
+Het getekende gebied
+; The area I drew
+;
+T_DRAW
+_Teken een gebied met de muis...
+; _Draw an area with the mouse...
+;
+T_DRAWER
+Opslaan in
+; Save in
+;
+T_CHOOSE_DRAWER
+Lade voor de opnamen
+; Where to save the recordings
+;
+T_NAME
+Naam
+; Name
+;
+T_QUALITY
+Beweging
+; Motion
+;
+T_LENGTH
+Duur
+; Length
+;
+T_LIGHT
+Zuinig (10 beelden per seconde)
+; Light (10 frames a second)
+;
+T_SMOOTH
+Soepel (20 beelden per seconde)
+; Smooth (20 frames a second)
+;
+T_BEST
+Maximaal (25 beelden per seconde)
+; Best (25 frames a second)
+;
+T_UNTIL_STOP
+Tot ik stop (maximaal 1 uur)
+; Until I stop it (1 hour at most)
+;
+T_10_SEC
+10 seconden
+; 10 seconds
+;
+T_30_SEC
+30 seconden
+; 30 seconds
+;
+T_1_MIN
+1 minuut
+; 1 minute
+;
+T_5_MIN
+5 minuten
+; 5 minutes
+;
+T_30_MIN
+30 minuten
+; 30 minutes
+;
+T_RECORD
+_Opnemen
+; _Record
+;
+T_STOP
+_Stoppen
+; _Stop
+;
+T_CHOOSE
+\33bWat wil je opnemen?\33n\nKies het in de lijst of teken een gebied met de muis.
+; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE
+\33bWat je had gekozen, is er niet meer.\33n\nKies opnieuw in de lijst.
+; \33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+T_DRAG
+Sleep van de ene hoek naar de andere. Esc of rechtermuisknop: terug.
+; Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY
+\33bGereed.\33n Dit venster verdwijnt dan even.\nOm te stoppen: \33bCtrl Alt R\33n.\nToetsen vergeten? Start ScreenTape nog eens.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING
+\33bDe opname loopt.\33n\nKlaar? Druk op Stoppen of op Ctrl Alt R.
+; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING
+\33bHet bestand wordt afgerond...\33n
+; \33bFinishing the file...\33n
+;
+T_SAVED
+Opname opgeslagen: %s
+; Recording saved: %s
+;
+T_FACTS
+%ld s, %ld beelden, 
+; %ld s, %ld frames, 
+;
+T_WITH_SOUND
+met geluid. 
+; with sound. 
+;
+T_NO_SOUND
+zonder geluid. 
+; no sound. 
+;
+T_NOTHING_LOST
+Er is niets verloren gegaan.
+; Nothing was lost.
+;
+T_LOST
+Verloren beelden: %ld, verloren stukjes geluid: %ld. De schijf is te traag: probeer een kleiner gebied of minder beelden per seconde.
+; Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW
+Slechts ongeveer %ld beelden per seconde: met een kleiner venster of gebied wordt de video soepeler.
+; Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+T_FAILED
+De opname is niet gelukt.
+; The recording did not work.
+;
+T_CUT_SHORT
+\33bOpname opgeslagen, maar voortijdig gestopt: %s\33n
+; \33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER
+Sluit eerst het venster waarin je de lade kiest.
+; Close the window for the drawer first.
+;
+T_NO_ENGINE
+Het programma screentape-rec ontbreekt.\nHet moet in dezelfde lade staan als ScreenTape, of in C:.
+; The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER
+Deze lade bestaat niet en kan niet worden gemaakt:\n%s
+; This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME
+Deze naam kan niet worden gebruikt:\n%s
+; This name cannot be used:\n%s
+;
+T_WINDOW_GONE
+Dat venster is er niet meer.
+; That window is not there any more.
+;
+T_NO_START
+Te weinig geheugen om te starten.
+; Not enough memory to start.
+;
+T_EXISTS
+%s\nbestaat al. Vervangen?
+; %s\nexists already. Replace it?
+;
+T_EXISTS_BUTTONS
+_Vervangen|*_Annuleren
+; _Replace|*_Cancel
+;
+T_QUIT_NOW
+Er loopt nog een opname.\nStoppen en ScreenTape afsluiten?
+; A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS
+_Stoppen en afsluiten|*_Annuleren
+; _Stop and quit|*_Cancel
+;
+T_MENU_PROJECT
+Project
+; Project
+;
+T_MENU_ABOUT
+Over...
+; About...
+;
+T_MENU_ABOUT_MUI
+Over MUI...
+; About MUI...
+;
+T_MENU_QUIT
+Afsluiten
+; Quit
+;
+T_MENU_SETTINGS
+Instellingen
+; Settings
+;
+T_MENU_MUI
+MUI...
+; MUI...
+;
+T_ABOUT
+\33bScreenTape %s\33n\n\nNeemt een venster, een gebied of het scherm op,\nmet het geluid dat naar AHI gaat.\n\n(C) 2026 Michele Dipace\nVrije software, GNU GPL 3 of nieuwer,\nzonder enige garantie.
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+T_DESCRIPTION
+Neemt een venster en AHI-geluid op
+; Records a window and AHI sound
+;
+T_SCREEN_NAME
+Scherm
+; Screen
+;
+T_AREA_NAME
+Gebied
+; Area
+;
+T_NO_MUI
+ScreenTape heeft MUI 3.8 of nieuwer nodig.\nscreentape-rec zelf werkt ook zonder MUI, vanuit de Shell.
+; ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+T_VIDEO
+MP4-video
+; MP4 video
+;
+T_VIDEO_HINT
+meteen na de opname maken
+; make it right after the recording
+;
+T_MENU_VIDEO
+Video van een opname maken...
+; Make a video from a recording...
+;
+T_CHOOSE_RECORDING
+Welke opname?
+; Which recording?
+;
+T_MAKING
+%ld%%%%
+; %ld%%%%
+;
+T_MAKING_SEC
+%ld%%%%, nog %ld s
+; %ld%%%%, %ld s left
+;
+T_MAKING_MIN
+%ld%%%%, nog %ld min
+; %ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING
+Bezig met stoppen...
+; Stopping...
+;
+T_VIDEO_READY
+\33bVideo klaar: %s\33n
+; \33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED
+\33bDe video kon niet worden gemaakt.\33n
+; \33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED
+\33bVideo gestopt.\33n\nDe opname is er nog: via het menu Project kun je de video later maken.
+; \33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER
+Het programma screentape-mp4 ontbreekt: het moet in dezelfde lade staan als ScreenTape, of in C:.
+; The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO
+De video is nog niet klaar.\nStoppen en ScreenTape afsluiten?\nDe opname blijft bewaard.
+; The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE
+\33bVideo wordt gemaakt: %s\33n
+; \33bMaking the video: %s\33n
+;
+T_BESIDE
+Te vinden in %s
+; It is in %s
+;
+T_KEYS
+pnbdv
+; inmlv
+;
+T_HELP_DRAW
+Verbergt dit venster. Sleep van de ene hoek\nnaar de andere; met Esc ga je terug.
+; Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER
+Hier komen de opname en de video ervan.\nBestaat de lade niet, dan wordt die gemaakt.
+; The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY
+Meer beelden zien er soepeler uit, maar vragen\neen snellere schijf en meer ruimte.
+; More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO
+De opname blijft altijd bewaard. Zonder vinkje kun\nje de video later maken via het menu Project.
+; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP
+Stopt de opname of de video.\nEen opname stop je ook met Ctrl Alt R.
+; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+M_NO_CGX
+Hiervoor is cybergraphics.library 40 of nieuwer nodig.
+; needs cybergraphics.library 40
+;
+M_NO_SCREEN
+Er is geen openbaar scherm met die naam.
+; no public screen with that name
+;
+M_NO_RTG
+Dit scherm loopt niet via een grafische kaart (RTG).
+; this is not an RTG screen
+;
+M_FEW_COLOURS
+Het scherm moet meer dan 256 kleuren hebben.
+; needs a screen with more than 256 colours
+;
+M_NO_WINDOW
+Het venster is er niet meer of heeft een andere titel.
+; no window with that title on the screen
+;
+M_NO_AREA
+Dat gebied ligt niet op het scherm.
+; that area is not on the screen
+;
+M_NO_FAST
+Te weinig Fast-geheugen.
+; not enough fast memory
+;
+M_NO_MEMORY
+Te weinig geheugen.
+; not enough memory
+;
+M_RUNNING
+screentape-rec draait al.
+; screentape-rec is running already
+;
+M_OTHER_RUNS
+Er loopt al een andere opname.
+; another screentape-rec is recording
+;
+M_BAD_KEY
+Deze toetscombinatie is niet geldig. Probeer bijvoorbeeld "ctrl alt r".
+; HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN
+ahi.device is na de vorige opname opnieuw geladen: herstart de Amiga.
+; ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER
+timer.device kan niet worden geopend.
+; cannot open timer.device
+;
+M_NO_AHI
+ahi.device 4 kan niet worden geopend: is AHI geïnstalleerd?
+; cannot open ahi.device 4
+;
+M_CLOSED
+De opname is gestopt omdat het venster werd gesloten.
+; the window has been closed
+;
+M_LAST_BLOCKS
+Een programma speelde nog geluid af: het einde van het geluid kan ontbreken.
+; a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE
+De opname stopt daar, maar wat in het bestand staat, is bruikbaar.
+; the recording stops there, what is in the file can be used
+;
+M_PATCHED
+Ook een ander programma heeft ahi.device aangepast: een klein, inactief stukje blijft tot de herstart in het geheugen.
+; ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH
+Kies een venster of een gebied, niet allebei.
+; use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS
+Een bestand kan niet worden gelezen of geschreven.
+; cannot read or write
+;
+M_NOT_RECORDING
+Dit bestand is geen opname van ScreenTape.
+; this is not a recording of ScreenTape
+;
+M_NEWER
+Voor deze opname is een nieuwere versie van ScreenTape nodig.
+; this recording needs a newer version of ScreenTape
+;
+M_DAMAGED
+De opname is beschadigd.
+; the recording is damaged
+;
+M_NO_PICTURES
+Er staan geen beelden in de opname.
+; there are no pictures in the recording
+;
+M_STOPPED
+Gestopt, er is geen video gemaakt.
+; stopped, no video has been made
+;
+M_TOO_LARGE_FILE
+De video zou groter worden dan 2 GB.
+; the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE
+De beelden zijn te groot voor een video.
+; the pictures are too large for a video
+;
+M_SAME_NAME
+De video moet een andere naam hebben dan de opname.
+; the video needs another name than the recording
+;
+M_NO_ENCODER
+De beelden of het geluid kunnen niet worden gecomprimeerd.
+; the pictures or the sound cannot be encoded
+;

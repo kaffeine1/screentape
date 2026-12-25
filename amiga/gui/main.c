@@ -112,19 +112,53 @@ static BOOL exists(const char *file)
     return lock != 0;
 }
 
-static void choose_language(void)
-{
-    struct Library *LocaleBase = OpenLibrary((CONST_STRPTR)"locale.library", 38);
-    struct Locale *l;
+struct LocaleBase *LocaleBase;
+static struct Catalog *catalog;
 
-    if (!LocaleBase)
+static const char *from_catalog(enum Text id, const char *english)
+{
+    return (const char *)GetCatalogStr(catalog, id, (CONST_STRPTR)english);
+}
+
+/* Only a catalog of this version: another one can have other texts under the same numbers. */
+static struct Catalog *open_catalog(const char *name, CONST_STRPTR its_language)
+{
+    return OpenCatalog(NULL, (CONST_STRPTR)name, OC_Language, (ULONG)its_language, OC_BuiltInLanguage,
+                       (ULONG)"english", OC_Version, CATALOG_VERSION, TAG_DONE);
+}
+
+/* The first of the user's languages that has a catalog, else English. OpenCatalog() looks in
+ * LOCALE:Catalogs. It should look in the drawer Catalogs beside us too, but in locale.library
+ * 47.31 this depends on what Lock() leaves in the flags of the CPU: so we name the file. */
+static void open_language(void)
+{
+    char name[100];
+    struct Locale *l;
+    int i;
+
+    if (!(LocaleBase = (struct LocaleBase *)OpenLibrary((CONST_STRPTR)"locale.library", 38)))
         return;
-    if ((l = OpenLocale(NULL))) {
-        if (l->loc_LanguageName && !strncmp((const char *)l->loc_LanguageName, "italian", 7))
-            language = ITALIAN;
-        CloseLocale(l);
+    if (!(l = OpenLocale(NULL)))
+        return;
+    for (i = 0; i < 10 && !catalog && l->loc_PrefLanguages[i]; i++) {
+        if (!strcmp((const char *)l->loc_PrefLanguages[i], "english"))
+            break;
+        sprintf(name, "PROGDIR:Catalogs/%.40s/" TITLE ".catalog", l->loc_PrefLanguages[i]);
+        if (!(catalog = open_catalog(name, l->loc_PrefLanguages[i])))
+            catalog = open_catalog(TITLE ".catalog", l->loc_PrefLanguages[i]);
     }
-    CloseLibrary(LocaleBase);
+    CloseLocale(l);
+    if (catalog)
+        translate = from_catalog;
+}
+
+static void close_language(void)
+{
+    translate = NULL;
+    if (LocaleBase) {
+        CloseCatalog(catalog);
+        CloseLibrary((struct Library *)LocaleBase);
+    }
 }
 
 /* ---- the list ---- */
@@ -726,7 +760,7 @@ static Object *button(enum Text label)
 
 static BOOL build(void)
 {
-    const char *key = text(T_KEYS);     /* one letter for each choice */
+    const UBYTE *key = (const UBYTE *)text(T_KEYS);     /* one letter for each choice */
     static struct NewMenu menu[12];
     static const char *motions[4], *lengths[7];
     static char dir[PATH_SIZE];
@@ -1016,10 +1050,11 @@ int main(void)
     APTR old = me->pr_WindowPtr;
     int rc = RETURN_FAIL;
 
-    choose_language();
+    open_language();
     if (!(MUIMasterBase = OpenLibrary((CONST_STRPTR)MUIMASTER_NAME, MUI_MIN))) {
         struct EasyStruct es = { sizeof(es), 0, (STRPTR)TITLE, (STRPTR)text(T_NO_MUI), (STRPTR)"OK" };
         EasyRequestArgs(NULL, &es, NULL, NULL);
+        close_language();
         return rc;
     }
     me->pr_WindowPtr = (APTR)-1;        /* no "insert volume" while we look for free names */
@@ -1044,5 +1079,6 @@ int main(void)
     clock_close();
     me->pr_WindowPtr = old;
     CloseLibrary(MUIMasterBase);
+    close_language();
     return rc;
 }

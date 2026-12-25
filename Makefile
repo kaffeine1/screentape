@@ -17,7 +17,7 @@ CFLAGS ?= -O1 -noixemul -m68020 $(SAFE)
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.10
+VERSION := 0.11
 DATE    := 25.12.2026
 
 BUILD   := build
@@ -31,9 +31,9 @@ vpath %.s amiga/src
 # Prova della patch su un 68040 emulato: codice vero, exec.library imitata.
 M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio.o bts2.o ring.o)
 
-.PHONY: all check test clean amiga-tests dist app
+.PHONY: all check test clean amiga-tests dist app catalogs
 
-all: $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape
+all: $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape catalogs
 
 $(BUILD)/screentape-rec: $(OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(OBJS)
@@ -72,15 +72,29 @@ $(BUILD)/%.o: %.c $(HEADERS) Makefile
 
 $(BUILD)/main.o: WARN += -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"'
 
-# La finestra MUI. I testi sono scritti in UTF-8, l'Amiga usa ISO 8859-1.
+# I testi della finestra: l'inglese va nel programma, le altre lingue in cataloghi di locale.library.
+CD       := catalogs/ScreenTape.cd
+CT       := $(wildcard catalogs/*.ct)
+CATALOGS := $(BUILD)/Catalogs
+catalogs: $(CATALOGS)/.done
+$(CATALOGS)/.done: $(CD) $(CT) dist/mkcat.py Makefile
+	rm -rf $(CATALOGS)
+	$(PYTHON) dist/mkcat.py catalogs $(CD) $(VERSION) $(DATE) $(CATALOGS) $(CT)
+	touch $@
+
+$(BUILD)/gui/texts.h: $(CD) dist/mkcat.py Makefile
+	@mkdir -p $(BUILD)/gui
+	$(PYTHON) dist/mkcat.py header $(CD) $(VERSION) $@
+
+# La finestra MUI.
 GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o text.o) $(BUILD)/clock.o
 $(BUILD)/ScreenTape: $(GUI_OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui
 
-$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h amiga/gui/messages.inc amiga/include/progress.h $(HEADERS) Makefile
+$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h $(BUILD)/gui/texts.h amiga/include/progress.h $(HEADERS) Makefile
 	@mkdir -p $(BUILD)/gui
-	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign -finput-charset=UTF-8 -fexec-charset=ISO-8859-1 \
-	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Iamiga/gui -c -o $@ $<
+	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign \
+	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Iamiga/gui -I$(BUILD)/gui -c -o $@ $<
 
 # Gira per ogni riga di ogni fotogramma.
 $(BUILD)/bts2.o: CFLAGS := $(subst -O1,-O2,$(CFLAGS))
@@ -133,10 +147,12 @@ endif
 # Con il sorgente completo, come chiede la GPL. Fuori riprese, video e appunti privati; i test
 # che usano la ripresa in tests/samples si saltano da soli.
 PACK   := $(BUILD)/pack
-SOURCE := Makefile README.md CHANGELOG.md COPYING amiga common dist docs host mac mp4 tests
+SOURCE := Makefile README.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/ScreenTape-$(VERSION).lha
 	mkdir -p $(PACK)/ScreenTape/source
+	cp -R $(CATALOGS) $(PACK)/ScreenTape/Catalogs
+	rm $(PACK)/ScreenTape/Catalogs/.done
 	cp $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape COPYING $(PACK)/ScreenTape/
 	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' \
 	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \

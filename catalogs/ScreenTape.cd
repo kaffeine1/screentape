@@ -1,0 +1,351 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; Every text of the ScreenTape window, in English. For a new language copy one of the .ct files
+; and translate it; "make catalogs" checks it.
+; NAME (/shortest/longest), then the text in one line.
+;
+; Titles of the two parts of the window
+T_WHAT (//32)
+What to record
+;
+T_HOW (//32)
+How to record
+;
+; Lines in the list of what can be recorded
+T_SCREEN (//26)
+The whole screen
+;
+T_AREA (//26)
+The area I drew
+;
+; The letter after _ is the key of a button; all keys of the window must differ
+T_DRAW (//40)
+_Draw an area with the mouse...
+;
+; Labels before the choices, short
+T_DRAWER (//12)
+Save in
+;
+T_CHOOSE_DRAWER (//)
+Where to save the recordings
+;
+T_NAME (//12)
+Name
+;
+T_QUALITY (//12)
+Motion
+;
+T_LENGTH (//12)
+Length
+;
+; Choices for T_QUALITY
+T_LIGHT (//36)
+Light (10 frames a second)
+;
+T_SMOOTH (//36)
+Smooth (20 frames a second)
+;
+T_BEST (//36)
+Best (25 frames a second)
+;
+; Choices for T_LENGTH
+T_UNTIL_STOP (//36)
+Until I stop it (1 hour at most)
+;
+T_10_SEC (//)
+10 seconds
+;
+T_30_SEC (//)
+30 seconds
+;
+T_1_MIN (//)
+1 minute
+;
+T_5_MIN (//)
+5 minutes
+;
+T_30_MIN (//)
+30 minutes
+;
+; The two buttons at the bottom
+T_RECORD (//16)
+_Record
+;
+T_STOP (//12)
+_Stop
+;
+; Messages in the window: \33b is bold, \33n is normal, \n a new line. T_READY: each of its three lines at most 48 characters
+T_CHOOSE (//)
+\33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE (//)
+\33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+; On the screen while an area is drawn, in one line
+T_DRAG (//80)
+Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY (//)
+\33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING (//)
+\33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING (//)
+\33bFinishing the file...\33n
+;
+; %s is a file name
+T_SAVED (//)
+Recording saved: %s
+;
+; The next ones are put one after another: "12 s, 240 frames, with sound. Nothing was lost." Mind the space at the end
+T_FACTS (//)
+%ld s, %ld frames, 
+;
+T_WITH_SOUND (//)
+with sound. 
+;
+T_NO_SOUND (//)
+no sound. 
+;
+T_NOTHING_LOST (//)
+Nothing was lost.
+;
+T_LOST (//)
+Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW (//)
+Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+; Alone, or followed by a reason
+T_FAILED (//)
+The recording did not work.
+;
+T_CUT_SHORT (//)
+\33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER (//)
+Close the window for the drawer first.
+;
+T_NO_ENGINE (//)
+The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER (//)
+This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME (//)
+This name cannot be used:\n%s
+;
+T_WINDOW_GONE (//)
+That window is not there any more.
+;
+T_NO_START (//)
+Not enough memory to start.
+;
+T_EXISTS (//)
+%s\nexists already. Replace it?
+;
+; Buttons, separated by |. Keep the *
+T_EXISTS_BUTTONS (//)
+_Replace|*_Cancel
+;
+T_QUIT_NOW (//)
+A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS (//)
+_Stop and quit|*_Cancel
+;
+; The menu
+T_MENU_PROJECT (//)
+Project
+;
+T_MENU_ABOUT (//)
+About...
+;
+T_MENU_ABOUT_MUI (//)
+About MUI...
+;
+T_MENU_QUIT (//)
+Quit
+;
+T_MENU_SETTINGS (//)
+Settings
+;
+T_MENU_MUI (//)
+MUI...
+;
+; %s is the version
+T_ABOUT (//)
+\33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+; Shown by Exchange
+T_DESCRIPTION (//39)
+Records a window and AHI sound
+;
+; Beginnings of file names: only the letters A to Z
+T_SCREEN_NAME (//12)
+Screen
+;
+T_AREA_NAME (//12)
+Area
+;
+T_NO_MUI (//)
+ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+; Label and text of the check box
+T_VIDEO (//12)
+MP4 video
+;
+T_VIDEO_HINT (//36)
+make it right after the recording
+;
+T_MENU_VIDEO (//)
+Make a video from a recording...
+;
+; Title of a file requester
+T_CHOOSE_RECORDING (//)
+Which recording?
+;
+; In the bar. Keep the four %
+T_MAKING (//)
+%ld%%%%
+;
+T_MAKING_SEC (//28)
+%ld%%%%, %ld s left
+;
+T_MAKING_MIN (//28)
+%ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING (//26)
+Stopping...
+;
+T_VIDEO_READY (//)
+\33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED (//)
+\33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED (//)
+\33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER (//)
+The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO (//)
+The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE (//)
+\33bMaking the video: %s\33n
+;
+T_BESIDE (//)
+It is in %s
+;
+; The keys for T_DRAWER, T_NAME, T_QUALITY, T_LENGTH and T_VIDEO: five small letters, each one from its label, all different and different from those of T_DRAW, T_RECORD and T_STOP
+T_KEYS (/5/5)
+inmlv
+;
+; Help bubbles: lines of at most 52 characters
+T_HELP_DRAW (//)
+Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER (//)
+The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY (//)
+More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO (//)
+The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP (//)
+Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+; What the programs that record and make the video say. Their own words are always English.
+M_NO_CGX (//)
+needs cybergraphics.library 40
+;
+M_NO_SCREEN (//)
+no public screen with that name
+;
+M_NO_RTG (//)
+this is not an RTG screen
+;
+M_FEW_COLOURS (//)
+needs a screen with more than 256 colours
+;
+M_NO_WINDOW (//)
+no window with that title on the screen
+;
+M_NO_AREA (//)
+that area is not on the screen
+;
+M_NO_FAST (//)
+not enough fast memory
+;
+M_NO_MEMORY (//)
+not enough memory
+;
+M_RUNNING (//)
+screentape-rec is running already
+;
+M_OTHER_RUNS (//)
+another screentape-rec is recording
+;
+M_BAD_KEY (//)
+HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN (//)
+ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER (//)
+cannot open timer.device
+;
+M_NO_AHI (//)
+cannot open ahi.device 4
+;
+M_CLOSED (//)
+the window has been closed
+;
+M_LAST_BLOCKS (//)
+a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE (//)
+the recording stops there, what is in the file can be used
+;
+M_PATCHED (//)
+ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH (//)
+use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS (//)
+cannot read or write
+;
+M_NOT_RECORDING (//)
+this is not a recording of ScreenTape
+;
+M_NEWER (//)
+this recording needs a newer version of ScreenTape
+;
+M_DAMAGED (//)
+the recording is damaged
+;
+M_NO_PICTURES (//)
+there are no pictures in the recording
+;
+M_STOPPED (//)
+stopped, no video has been made
+;
+M_TOO_LARGE_FILE (//)
+the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE (//)
+the pictures are too large for a video
+;
+M_SAME_NAME (//)
+the video needs another name than the recording
+;
+M_NO_ENCODER (//)
+the pictures or the sound cannot be encoded
+;

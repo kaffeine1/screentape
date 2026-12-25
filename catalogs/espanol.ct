@@ -1,0 +1,435 @@
+; ScreenTape - Copyright (C) 2026 Michele Dipace
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+## version $VER: ScreenTape.catalog
+## language español
+## codeset 0
+;
+T_WHAT
+Qué grabar
+; What to record
+;
+T_HOW
+Cómo grabar
+; How to record
+;
+T_SCREEN
+Toda la pantalla
+; The whole screen
+;
+T_AREA
+El área dibujada
+; The area I drew
+;
+T_DRAW
+_Dibujar un área con el ratón...
+; _Draw an area with the mouse...
+;
+T_DRAWER
+Guardar en
+; Save in
+;
+T_CHOOSE_DRAWER
+Dónde guardar las grabaciones
+; Where to save the recordings
+;
+T_NAME
+Nombre
+; Name
+;
+T_QUALITY
+Movimiento
+; Motion
+;
+T_LENGTH
+Duración
+; Length
+;
+T_LIGHT
+Ligero (10 imágenes por segundo)
+; Light (10 frames a second)
+;
+T_SMOOTH
+Fluido (20 imágenes por segundo)
+; Smooth (20 frames a second)
+;
+T_BEST
+Máximo (25 imágenes por segundo)
+; Best (25 frames a second)
+;
+T_UNTIL_STOP
+Hasta que lo pare (máximo 1 hora)
+; Until I stop it (1 hour at most)
+;
+T_10_SEC
+10 segundos
+; 10 seconds
+;
+T_30_SEC
+30 segundos
+; 30 seconds
+;
+T_1_MIN
+1 minuto
+; 1 minute
+;
+T_5_MIN
+5 minutos
+; 5 minutes
+;
+T_30_MIN
+30 minutos
+; 30 minutes
+;
+T_RECORD
+_Grabar
+; _Record
+;
+T_STOP
+_Parar
+; _Stop
+;
+T_CHOOSE
+\33b¿Qué quieres grabar?\33n\nElige en la lista o dibuja un área con el ratón.
+; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
+;
+T_GONE
+\33bLo que habías elegido ya no está.\33n\nElige de nuevo en la lista.
+; \33bWhat you chose is not there any more.\33n\nChoose again in the list.
+;
+T_DRAG
+Arrastra de una esquina a otra. Esc o botón derecho: volver.
+; Drag from one corner to the other. Esc or right button: go back.
+;
+T_READY
+\33bListo.\33n Esta ventana se oculta al grabar.\nPara terminar: \33bCtrl Alt R\33n.\nSi olvidas las teclas, reabre ScreenTape.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+;
+T_RECORDING
+\33bGrabando.\33n\nPara terminar, pulsa Parar o Ctrl Alt R.
+; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+;
+T_STOPPING
+\33bFinalizando el archivo...\33n
+; \33bFinishing the file...\33n
+;
+T_SAVED
+Grabación guardada: %s
+; Recording saved: %s
+;
+T_FACTS
+%ld s, %ld imágenes, 
+; %ld s, %ld frames, 
+;
+T_WITH_SOUND
+con sonido. 
+; with sound. 
+;
+T_NO_SOUND
+sin sonido. 
+; no sound. 
+;
+T_NOTHING_LOST
+No se ha perdido nada.
+; Nothing was lost.
+;
+T_LOST
+Pérdidas: %ld imágenes y %ld fragmentos de sonido. El disco es demasiado lento: prueba con un área más pequeña o un movimiento más ligero.
+; Lost: %ld frames and %ld pieces of sound. The disk is too slow: try a smaller area or less motion.
+;
+T_SLOW
+Solo unas %ld imágenes por segundo: con una ventana o un área más pequeña, el vídeo será más fluido.
+; Only about %ld frames a second: a smaller window or area gives a smoother video.
+;
+T_FAILED
+La grabación ha fallado.
+; The recording did not work.
+;
+T_CUT_SHORT
+\33bGrabación guardada, pero terminó antes de tiempo: %s\33n
+; \33bSaved, but it ended early: %s\33n
+;
+T_CLOSE_REQUESTER
+Cierra primero la ventana para elegir el cajón.
+; Close the window for the drawer first.
+;
+T_NO_ENGINE
+Falta el programa screentape-rec.\nDebe estar en el mismo cajón que ScreenTape, o en C:.
+; The program screentape-rec is missing.\nIt must be in the same drawer as ScreenTape, or in C:.
+;
+T_NO_DRAWER
+Este cajón no existe y no se puede crear:\n%s
+; This drawer does not exist and cannot be made:\n%s
+;
+T_NO_NAME
+Este nombre no se puede usar:\n%s
+; This name cannot be used:\n%s
+;
+T_WINDOW_GONE
+Esa ventana ya no está.
+; That window is not there any more.
+;
+T_NO_START
+No hay memoria suficiente para empezar.
+; Not enough memory to start.
+;
+T_EXISTS
+%s\nya existe. ¿Quieres reemplazarlo?
+; %s\nexists already. Replace it?
+;
+T_EXISTS_BUTTONS
+_Reemplazar|*_Cancelar
+; _Replace|*_Cancel
+;
+T_QUIT_NOW
+Hay una grabación en curso.\n¿Quieres pararla y salir?
+; A recording is running.\nStop it and quit?
+;
+T_QUIT_BUTTONS
+_Parar y salir|*_Cancelar
+; _Stop and quit|*_Cancel
+;
+T_MENU_PROJECT
+Proyecto
+; Project
+;
+T_MENU_ABOUT
+Acerca de...
+; About...
+;
+T_MENU_ABOUT_MUI
+Acerca de MUI...
+; About MUI...
+;
+T_MENU_QUIT
+Salir
+; Quit
+;
+T_MENU_SETTINGS
+Ajustes
+; Settings
+;
+T_MENU_MUI
+MUI...
+; MUI...
+;
+T_ABOUT
+\33bScreenTape %s\33n\n\nGraba una ventana, un área o la pantalla,\ny el sonido enviado a AHI.\n\n(C) 2026 Michele Dipace\nSoftware libre, GNU GPL 3 o posterior,\nsin ninguna garantía.
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+;
+T_DESCRIPTION
+Graba una ventana y el sonido de AHI
+; Records a window and AHI sound
+;
+T_SCREEN_NAME
+Pantalla
+; Screen
+;
+T_AREA_NAME
+Area
+; Area
+;
+T_NO_MUI
+ScreenTape necesita MUI 3.8 o posterior.\nscreentape-rec funciona también sin MUI, desde el Shell.
+; ScreenTape needs MUI 3.8 or later.\nscreentape-rec itself works without it, from the Shell.
+;
+T_VIDEO
+Vídeo MP4
+; MP4 video
+;
+T_VIDEO_HINT
+crearlo justo después de grabar
+; make it right after the recording
+;
+T_MENU_VIDEO
+Crear el vídeo de una grabación...
+; Make a video from a recording...
+;
+T_CHOOSE_RECORDING
+¿Qué grabación?
+; Which recording?
+;
+T_MAKING
+%ld%%%%
+; %ld%%%%
+;
+T_MAKING_SEC
+%ld%%%%, quedan %ld s
+; %ld%%%%, %ld s left
+;
+T_MAKING_MIN
+%ld%%%%, quedan %ld min
+; %ld%%%%, %ld min left
+;
+T_VIDEO_STOPPING
+Parando...
+; Stopping...
+;
+T_VIDEO_READY
+\33bVídeo listo: %s\33n
+; \33bVideo ready: %s\33n
+;
+T_VIDEO_FAILED
+\33bNo se ha podido crear el vídeo.\33n
+; \33bThe video could not be made.\33n
+;
+T_VIDEO_STOPPED
+\33bVídeo interrumpido.\33n\nLa grabación sigue ahí: el vídeo se puede crear más tarde desde el menú Proyecto.
+; \33bVideo stopped.\33n\nThe recording is still there: the Project menu can make the video later.
+;
+T_NO_VIDEO_MAKER
+Falta el programa screentape-mp4: debe estar en el mismo cajón que ScreenTape, o en C:.
+; The program screentape-mp4 is missing: it must be in the same drawer as ScreenTape, or in C:.
+;
+T_QUIT_VIDEO
+El vídeo no está terminado.\n¿Quieres pararlo y salir?\nLa grabación se conserva.
+; The video is not finished.\nStop it and quit?\nThe recording stays.
+;
+T_MAKING_TITLE
+\33bCreando el vídeo: %s\33n
+; \33bMaking the video: %s\33n
+;
+T_BESIDE
+El vídeo está en %s
+; It is in %s
+;
+T_KEYS
+enmuv
+; inmlv
+;
+T_HELP_DRAW
+Oculta esta ventana. Arrastra de una esquina a otra;\nEsc para volver.
+; Hides this window. Drag from one corner\nto the other; Esc goes back.
+;
+T_HELP_DRAWER
+Aquí van la grabación y su vídeo.\nSi el cajón no existe, se crea.
+; The recording and its video go here.\nThe drawer is made if it does not exist.
+;
+T_HELP_QUALITY
+Más imágenes: más fluido, pero hace falta\nun disco más rápido y más espacio.
+; More frames look smoother, but need\na faster disk and more space.
+;
+T_HELP_VIDEO
+La grabación siempre se conserva. Si no lo marcas,\nel vídeo se puede crear después en el menú Proyecto.
+; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
+;
+T_HELP_STOP
+Termina la grabación o el vídeo.\nCtrl Alt R también termina la grabación.
+; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+;
+M_NO_CGX
+Se necesita cybergraphics.library 40 o posterior.
+; needs cybergraphics.library 40
+;
+M_NO_SCREEN
+No hay ninguna pantalla pública con ese nombre.
+; no public screen with that name
+;
+M_NO_RTG
+Esa pantalla no es de una tarjeta gráfica.
+; this is not an RTG screen
+;
+M_FEW_COLOURS
+Se necesita una pantalla de más de 256 colores.
+; needs a screen with more than 256 colours
+;
+M_NO_WINDOW
+La ventana ya no está, o su título ha cambiado.
+; no window with that title on the screen
+;
+M_NO_AREA
+Esa área no está en la pantalla.
+; that area is not on the screen
+;
+M_NO_FAST
+No hay suficiente memoria Fast.
+; not enough fast memory
+;
+M_NO_MEMORY
+No hay suficiente memoria.
+; not enough memory
+;
+M_RUNNING
+Ya hay otra grabación en curso o en espera.
+; screentape-rec is running already
+;
+M_OTHER_RUNS
+Ya hay otra grabación en curso.
+; another screentape-rec is recording
+;
+M_BAD_KEY
+La combinación de teclas no es válida: prueba por ejemplo "ctrl alt r".
+; HOTKEY is not a valid key, try for example "ctrl alt r"
+;
+M_AHI_AGAIN
+ahi.device se ha vuelto a cargar después de la última grabación: reinicia el Amiga.
+; ahi.device was loaded again since the last run, restart the Amiga
+;
+M_NO_TIMER
+No se puede abrir timer.device.
+; cannot open timer.device
+;
+M_NO_AHI
+No se puede abrir ahi.device 4: ¿está instalado AHI?
+; cannot open ahi.device 4
+;
+M_CLOSED
+La grabación ha terminado porque se ha cerrado la ventana.
+; the window has been closed
+;
+M_LAST_BLOCKS
+Un programa seguía enviando sonido: puede faltar el final.
+; a program is still sending audio, the last blocks are lost
+;
+M_STOPS_THERE
+La grabación se corta ahí, pero lo que hay en el archivo se puede usar.
+; the recording stops there, what is in the file can be used
+;
+M_PATCHED
+Otro programa también ha modificado ahi.device: una pequeña parte inactiva queda en memoria hasta reiniciar.
+; ahi.device was patched by another program too: a small inactive patch stays
+;
+M_BOTH
+Elige una ventana o un área, no las dos cosas.
+; use either WINDOW or an area, not both
+;
+M_NO_FILE_ACCESS
+No se puede leer o escribir un archivo.
+; cannot read or write
+;
+M_NOT_RECORDING
+Este archivo no es una grabación de ScreenTape.
+; this is not a recording of ScreenTape
+;
+M_NEWER
+Esta grabación necesita una versión más nueva de ScreenTape.
+; this recording needs a newer version of ScreenTape
+;
+M_DAMAGED
+La grabación está dañada.
+; the recording is damaged
+;
+M_NO_PICTURES
+No hay ninguna imagen en la grabación.
+; there are no pictures in the recording
+;
+M_STOPPED
+Interrumpido: no se ha creado ningún vídeo.
+; stopped, no video has been made
+;
+M_TOO_LARGE_FILE
+El vídeo ocuparía más de 2 GB.
+; the video would be larger than 2 GB
+;
+M_TOO_LARGE_PICTURE
+Las imágenes son demasiado grandes para un vídeo.
+; the pictures are too large for a video
+;
+M_SAME_NAME
+El vídeo y la grabación deben tener nombres distintos.
+; the video needs another name than the recording
+;
+M_NO_ENCODER
+No se pueden comprimir las imágenes o el sonido.
+; the pictures or the sound cannot be encoded
+;

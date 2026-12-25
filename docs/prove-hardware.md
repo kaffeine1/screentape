@@ -211,3 +211,22 @@ finisce durante il video (il caso dell'audio e' corretto e letto nel codice, non
 
 **Non provato.** MUI 3.8, altri temi di MUI (con le cornici dei gruppi visibili), caratteri da 8
 pixel, uno schermo 640x480 vero.
+
+## Le lingue (0.11), 25.12.2026, stesso Vampire (locale.library 47.31)
+
+| Prova | Risultato |
+|---|---|
+| Italiano dalle preferenze Locale, dal pacchetto estratto con LhA e avviato con `WBRun` | Funziona |
+| Finestra in tedesco, francese, spagnolo, portoghese, portoghese del Brasile, olandese, svedese, danese, norvegese | Larga da 298 a 339 pixel, nessun testo tagliato |
+| In tedesco: area disegnata, ripresa, video | Testi e tasti giusti |
+| Polacco e russo | I codici sono giusti; le lettere no, perche' li' manca un font con quelle lettere |
+| Catalogo cambiato con il programma gia' usato | Resta il vecchio in memoria fino a `Avail FLUSH`; una versione diversa invece viene riletta |
+
+Le lingue diverse dall'italiano si sono viste con una versione di prova che prende la lingua da una
+variabile: le preferenze Locale di quell'Amiga non sono state toccate.
+
+Durante queste prove l'Amiga si e' bloccata due volte, senza guru, entro un secondo da una richiesta
+`amiga_screenshot(window=...)` di Amigent 1.9.0. Con le foto a schermo intero, tutti gli avvii e le
+riprese successivi sono andati bene. La causa e' sospettata li', non dimostrata.
+
+**Non provato.** La lettura di un madrelingua; polacco e russo con i loro font e la loro tastiera.
