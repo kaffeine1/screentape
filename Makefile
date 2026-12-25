@@ -17,7 +17,7 @@ CFLAGS ?= -O1 -noixemul -m68020 $(SAFE)
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.9
+VERSION := 0.10
 DATE    := 25.12.2026
 
 BUILD   := build

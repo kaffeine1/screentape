@@ -37,15 +37,15 @@ extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
 
 enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN,
-       ID_DRAW, ID_SHOWN, ID_VIDEO };
+       ID_DRAW, ID_SHOWN, ID_VIDEO, ID_CHOSEN };
 
 struct Library *MUIMasterBase;
 
 static const char version[] __attribute__((used)) =
     "$VER: " TITLE " " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
-static Object *app, *win, *options, *list, *draw, *popup, *drawer, *name, *quality, *length, *video, *status;
-static Object *gauge, *record, *stop;
+static Object *app, *win, *view, *list, *draw, *popup, *drawer, *name, *quality, *length, *video, *status;
+static Object *slot, *gauge, *record, *stop;
 static struct DiskObject *icon;
 
 static struct Entry entries[MAX_WINDOWS], fresh[MAX_WINDOWS];
@@ -62,7 +62,9 @@ static BOOL has_summary;        /* the last result is shown: leave it there */
 static char auto_name[40];      /* the last name we proposed */
 static char path[PATH_SIZE];    /* of the running recording */
 static char video_path[PATH_SIZE];      /* of the video that is being made */
-static char summary[1600];      /* of the last recording, shown while its video is made */
+static char saved[120], facts[1500];    /* about the last recording, or empty */
+static ULONG wanted;            /* its length in seconds, 0 for "until I stop it" */
+static BOOL just_back;          /* the buttons have just changed by themselves: ignore old keys */
 static ULONG fps;               /* same */
 static char arguments[PATH_SIZE * 2 + 400];
 
@@ -82,6 +84,12 @@ static ULONG value(Object *o, ULONG attr)
 static void show(const char *s)
 {
     set(status, MUIA_Floattext_Text, (ULONG)s);
+}
+
+/* The object that gets the keys; NULL: none, then the cursor keys go to the list. */
+static void focus(Object *o)
+{
+    set(win, MUIA_Window_ActiveObject, o ? (ULONG)o : (ULONG)MUIV_Window_ActiveObject_None);
 }
 
 static LONG ask(enum Text buttons, enum Text format, const char *arg)
@@ -121,11 +129,6 @@ static void choose_language(void)
 
 /* ---- the list ---- */
 
-static BOOL area_missing(void)
-{
-    return have_chosen && chosen.is_area && !area.width;
-}
-
 static BOOL busy(void)
 {
     return recording || making;
@@ -134,10 +137,19 @@ static BOOL busy(void)
 /* What cannot be done now is greyed out. */
 static void update_gadgets(void)
 {
-    set(options, MUIA_Disabled, busy());
-    set(record, MUIA_Disabled, busy() || !have_chosen || area_missing());
+    static BOOL page;           /* 0: the button, 1: the bar in its place */
+    Object *const choices[] = { view, draw, popup, name, quality, length, video };
+    ULONG i;
+
+    /* One by one: a whole group would get a grey patch, labels and all. */
+    for (i = 0; i < sizeof(choices) / sizeof(*choices); i++)
+        set(choices[i], MUIA_Disabled, busy());
+    set(record, MUIA_Disabled, busy() || !have_chosen);
     set(stop, MUIA_Disabled, !busy() || stopping);
-    set(gauge, MUIA_ShowMe, making);
+    if (page != busy()) {
+        page = busy();
+        set(slot, MUIA_Group_ActivePage, page);
+    }
     DoMethod(win, MUIM_Window_SetMenuState, ID_VIDEO, !busy());
 }
 
@@ -155,23 +167,39 @@ static int find_chosen(void)
 
 static void show_ready(void)
 {
-    show(text(area_missing() ? T_DRAW_FIRST : T_READY));
+    show(text(T_READY));
     update_gadgets();
 }
 
+/* The title, a line feed, the size: show_line() makes two columns of it. */
 static void make_line(char *line, int i)
 {
     const struct Entry *e = &entries[i];
-    const char *title = i == SCREEN_ENTRY ? text(T_SCREEN) : e->is_area ? text(T_AREA) : e->title;
     char *p;
 
-    p = line + sprintf(line, "%.80s", title);
-    if (e->width)
-        sprintf(p, "  (%d x %d)", e->width, e->height);
+    sprintf(line, "%.80s", i == SCREEN_ENTRY ? text(T_SCREEN) : e->is_area ? text(T_AREA) : e->title);
     for (p = line; *p; p++)
         if ((UBYTE)*p < 32)             /* MUI would take it as a command */
             *p = '?';
+    sprintf(p, "\n%d x %d", e->width, e->height);
 }
+
+static ULONG show_line(struct Hook *h, char **column, const char *line)
+{
+    static char title[100];             /* MUI reads it after the return */
+    const char *size;
+
+    (void)h;
+    if (!line || !(size = strchr(line, '\n')))
+        return 0;
+    sprintf(title, "%.*s", (int)(size - line), line);
+    column[0] = title;
+    column[1] = (char *)size + 1;
+    return 0;
+}
+
+/* HookEntry() of amiga.lib turns the registers into normal arguments. */
+static struct Hook line_hook = { { NULL, NULL }, (APTR)HookEntry, (APTR)show_line, NULL };
 
 /* Reads the windows again; changes the list only if something is different. */
 static void refresh_list(void)
@@ -180,14 +208,16 @@ static void refresh_list(void)
     int n = windows_read(fresh), old = entry_count, i;
 
     if (n) {
-        if (!area_fits(&area, fresh[SCREEN_ENTRY].width, fresh[SCREEN_ENTRY].height)) {
+        if (!area_fits(&area, fresh[SCREEN_ENTRY].width, fresh[SCREEN_ENTRY].height))
             area.width = 0;             /* the screen has another size now */
-            if (area_missing())
-                show_ready();
+        if (area.width) {
+            fresh[AREA_ENTRY].is_area = TRUE;
+            fresh[AREA_ENTRY].width = area.width;
+            fresh[AREA_ENTRY].height = area.height;
+        } else {                        /* nothing drawn: no line */
+            n--;
+            memmove(&fresh[AREA_ENTRY], &fresh[AREA_ENTRY + 1], sizeof(*fresh) * (n - AREA_ENTRY));
         }
-        fresh[AREA_ENTRY].is_area = TRUE;
-        fresh[AREA_ENTRY].width = area.width;
-        fresh[AREA_ENTRY].height = area.width ? area.height : 0;
     }
     if (n == entry_count && !memcmp(fresh, entries, sizeof(*entries) * n))
         return;
@@ -286,8 +316,10 @@ static void selected(void)
         /* The window has been closed, which can be the reason why the recording ended: then
          * the summary is what matters. */
         if (have_chosen && !has_summary)
-            show(text(T_CHOOSE));
+            show(text(T_GONE));
         have_chosen = FALSE;
+        if (value(win, MUIA_Window_ActiveObject) == (ULONG)record)
+            focus(NULL);
         update_gadgets();
     } else if (!have_chosen || find_chosen() != i)
         choose(i);
@@ -332,9 +364,10 @@ static void poll_drawing(void)
     case AREA_DONE:
         stop_drawing();
         refresh_list();
-        if (entry_count) {
+        if (entry_count > AREA_ENTRY && entries[AREA_ENTRY].is_area) {
             choose(AREA_ENTRY);
             set(list, MUIA_List_Active, AREA_ENTRY);
+            focus(record);
         }
         break;
     case AREA_CANCELLED:
@@ -365,13 +398,15 @@ static void save_settings(void)
     DoMethod(app, MUIM_Application_Save, (ULONG)MUIV_Application_Save_ENVARC);
 }
 
+static void show_progress(void);
+
 static void start_recording(void)
 {
     const char *program = engine_find(RECORDER);
     const char *dir = (const char *)value(drawer, MUIA_String_Contents);
     const char *n = (const char *)value(name, MUIA_String_Contents);
 
-    if (busy() || drawing != NOT_DRAWING || !have_chosen || area_missing())
+    if (busy() || drawing != NOT_DRAWING || !have_chosen)
         return;
     if (!program) {
         tell(T_NO_ENGINE, NULL);
@@ -383,10 +418,12 @@ static void start_recording(void)
     }
     if (!have_drawer(dir)) {
         tell(T_NO_DRAWER, dir);
+        focus(drawer);
         return;
     }
     if (!*n || strpbrk(n, ":/") || !make_path(path, n)) {
         tell(T_NO_NAME, n);
+        focus(name);
         return;
     }
     if (exists(path) && !strcmp(n, auto_name)) {        /* the drawer has been changed */
@@ -414,11 +451,14 @@ static void start_recording(void)
     recording = TRUE;
     stopping = FALSE;
     clock_start();
+    wanted = value(length, MUIA_Cycle_Active) ? seconds_of[value(length, MUIA_Cycle_Active)] : 0;
+    set(gauge, MUIA_Gauge_Max, wanted ? wanted : 100);
+    show(text(T_RECORDING));
+    show_progress();
+    focus(NULL);                        /* or a grey gadget would keep the frame */
     update_gadgets();
     set(app, MUIA_Application_Iconified, TRUE);
 }
-
-static void show_progress(void);
 
 static void stop_work(void)
 {
@@ -426,6 +466,7 @@ static void stop_work(void)
         return;
     stopping = TRUE;
     engine_stop();
+    focus(NULL);
     if (recording)
         show(text(T_STOPPING));
     else
@@ -449,28 +490,63 @@ static BOOL read_file(struct Result *r)
 
 /* ---- the video ---- */
 
+/* In the bar: the time of the recording, or how far the video is. */
 static void show_progress(void)
 {
     static char lines[2][120];          /* MUI does not look again at the same address */
     static int which;
-    ULONG left, percent = engine_progress(&left);
-    char *line = lines[which ^= 1];
+    ULONG left, now;
+    char *line, *p;
 
-    if (stopping)
-        strcpy(line, text(T_VIDEO_STOPPING));
-    else if (left == PROGRESS_UNKNOWN || !percent)
-        sprintf(line, text(T_MAKING), (long)percent);
-    else if (left < 90)
-        sprintf(line, text(T_MAKING_SEC), (long)percent, (long)left);
-    else
-        sprintf(line, text(T_MAKING_MIN), (long)percent, (long)(left + 30) / 60);
-    SetAttrs(gauge, MUIA_Gauge_InfoText, (ULONG)line, MUIA_Gauge_Current, percent, TAG_DONE);
+    if (recording && stopping)
+        return;                         /* the time stays */
+    p = line = lines[which ^= 1];
+    if (recording) {
+        now = clock_now() / clock_rate;
+        if (wanted && now > wanted)
+            now = wanted;
+        p += sprintf(p, "%ld:%02ld", (long)(now / 60), (long)(now % 60));
+        if (wanted)
+            sprintf(p, " / %ld:%02ld", (long)(wanted / 60), (long)(wanted % 60));
+        else
+            now = 0;                    /* a bar would promise an end */
+    } else {
+        now = engine_progress(&left);
+        if (stopping)
+            strcpy(line, text(T_VIDEO_STOPPING));
+        else if (left == PROGRESS_UNKNOWN || !now)
+            sprintf(line, text(T_MAKING), (long)now);
+        else if (left < 90)
+            sprintf(line, text(T_MAKING_SEC), (long)now, (long)left);
+        else
+            sprintf(line, text(T_MAKING_MIN), (long)now, (long)(left + 30) / 60);
+    }
+    SetAttrs(gauge, MUIA_Gauge_InfoText, (ULONG)line, MUIA_Gauge_Current, now, TAG_DONE);
+}
+
+/* A headline, then what is known about the recording. */
+static void show_result(const char *headline, BOOL with_name, const char *more)
+{
+    static char messages[2][4000];      /* two, as in show_progress() */
+    static int which;
+    char *message = messages[which ^= 1], *p = message;
+
+    p += sprintf(p, "%s", headline);
+    if (with_name && *saved)
+        p += sprintf(p, "\n%s", saved);
+    if (*facts)
+        p += sprintf(p, "\n%s", facts);
+    if (more && *more)
+        sprintf(p, "\n%s", more);
+    show(message);
+    has_summary = TRUE;
 }
 
 /* Beside the recording, with a name that is free. NULL, or why not. */
 static const char *start_video(const char *from)
 {
     const char *program = engine_find(VIDEO_MAKER);
+    char headline[PATH_SIZE + 60];
     ULONG n = 1;
 
     if (!program)
@@ -485,7 +561,11 @@ static const char *start_video(const char *from)
         return text(T_NO_START);
     making = TRUE;
     stopping = FALSE;
+    set(gauge, MUIA_Gauge_Max, 100);
     show_progress();
+    sprintf(headline, text(T_MAKING_TITLE), FilePart((CONST_STRPTR)video_path));
+    show_result(headline, TRUE, NULL);
+    focus(NULL);
     update_gadgets();
     return NULL;
 }
@@ -520,38 +600,33 @@ static void choose_video(void)
     set(app, MUIA_Application_Sleep, FALSE);
     if (!ok)
         return;
-    has_summary = TRUE;
-    *summary = 0;
+    *saved = *facts = 0;
     if ((problem = start_video(from)))
-        show(problem);
-    else
-        show(FilePart((CONST_STRPTR)from));
+        show_result(problem, FALSE, NULL);
 }
 
 static void video_finished(const struct EngineEnd *end)
 {
-    static char printed[1024], report[1024], message[3000];
+    static char printed[1024], report[1024], headline[1200], place[PATH_SIZE + 60];
     BOOL stopped = stopping;
-    char *p = message;
 
     making = stopping = FALSE;
     engine_output(printed, sizeof(printed));
     make_report(report, sizeof(report), printed);
     if (end->rc == -1)
         Fault(end->error, NULL, (STRPTR)report, sizeof(report));
-    if (end->rc == RETURN_OK)
-        p += sprintf(p, text(T_VIDEO_READY), FilePart((CONST_STRPTR)video_path));
-    else if (stopped && end->rc == RETURN_WARN)
-        p += sprintf(p, "%s", text(T_VIDEO_STOPPED));
+    if (end->rc == RETURN_OK) {
+        sprintf(headline, text(T_VIDEO_READY), FilePart((CONST_STRPTR)video_path));
+        *PathPart((STRPTR)video_path) = 0;
+        sprintf(place, text(T_BESIDE), video_path);
+        show_result(headline, FALSE, *video_path ? place : NULL);
+    } else if (stopped && end->rc == RETURN_WARN)
+        show_result(text(T_VIDEO_STOPPED), TRUE, NULL);
     else {
-        p += sprintf(p, "%s", text(T_VIDEO_FAILED));
-        if (*report)
-            p += sprintf(p, "\n%s", report);
+        sprintf(headline, *report ? "%s\n%s" : "%s", text(T_VIDEO_FAILED), report);
+        show_result(headline, TRUE, NULL);
     }
-    if (*summary)
-        sprintf(p, "\n%s", summary);
-    show(message);
-    has_summary = TRUE;
+    focus(NULL);
     update_gadgets();
     if (!quitting) {
         refresh_list();
@@ -561,8 +636,8 @@ static void video_finished(const struct EngineEnd *end)
 
 static void recording_finished(const struct EngineEnd *end)
 {
-    static char printed[1024], report[1024];
-    char *p = summary;
+    static char printed[1024], report[1024], headline[200];
+    char *p = facts;
     const char *problem;
     BOOL good = FALSE;
     struct Result r;
@@ -573,9 +648,11 @@ static void recording_finished(const struct EngineEnd *end)
     if (end->rc == -1)
         Fault(end->error, NULL, (STRPTR)report, sizeof(report));
 
+    *saved = *facts = 0;
     /* With an error an older file can still be there. */
     if (end->rc >= 0 && end->rc < RETURN_ERROR && read_file(&r)) {
-        p += sprintf(p, text(T_SAVED), FilePart((CONST_STRPTR)path));
+        sprintf(saved, text(T_SAVED), FilePart((CONST_STRPTR)path));
+        sprintf(headline, "\33b%s\33n", saved);
         p += sprintf(p, text(T_FACTS), (long)r.seconds, (long)r.frames);
         p += sprintf(p, "%s", text(r.blocks ? T_WITH_SOUND : T_NO_SOUND));
         if (r.frames_lost || r.blocks_lost)
@@ -584,34 +661,39 @@ static void recording_finished(const struct EngineEnd *end)
             p += sprintf(p, text(T_SLOW), (long)((r.frames + r.seconds - 1) / r.seconds));
         else if (end->rc == RETURN_OK)
             p += sprintf(p, "%s", text(T_NOTHING_LOST));
+        if (*report)
+            sprintf(p, "\n%s", report);
         propose_next_name();
         good = TRUE;
-    } else if (was_cut_short(printed)) {
-        p += sprintf(p, text(T_CUT_SHORT), FilePart((CONST_STRPTR)path));
-        propose_next_name();
-    } else
-        p += sprintf(p, "\33b%s\33n", text(T_FAILED));
-    if (*report)
-        p += sprintf(p, "\n%s", report);
-    show(summary);
-    has_summary = TRUE;
+    } else {
+        if (was_cut_short(printed)) {
+            sprintf(headline, text(T_CUT_SHORT), FilePart((CONST_STRPTR)path));
+            propose_next_name();
+        } else
+            sprintf(headline, "\33b%s\33n", text(T_FAILED));
+        strcpy(facts, report);
+    }
+    show_result(headline, FALSE, NULL);
+    focus(NULL);
+    if (!quitting) {
+        /* First all the changes, so that the window opens as it will stay. */
+        refresh_list();
+        if (good && value(video, MUIA_Selected) && (problem = start_video(path)))
+            show_result(headline, FALSE, problem);
+        just_back = TRUE;
+        clock_alarm(clock_rate);
+    }
     update_gadgets();
     if (!quitting) {
         come_back();
-        refresh_list();
-        if (good && value(video, MUIA_Selected) && (problem = start_video(path))) {
-            sprintf(p, "\n%s", problem);
-            show(summary);
-        }
+        selected();
     }
 }
 
 /* Once a second, and when it is time to draw. */
 static void tick(void)
 {
-    char line[120];
-    ULONG s;
-
+    just_back = FALSE;
     if (drawing == HIDING) {
         drawing = DRAWING;
         if (!area_open(&area)) {
@@ -619,32 +701,32 @@ static void tick(void)
             tell(T_NO_START, NULL);
         }
     } else if (value(win, MUIA_Window_Open)) {
-        if (making)
+        if (busy())
             show_progress();
-        else if (!recording)
+        else
             refresh_list();
-        else if (!stopping) {
-            s = clock_now() / clock_rate;
-            sprintf(line, text(T_RECORDING), (long)(s / 60), (long)(s % 60));
-            show(line);
-        }
     }
     clock_alarm(clock_rate);
 }
 
 /* ---- the window ---- */
 
-static Object *button(enum Text label)
+/* Tab reaches it. */
+static Object *chained(Object *o)
 {
-    Object *o = MUI_MakeObject(MUIO_Button, (ULONG)text(label));
-
     if (o)
         set(o, MUIA_CycleChain, TRUE);
     return o;
 }
 
+static Object *button(enum Text label)
+{
+    return chained(MUI_MakeObject(MUIO_Button, (ULONG)text(label)));
+}
+
 static BOOL build(void)
 {
+    const char *key = text(T_KEYS);     /* one letter for each choice */
     static struct NewMenu menu[12];
     static const char *motions[4], *lengths[7];
     static char dir[PATH_SIZE];
@@ -682,83 +764,103 @@ static BOOL build(void)
         MUIA_Application_Description, (ULONG)text(T_DESCRIPTION),
         MUIA_Application_Base, (ULONG)"SCREENTAPE",
         MUIA_Application_SingleTask, TRUE,
+        MUIA_Application_HelpFile, (ULONG)"PROGDIR:" TITLE ".guide",
         MUIA_Application_Menustrip, (ULONG)MUI_MakeObject(MUIO_MenustripNM, (ULONG)menu, 0),
         icon ? MUIA_Application_DiskObject : TAG_IGNORE, (ULONG)icon,
         SubWindow, (ULONG)(win = WindowObject,
             MUIA_Window_Title, (ULONG)TITLE,
             MUIA_Window_ID, MAKE_ID('M', 'A', 'I', 'N'),
+            MUIA_HelpNode, (ULONG)"Window",
             WindowContents, (ULONG)(VGroup,
-                Child, (ULONG)(options = VGroup,
-                    Child, (ULONG)(ListviewObject,
+                Child, (ULONG)(VGroup,
+                    /* The title belongs to this group: on the list its background would cut it. */
+                    GroupFrameT((ULONG)text(T_WHAT)),
+                    Child, (ULONG)(view = ListviewObject,
                         MUIA_CycleChain, TRUE,
                         MUIA_Listview_List, (ULONG)(list = ListObject,
                             InputListFrame,
-                            MUIA_FrameTitle, (ULONG)text(T_WHAT),
+                            /* A long title is cut, the size at the right stays. */
+                            MUIA_List_Format, (ULONG)"DELTA=8 MIW=0 MAW=100,P=\33r",
+                            MUIA_List_DisplayHook, (ULONG)&line_hook,
                             MUIA_List_ConstructHook, MUIV_List_ConstructHook_String,
                             MUIA_List_DestructHook, MUIV_List_DestructHook_String,
                         End),
                     End),
                     Child, (ULONG)(draw = button(T_DRAW)),
-                    Child, (ULONG)(ColGroup(2),
-                        Child, (ULONG)Label2(text(T_DRAWER)),
-                        Child, (ULONG)(popup = PopaslObject,
-                            MUIA_Popstring_String, (ULONG)(drawer = StringObject,
-                                StringFrame,
-                                MUIA_CycleChain, TRUE,
-                                MUIA_String_MaxLen, PATH_SIZE - 40,
-                                MUIA_String_Contents, (ULONG)dir,
-                                MUIA_ObjectID, 1,
-                            End),
-                            MUIA_Popstring_Button, (ULONG)PopButton(MUII_PopDrawer),
-                            MUIA_Popasl_Type, ASL_FileRequest,
-                            ASLFR_TitleText, (ULONG)text(T_CHOOSE_DRAWER),
-                            ASLFR_DrawersOnly, TRUE,
-                        End),
-                        Child, (ULONG)Label2(text(T_NAME)),
-                        Child, (ULONG)(name = StringObject,
+                End),
+                Child, (ULONG)(ColGroup(2),
+                    GroupFrameT((ULONG)text(T_HOW)),
+                    Child, (ULONG)KeyLabel2(text(T_DRAWER), key[0]),
+                    Child, (ULONG)(popup = PopaslObject,
+                        MUIA_Popstring_String, (ULONG)(drawer = StringObject,
                             StringFrame,
                             MUIA_CycleChain, TRUE,
-                            MUIA_String_MaxLen, NAME_SIZE,
+                            MUIA_String_MaxLen, PATH_SIZE - 40,
+                            MUIA_String_Contents, (ULONG)dir,
+                            MUIA_ObjectID, 1,
+                            MUIA_ControlChar, key[0],
                         End),
-                        Child, (ULONG)Label1(text(T_QUALITY)),
-                        Child, (ULONG)(quality = CycleObject,
-                            MUIA_CycleChain, TRUE,
-                            MUIA_Cycle_Entries, (ULONG)motions,
-                            MUIA_Cycle_Active, 1,
-                            MUIA_ObjectID, 2,
+                        MUIA_Popstring_Button, (ULONG)chained(PopButton(MUII_PopDrawer)),
+                        MUIA_Popasl_Type, ASL_FileRequest,
+                        ASLFR_TitleText, (ULONG)text(T_CHOOSE_DRAWER),
+                        ASLFR_DrawersOnly, TRUE,
+                    End),
+                    Child, (ULONG)KeyLabel2(text(T_NAME), key[1]),
+                    Child, (ULONG)(name = StringObject,
+                        StringFrame,
+                        MUIA_CycleChain, TRUE,
+                        MUIA_String_MaxLen, NAME_SIZE,
+                        MUIA_ControlChar, key[1],
+                    End),
+                    Child, (ULONG)KeyLabel1(text(T_QUALITY), key[2]),
+                    Child, (ULONG)(quality = CycleObject,
+                        MUIA_CycleChain, TRUE,
+                        MUIA_Cycle_Entries, (ULONG)motions,
+                        MUIA_Cycle_Active, 1,
+                        MUIA_ObjectID, 2,
+                        MUIA_ControlChar, key[2],
+                    End),
+                    Child, (ULONG)KeyLabel1(text(T_LENGTH), key[3]),
+                    Child, (ULONG)(length = CycleObject,
+                        MUIA_CycleChain, TRUE,
+                        MUIA_Cycle_Entries, (ULONG)lengths,
+                        MUIA_ObjectID, 3,
+                        MUIA_ControlChar, key[3],
+                    End),
+                    Child, (ULONG)KeyLabel1(text(T_VIDEO), key[4]),
+                    Child, (ULONG)(HGroup,
+                        MUIA_Group_HorizSpacing, 6,
+                        Child, (ULONG)(video = MUI_MakeObject(MUIO_Checkmark, 0)),
+                        Child, (ULONG)LLabel1(text(T_VIDEO_HINT)),
+                        Child, (ULONG)HSpace(0),
+                    End),
+                End),
+                Child, (ULONG)(VGroup,
+                    /* Without a title, only so that the edges line up with the groups above. */
+                    GroupFrame,
+                    MUIA_Background, MUII_GroupBack,
+                    Child, (ULONG)(ListviewObject,
+                        MUIA_Listview_Input, FALSE,
+                        MUIA_CycleChain, TRUE,         /* to scroll a long message */
+                        MUIA_FixHeightTxt, (ULONG)"\n\n\n\n",
+                        MUIA_Listview_List, (ULONG)(status = FloattextObject,
+                            ReadListFrame,
                         End),
-                        Child, (ULONG)Label1(text(T_LENGTH)),
-                        Child, (ULONG)(length = CycleObject,
-                            MUIA_CycleChain, TRUE,
-                            MUIA_Cycle_Entries, (ULONG)lengths,
-                            MUIA_ObjectID, 3,
-                        End),
-                        Child, (ULONG)Label1(text(T_VIDEO)),
-                        Child, (ULONG)(HGroup,
-                            Child, (ULONG)(video = MUI_MakeObject(MUIO_Checkmark, 0)),
-                            Child, (ULONG)(TextObject,
-                                MUIA_Text_Contents, (ULONG)text(T_VIDEO_HINT),
+                    End),
+                    Child, (ULONG)(HGroup,
+                        /* The bar takes the place of the button, so nothing else moves. */
+                        Child, (ULONG)(slot = PageGroup,
+                            MUIA_HorizWeight, 200,
+                            Child, (ULONG)(record = button(T_RECORD)),
+                            Child, (ULONG)(gauge = GaugeObject,
+                                GaugeFrame,
+                                MUIA_Gauge_Horiz, TRUE,
+                                MUIA_Gauge_Max, 100,
+                                MUIA_Gauge_InfoText, (ULONG)"",
                             End),
                         End),
+                        Child, (ULONG)(stop = button(T_STOP)),
                     End),
-                End),
-                Child, (ULONG)(ListviewObject,
-                    MUIA_Listview_Input, FALSE,
-                    MUIA_FixHeightTxt, (ULONG)"\n\n\n\n\n",
-                    MUIA_Listview_List, (ULONG)(status = FloattextObject,
-                        ReadListFrame,
-                    End),
-                End),
-                Child, (ULONG)(gauge = GaugeObject,
-                    GaugeFrame,
-                    MUIA_Gauge_Horiz, TRUE,
-                    MUIA_Gauge_Max, 100,
-                    MUIA_ShowMe, FALSE,
-                End),
-                Child, (ULONG)(HGroup,
-                    MUIA_Group_SameWidth, TRUE,
-                    Child, (ULONG)(record = button(T_RECORD)),
-                    Child, (ULONG)(stop = button(T_STOP)),
                 End),
             End),
         End),
@@ -766,13 +868,27 @@ static BOOL build(void)
     if (!app)
         return FALSE;
 
-    SetAttrs(video, MUIA_Selected, TRUE, MUIA_CycleChain, TRUE, MUIA_ObjectID, 4, TAG_DONE);
+    SetAttrs(video, MUIA_Selected, TRUE, MUIA_CycleChain, TRUE, MUIA_ObjectID, 4,
+             MUIA_ControlChar, key[4], TAG_DONE);
+    set(record, MUIA_Text_PreParse, (ULONG)"\33c\33b");
+    set(win, MUIA_Window_DefaultObject, (ULONG)view);
+    set(draw, MUIA_ShortHelp, (ULONG)text(T_HELP_DRAW));
+    set(popup, MUIA_ShortHelp, (ULONG)text(T_HELP_DRAWER));
+    set(quality, MUIA_ShortHelp, (ULONG)text(T_HELP_QUALITY));
+    set(video, MUIA_ShortHelp, (ULONG)text(T_HELP_VIDEO));
+    set(stop, MUIA_ShortHelp, (ULONG)text(T_HELP_STOP));
     DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_CLOSE);
     DoMethod(app, MUIM_Notify, MUIA_Application_DoubleStart, TRUE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_AGAIN);
     DoMethod(list, MUIM_Notify, MUIA_List_Active, MUIV_EveryTime,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_SELECT);
+    DoMethod(view, MUIM_Notify, MUIA_Listview_DoubleClick, TRUE,       /* Return too */
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_CHOSEN);
+    DoMethod(name, MUIM_Notify, MUIA_String_Acknowledge, MUIV_EveryTime,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_CHOSEN);
+    DoMethod(drawer, MUIM_Notify, MUIA_String_Acknowledge, MUIV_EveryTime,
+             (ULONG)win, 3, MUIM_Set, MUIA_Window_ActiveObject, (ULONG)name);
     DoMethod(app, MUIM_Notify, MUIA_Application_Iconified, FALSE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_SHOWN);
     DoMethod(draw, MUIM_Notify, MUIA_Pressed, FALSE,
@@ -812,6 +928,8 @@ static BOOL may_leave(void)
 
 static void handle(ULONG id)
 {
+    if (just_back && (id == ID_RECORD || id == ID_STOP || id == ID_DRAW || id == ID_CHOSEN))
+        return;
     switch (id) {
     case ID_CLOSE:
     case (ULONG)MUIV_Application_ReturnID_Quit:
@@ -826,6 +944,10 @@ static void handle(ULONG id)
     case ID_SELECT:
         selected();
         break;
+    case ID_CHOSEN:             /* one step before recording: Return again starts it */
+        selected();
+        focus(!busy() && have_chosen ? record : NULL);
+        break;
     case ID_AGAIN:              /* started a second time */
         come_back();
         break;
@@ -838,6 +960,11 @@ static void handle(ULONG id)
     case ID_SHOWN:              /* from Exchange, or by ID_AGAIN */
         if (drawing != NOT_DRAWING)
             stop_drawing();
+        if (recording) {
+            show_progress();
+            if (!stopping)
+                focus(stop);
+        }
         break;
     case ID_ABOUT:
         tell(T_ABOUT, VERSION);
@@ -865,6 +992,8 @@ static void loop(void)
             quitting = TRUE;
             stop_work();
         }
+        if (sigs & clock_signal)        /* before the engine, which sets the clock again */
+            tick();
         if ((sigs & engine_signal) && engine_poll(&end)) {
             if (making)
                 video_finished(&end);
@@ -873,8 +1002,6 @@ static void loop(void)
         }
         if (sigs & area_signal)
             poll_drawing();
-        if (sigs & clock_signal)
-            tick();
     }
 }
 

@@ -190,3 +190,24 @@ probabile un arrotondamento diverso della FPU del 68080.
 
 **Non provato.** Un 68020-68060 vero, un Amiga senza FPU, MUI 3.8, una ripresa di un'ora, la memoria che
 finisce durante il video (il caso dell'audio e' corretto e letto nel codice, non provocato).
+
+## La finestra rifatta (0.10), 25.12.2026, stesso Vampire (MUI 5)
+
+| Prova | Risultato |
+|---|---|
+| Misure in italiano | 326x451 all'apertura, 326x387 al minimo: sta in uno schermo 640x480 |
+| Solo con la tastiera: freccia giu', Invio, Invio | Sceglie la finestra e la registra |
+| Secondo avvio durante la ripresa | La finestra torna con il tempo nella barra; Invio ferma |
+| Durata 10 secondi | La barra si riempie, "0:05 / 0:10", poi il video parte da solo |
+| Tutti gli stati, dalla scelta al video pronto | Nessun elemento si sposta o cambia misura |
+| Area disegnata dopo il tasto D | La riga compare nell'elenco, gia' scelta; "Registra" e' attivo |
+| La finestra scelta si chiude | Lo dice, "Registra" si spegne |
+| Nome con `/` e `:` | Rifiutato, il cursore torna nel nome |
+| Titolo lunghissimo | Tagliato, la misura a destra resta |
+| Doppio clic nell'elenco | Porta a "Registra", non fa partire niente |
+| Help, aiuti sotto il puntatore, versione inglese | Funzionano, i testi inglesi ci stanno |
+| Ferma durante il video | "Video interrotto", la ripresa resta |
+| Pacchetto 0.10 estratto con LhA, avvio con `WBRun`, ripresa e video | Funziona |
+
+**Non provato.** MUI 3.8, altri temi di MUI (con le cornici dei gruppi visibili), caratteri da 8
+pixel, uno schermo 640x480 vero.

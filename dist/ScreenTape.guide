@@ -34,19 +34,21 @@ To install it, copy the whole drawer to your hard disk. @{b}ScreenTape@{ub} look
 
 Start @{b}ScreenTape@{ub} with a double click.
 
-1. Choose a window in the list, or the whole screen, or draw an area. The list follows what is open.
+1. Choose a window or the whole screen in the list, or press @{b}Draw an area with the mouse@{ub}: the area then stands in the list too, already chosen. The list follows what is open.
 2. Choose where to save. A free name is proposed, you can type another one.
 3. Press @{b}Record@{ub}. A window you chose comes to the front and ScreenTape hides, so that it is not in the picture.
 4. @{b}Ctrl Alt R@{ub} stops the recording. ScreenTape comes back and tells what was recorded.
-5. The MP4 video is made at once, beside the recording. A bar shows how long it takes. @{b}Stop@{ub} ends it; the recording is kept.
+5. The MP4 video is made at once, beside the recording. A bar takes the place of the Record button and shows how long it takes. @{b}Stop@{ub} ends it; the recording is kept.
 
-@{b}Draw an area@{ub} hides ScreenTape and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, ScreenTape comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit ScreenTape.
+@{b}Draw an area with the mouse@{ub} hides ScreenTape and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, ScreenTape comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit ScreenTape.
 
 If you forget the key, start ScreenTape again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
 
 @{b}Motion@{ub} is the number of frames a second. Fewer make a smaller file and leave more time to other programs. @{b}Length@{ub} stops the recording by itself; a recording never lasts more than one hour.
 
 @{b}MP4 video@{ub} can be switched off, for example to make the video on a faster computer. @{b}Make a video from a recording...@{ub} in the Project menu does it later, see @{"Making the video" LINK Video}.
+
+Without the mouse: the cursor keys choose in the list, Return goes on to @{b}Record@{ub}, and Return again starts. A double click in the list goes on to @{b}Record@{ub} too. Tab goes through all the choices, the underlined letters reach them at once. The Help key opens this page.
 
 Your choices are kept for the next time.
 @ENDNODE

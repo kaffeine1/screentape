@@ -214,6 +214,22 @@ class Gui(unittest.TestCase):
         self.assertEqual(self.call('report', 500, ''), '')
         self.assertEqual(self.call('report', 500, 'RAM:a.mp4: 12 s, 23 pictures, with sound, 257 KB\n'), '')
 
+    def test_letters(self):
+        """In una lingua nessun comando ha la lettera di un altro, e ognuna sta nella sua scritta."""
+        with open(os.path.join(GUI, 'text.c'), encoding='utf-8') as f:
+            source = f.read()
+
+        def texts(name):
+            return re.search(r'\[%s\]\s*= \{ "(.*?)",\s*"(.*?)" \}' % name, source).groups()
+
+        for language in (0, 1):
+            letters = texts('T_KEYS')[language]
+            for letter, name in zip(letters, ('T_DRAWER', 'T_NAME', 'T_QUALITY', 'T_LENGTH', 'T_VIDEO'), strict=True):
+                self.assertIn(letter, texts(name)[language].lower())
+            for name in 'T_DRAW', 'T_RECORD', 'T_STOP':
+                letters += texts(name)[language].split('_')[1][0].lower()
+            self.assertEqual(len(set(letters)), 8, letters)
+
     def test_texts(self):
         both = [self.call('texts', language=n).split('\0')[:-1] for n in (0, 1)]
         self.assertEqual(len(both[0]), len(both[1]))

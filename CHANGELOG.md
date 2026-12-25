@@ -2,6 +2,17 @@
 
 ## Non rilasciato
 
+Finestra rifatta (0.10):
+
+- Tre parti dall'alto in basso: cosa registrare, come registrare, cosa succede adesso. Corretti il
+  titolo dell'elenco tagliato dallo sfondo e le macchie grigie sulle scritte durante il lavoro.
+- Nell'elenco le misure stanno in una colonna a destra. L'area c'e' solo dopo averla disegnata.
+- Durante il lavoro la barra prende il posto di "Registra": la finestra non cambia piu' misura.
+  Durante la ripresa mostra il tempo, e quanto manca se la durata e' fissa.
+- Tutto si fa anche da tastiera: frecce, Invio, Invio per registrare; una lettera sottolineata per
+  ogni scelta; Help apre la guida. Il doppio clic nell'elenco porta a "Registra".
+- Messaggi piu' brevi, con lo stato in grassetto; aiuti sotto il puntatore.
+
 Video MP4 sull'Amiga (0.9):
 
 - Nuovo programma `screentape-mp4`: fa il video MP4 da una ripresa, senza un altro computer.

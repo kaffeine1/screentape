@@ -24,9 +24,10 @@ Sul Mac, compilare (crea `screentape-rec`, `screentape-mp4` e `ScreenTape` in `b
     make
 
 Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
-una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere Registra. ScreenTape si nasconde; `ctrl alt r`
-ferma la ripresa e lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di
-nuovo: torna con il pulsante Ferma.
+una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere
+Registra. Da tastiera: frecce, Invio, Invio. ScreenTape si nasconde; `ctrl alt r` ferma la ripresa e
+lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di nuovo: torna con il
+pulsante Ferma.
 
 Poi ScreenTape fa da solo il video MP4, accanto alla ripresa. La ripresa `.dat` resta finche' non la si
 cancella: se il video viene interrotto si rifa' dal menu Progetto. Chi preferisce farlo sul Mac

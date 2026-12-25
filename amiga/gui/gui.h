@@ -10,7 +10,7 @@
 
 /* windows.c: what can be recorded on the default public screen */
 #define MAX_WINDOWS 64
-enum { SCREEN_ENTRY, AREA_ENTRY, FIRST_WINDOW };       /* places in the list */
+enum { SCREEN_ENTRY, AREA_ENTRY, FIRST_WINDOW };       /* places in the list; the area only if there is one */
 struct Entry {
     struct Window *window;      /* only compared; NULL for the screen and the area */
     BOOL is_area;
