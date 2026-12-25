@@ -1,0 +1,9 @@
+build/
+/btsrec
+__pycache__/
+*.pyc
+*.mp4
+*.wav
+*.lha
+.DS_Store
+*.local.md
