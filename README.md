@@ -59,7 +59,14 @@ patch lasciata in memoria), o `WAIT` finito senza ripresa e quindi senza file; 1
 mancanti, fuori misura o incompatibili; 20 errore, anche per una finestra, uno schermo, un'area o
 un tasto che non esistono.
 
-Sul Mac, vedere cosa contiene la ripresa e montare il video (servono numpy e ffmpeg):
+Poi, sul Mac, il video: si trascina la ripresa nella finestra di `btsrecVideo.app` e il file MP4
+compare accanto al file `.dat`. Non serve altro. L'app (macOS 13 o successivo, Apple Silicon e
+Intel) si crea con `make app` in `build/`; bastano gli strumenti da riga di comando di Apple. E'
+firmata solo per il Mac che la compila: su un altro, la prima volta, macOS la blocca e va
+autorizzata in Impostazioni di Sistema, Privacy e sicurezza.
+
+Oppure dalla riga di comando, anche per vedere cosa contiene la ripresa, tagliarla o avere solo
+l'audio (servono numpy e ffmpeg):
 
     export PYTHONPATH=host
     python3 -m btsrec info prova.dat
@@ -74,13 +81,15 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make test     test degli strumenti sul Mac, senza toolchain Amiga
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
     make dist     archivio build/btsrec-VERSIONE.lha con guida e icone
+    make app      build/btsrecVideo.app, l'app per il Mac
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
 - `amiga/gui/`: la finestra MUI, che avvia il registratore
 - `common/`: la scrittura del formato, uguale su Amiga e nei test
 - `dist/`: guida AmigaGuide, icone e archivio
-- `host/btsrec/`: gli strumenti per il Mac
+- `mac/`: l'app per il Mac, in Swift
+- `host/btsrec/`: gli strumenti da riga di comando, in Python
 - `tests/`: i test; `tests/samples/natale.dat` e' la ripresa originale
 - `docs/`: [formato del file](docs/formato.md), [analisi e piano](docs/analisi.md)
 

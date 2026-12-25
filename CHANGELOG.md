@@ -2,6 +2,11 @@
 
 ## Non rilasciato
 
+App per il Mac:
+
+- `make app` crea `btsrecVideo.app`: si trascina la ripresa nella finestra e il video MP4 compare
+  accanto. Senza Python ne' ffmpeg, in italiano e in inglese. Non sovrascrive mai un file.
+
 Area con il mouse (0.7):
 
 - In `btsrecGUI` il pulsante "Disegna un'area..." fa scegliere con il mouse la parte di schermo da

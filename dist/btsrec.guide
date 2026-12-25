@@ -3,7 +3,7 @@
 @WORDWRAP
 @NODE Main "btsrec @VERSION@"
 
-@{b}btsrec@{ub} records a window, an area or a whole screen, together with the sound that programs send to AHI, while the Amiga keeps working. A small Python program then makes an MP4 video of it on a PC or Mac.
+@{b}btsrec@{ub} records a window, an area or a whole screen, together with the sound that programs send to AHI, while the Amiga keeps working. A small program then makes an MP4 video of it on a PC or Mac.
 
   @{"What it needs     " LINK Needs}
   @{"The window        " LINK Window}
@@ -109,7 +109,9 @@ Another program changed ahi.device during the recording, so btsrec cannot take i
 
 @NODE Video "Making the video"
 
-The drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
+@{b}On a Mac@{ub} with macOS 13 or later there is a small app: drop the recording on its window and the MP4 video appears beside it. To build it, copy the drawer @{b}source@{ub} there and type @{b}make app@{ub}. This needs the command line tools of Apple and Python 3.
+
+@{b}With Python:@{ub} the drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
 
   python3 -m btsrec info test.dat
   python3 -m btsrec video test.dat test.mp4

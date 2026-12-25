@@ -109,3 +109,21 @@ terminare il programma senza pulizia.
   e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
   titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;
   la finestra scelta viene portata davanti, e btsrec prende la prima.
+
+## L'app per il Mac
+
+| File | Compito |
+|---|---|
+| `mac/Recording.swift` | Legge BTS1 e BTS2; ogni numero del file viene controllato prima di usarlo |
+| `mac/Mix.swift` | Unisce l'audio, come `host/btsrec/mix.py` |
+| `mac/Video.swift` | Scrive l'MP4 con AVFoundation e lo mette accanto alla ripresa |
+| `mac/App.swift`, `Texts.swift` | La finestra, i testi in italiano e in inglese |
+| `mac/main.swift` | Avvio; con `--pcm`, `--rgb`, `--video`, `--beside` lavora senza finestra, per i test |
+
+- **Gli strumenti in Python restano il riferimento.** `test_mac.py` confronta le immagini, che
+  devono essere identiche, e l'audio, che puo' differire al massimo di 1 su 32768.
+- Il video si prepara in una cartella temporanea dello stesso disco e si sposta alla fine: accanto
+  alla ripresa non compare mai un file a meta'. Prima di cominciare si prova a scrivere li', cosi'
+  una cartella protetta si scopre subito.
+- Uscendo durante il lavoro l'app aspetta (al massimo 5 s) che il file temporaneo sia cancellato.
+- Senza Xcode le macro di SwiftUI non ci sono: niente `@State`, lo stato sta in `Jobs`.
