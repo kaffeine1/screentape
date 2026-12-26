@@ -260,3 +260,29 @@ Prima di arrivarci la macchina e' ripartita da sola piu' volte: due errori del l
 
 **Non provato.** "Apri cartella" con il Workbench vero, il lettore senza AHI o con un disco lento, le
 icone a quattro colori su un Workbench 3.1, MUI 3.8, il Caps Lock con il tasto stop.
+
+## AmigaOS 4, 26.12.2026, Sam460 (460EX, Kickstart 54.57, AHI 6.6, Radeon, 1920x1080 a 32 bit con gli effetti)
+
+Programmi nativi, compilati con `make os4 os4-tests`. Le prove nuove stanno in `tests/os4`.
+
+| Prova | Risultato |
+|---|---|
+| `probe`: DoIO, SendIO e BeginIO da PPC e da 68k | Ognuna vista una volta sola, metodo originale rimesso |
+| Tre `ahistress` PPC e tre 68k insieme, 8 s, 640x400 | 278 blocchi, tutti e sei gli ID, nessuno mescolato o perso, 160 fotogrammi su 160 |
+| CTRL-C mentre tre programmi suonano | File salvato, nessun processo rimasto |
+| `overpatch` prima e durante la ripresa | Riprese buone; resta un passaggio inattivo, come su OS 3 |
+| 100 riprese di 1 s con due programmi che suonano (`runseg`) | Nessun errore |
+| Memoria libera dopo altre 75 riprese, a riposo | Non cala. Subito dopo puo' sembrare di si': il sistema la restituisce con calma |
+| `disktest`: 20 MB in `RAM:`, 100 MB su `Work:` | Riletti uguali; il registratore aspetta al massimo 0,8 e 28 ms |
+| `disktest` 100 volte con `runseg`, che scarica subito il codice | Nessun errore |
+| `screentest`: finestra trasparente al 50% | Lo schermo letto contiene il risultato degli effetti; il puntatore non c'e' |
+| Finestra che si sposta, rimpicciolisce e si chiude | Seguita, il resto nero, file completo |
+| Schermo intero 1920x1080 | 16 fotogrammi in 6 s, fino a 346 ms l'uno |
+| `synctest 12`, 25 fotogrammi/s | Immagine tra -3 e +40 ms rispetto al suono: al massimo un fotogramma |
+| `screentape-mp4` sulla ripresa di prova | Identico byte per byte a quello fatto sul Mac |
+
+**Lettura dello schermo.** 33 MB/s, 254 ms per 1920x1080. Una blit verso la memoria normale non e' piu'
+veloce, ma una copia dentro la scheda dura 1,3 ms: si legge da quella, cosi' un fotogramma e' tutto dello
+stesso istante.
+
+**Non provato.** Disco pieno, registratore che va in crash durante la ripresa, 15 e 16 bit, altre schede.
