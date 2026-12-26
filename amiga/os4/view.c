@@ -361,6 +361,7 @@ static void poll_help(void)
 /* ---- the application ---- */
 
 static ULONG app;                       /* 0: application.library does not know us */
+static char program_file[PATH_SIZE];
 static struct MsgPort *app_port;
 static BOOL forced;
 
@@ -372,6 +373,35 @@ static void remember_box(void)
         box.width = window->Width - window->BorderLeft - window->BorderRight;
         box.height = window->Height - window->BorderTop - window->BorderBottom;
     }
+}
+
+/* Has the user put our icon in AmiDock? It adds one more for every program that runs, also then. */
+static BOOL dock_has_us(void)
+{
+    static const char path[] = "<key>FileName</key>";
+    char line[PATH_SIZE + 40], *s, *end;
+    BPTR f = Open((CONST_STRPTR)"ENV:Sys/AmiDock.amiga.com.xml", MODE_OLDFILE), us, other;
+    BOOL next = FALSE, found = FALSE;
+
+    if (!f)
+        return FALSE;
+    us = Lock((CONST_STRPTR)program_file, SHARED_LOCK);
+    while (us && !found && FGets(f, (STRPTR)line, sizeof(line))) {
+        if (next && (s = strstr(line, "<string>")) && (end = strstr(s, "</string>"))) {
+            *end = 0;
+            s += 8;
+            /* The same name first: the other files can be on a disk that is not there. */
+            if (!Stricmp(FilePart((CONST_STRPTR)s), FilePart((CONST_STRPTR)program_file))
+                && (other = Lock((CONST_STRPTR)s, SHARED_LOCK))) {
+                found = SameLock(us, other) == LOCK_SAME;
+                UnLock(other);
+            }
+        }
+        next = strstr(line, path) != NULL;
+    }
+    UnLock(us);
+    Close(f);
+    return found;
 }
 
 /* On the default public screen, where it was the last time if it fits there. */
@@ -390,13 +420,28 @@ static BOOL open_window(void)
     return window != NULL;
 }
 
-/* Without an icon it still comes back: at the end of a recording, or with a second start. */
+/* AmiDock shows us, with its own icon or with that of the user; a click on either brings us back. The user
+ * can have changed that since the start. */
+static BOOL in_dock(void)
+{
+    struct ApplicationIconInfo info;
+
+    if (!app || !FindApplication(FINDAPP_Name, "AmiDock", TAG_DONE))
+        return FALSE;
+    memset(&info, 0, sizeof(info));
+    info.iconType = dock_has_us() ? APPICONT_None : APPICONT_ProgramIcon;
+    SetApplicationAttrs(app, APPATTR_IconType, &info, TAG_DONE);
+    return TRUE;
+}
+
+/* An icon on the Workbench only without AmiDock: the one of the program can be there already. Without an
+ * icon it still comes back: at the end of a recording, or with a second start. */
 void view_hide(void)
 {
     if (!window)
         return;
     remember_box();
-    if (!IDoMethod(win, WM_ICONIFY, NULL))
+    if (in_dock() || !IDoMethod(win, WM_ICONIFY, NULL))
         IDoMethod(win, WM_CLOSE, NULL);
     window = NULL;
     if (app)
@@ -1102,15 +1147,14 @@ static BOOL build(const char *dir, const char *const *stop_keys)
 
 BOOL view_open(const char *drawer, const char *const *stop_keys)
 {
-    char file[PATH_SIZE];
-
     /* Not registered means that we run already, and the first one has got the message, or that it
      * does not work: then we go on without. */
-    strncpy(file, drawer, sizeof(file) - 1);
-    file[sizeof(file) - 1] = 0;
-    AddPart((STRPTR)file, (CONST_STRPTR)TITLE, sizeof(file));
+    strncpy(program_file, drawer, sizeof(program_file) - 1);
+    AddPart((STRPTR)program_file, (CONST_STRPTR)TITLE, sizeof(program_file));
     app = RegisterApplication(TITLE, REGAPP_URLIdentifier, "kaffeine.net", REGAPP_UniqueApplication, TRUE,
-                              REGAPP_FileName, file, REGAPP_HasIconifyFeature, TRUE,
+                              REGAPP_FileName, program_file, REGAPP_HasIconifyFeature, TRUE,
+                              /* with FALSE too it takes the icon away */
+                              dock_has_us() ? REGAPP_NoIcon : TAG_IGNORE, TRUE,
                               REGAPP_Description, text(T_DESCRIPTION), TAG_DONE);
     if (app)
         GetApplicationAttrs(app, APPATTR_Port, &app_port, TAG_DONE);

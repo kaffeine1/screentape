@@ -5,6 +5,8 @@
 #include <proto/graphics.h>
 #include "cgx.h"
 
+#define STRIP 30000             /* pixels read at once: 4 ms on a Sam460 */
+
 static struct BitMap *copy;     /* in the memory of the card */
 static ULONG copy_w, copy_h;
 
@@ -34,6 +36,7 @@ ULONG cgx_ReadPixelArray(APTR dst, ULONG dx, ULONG dy, ULONG mod, struct RastPor
                          ULONG sx, ULONG sy, ULONG w, ULONG h, ULONG fmt)
 {
     struct RastPort still;
+    ULONG y, n, rows = 1 + STRIP / w;
 
     (void)fmt;
     /* Without a layer the coordinates are those of the bitmap: always so for a screen. */
@@ -44,7 +47,10 @@ ULONG cgx_ReadPixelArray(APTR dst, ULONG dx, ULONG dy, ULONG mod, struct RastPor
         rp = &still;
         sx = sy = 0;
     }
-    ReadPixelArray(rp, sx, sy, dst, dx, dy, mod, PIXF_R8G8B8, w, h);
+    for (y = 0; y < h; y += n) {
+        n = h - y < rows ? h - y : rows;
+        ReadPixelArray(rp, sx, sy + y, dst, dx, dy + y, mod, PIXF_R8G8B8, w, n);
+    }
     return w * h;
 }
 

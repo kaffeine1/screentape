@@ -286,6 +286,19 @@ Native programs, compiled with `make os4 os4-tests`. The new tests are in `tests
 faster, but a copy inside the card takes 1.3 ms: the picture is read from that copy, so a frame is all
 from the same instant.
 
+That one long read kept every other program waiting. Now it is done in strips of 30000 pixels, about
+4 ms each. `lagtest`, a program that sleeps 20 ms, computes 1 ms and draws, during a recording of the
+whole screen (all at priority 0; Amigent's jobs run at -5, so `ChangeTaskPri 0` first):
+
+| | Sleep, mean and worst | Drawing, mean and worst |
+|---|---|---|
+| No recording | 20.1 and 24.0 ms | 0.1 and 0.2 ms |
+| One read | 37.5 and 279.0 ms | 8.8 and 259.7 ms |
+| Strips | 20.9 and 25.1 ms | 1.5 and 7.7 ms |
+
+The recording is as fast as before (18 frames in 7 s) and the pictures are the same. A lower
+priority changed nothing.
+
 **Not tested.** Disk full, recorder that crashes during the recording, 15 and 16 bits, other cards.
 
 ### The ReAction window, same day, same Sam460, in Italian
@@ -305,10 +318,13 @@ from the same instant.
 | Russian | The system refuses the catalog, because the Sam uses western characters: the window takes the next language |
 | Start with `WBRun` | It works; about 28 KB of memory less afterwards, measured once |
 | Icon in AmiDock | The 36x36 one of AmigaOS 3 was small and too low; with the 64x64 one it is as large and as high as the others |
+| ScreenTape put in AmiDock by the user, then a recording | AmiDock adds an icon for each program that runs, also then: there were two. Now there is one, and a click on it brings the window back with Stop |
+| Icon put in AmiDock, or taken away, while ScreenTape runs | Right from the next time the window hides |
+| Icon of ScreenTape left out on the Workbench | No second one beside it while the window is hidden |
 | Use by hand: a song in AmigaAMP recorded with its sound | Good sound and picture |
 
 **Not tested.** Double click on the icon of the program in a Workbench drawer, Russian and Polish with
-their own characters, a small screen, other themes.
+their own characters, a small screen, other themes, AmiDock not running (then the hidden window has an icon on the Workbench).
 
 ## The MUI window after the split, 26.12.2026, Vampire (MUI 5, 21.227), in Italian
 

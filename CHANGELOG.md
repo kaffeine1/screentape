@@ -7,7 +7,9 @@
 - The window and the player are made with ReAction and look like the rest of the system.
 - The sound of 68k programs is recorded together with that of native ones.
 - The picture has the effects of the screen, such as transparency.
-- The icon of the program has the size of the others in AmiDock.
+- The icon of the program has the size of the others in AmiDock. While the window is hidden, it is the
+  only one there, also if you have put it in AmiDock yourself.
+- During a recording the other programs go on without jerks, also with the whole screen.
 
 ## 0.12 (26.12.2026), first public version
 

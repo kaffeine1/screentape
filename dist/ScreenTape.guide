@@ -55,7 +55,8 @@ Start @{b}ScreenTape@{ub} with a double click.
 
 @{b}Stop key@{ub} is for programs that need Amiga R themselves: take Amiga S, Amiga Esc or Amiga F10 instead. If a key does not stop the recording, some other program took it first: try it with the other Amiga key, or choose another here. While a recording runs, the programs do not see the key you chose.
 
-If you forget the key, start ScreenTape again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
+@OS3 If you forget the key, start ScreenTape again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
+@OS4 If you forget the key, start ScreenTape again, or click its icon in AmiDock: it comes back with a @{b}Stop@{ub} button. If you have put ScreenTape in AmiDock yourself, that icon is the only one. Without AmiDock there is an icon on the Workbench screen: double click it.
 
 @{b}Motion@{ub} is the number of frames a second. Fewer make a smaller file and leave more time to other programs. @{b}Length@{ub} stops the recording by itself; a recording never lasts more than one hour.
 

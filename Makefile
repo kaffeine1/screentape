@@ -256,7 +256,7 @@ $(OS4)/ScreenTape: $(OS4_GUI)
 
 # For the tests on OS4: the programs of tests/os4 and those of tests/amiga that do not touch the 68k
 # table.
-OS4_TESTS := $(addprefix $(OS4)/tests/,probe screentest disktest runseg overpatch ahistress movewin walkwin synctest)
+OS4_TESTS := $(addprefix $(OS4)/tests/,probe screentest disktest lagtest runseg overpatch ahistress movewin walkwin synctest)
 OS4T       = $(OS4CC) $(OS4FLAGS) $(WARN) -Iamiga/os4 -Iamiga/include -Icommon
 os4-tests: $(OS4_TESTS)
 $(OS4)/tests/probe: tests/os4/probe.c $(addprefix $(OS4)/,amiga/src/patch.o amiga/src/stub_os4.o amiga/src/clock.o)
