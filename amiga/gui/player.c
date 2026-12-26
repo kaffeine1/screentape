@@ -15,15 +15,11 @@
 #include <stdio.h>
 #include <string.h>
 #include "screentape.h"
+#include "system.h"
+#include "cgx.h"
 #include "gui.h"
 #include "play.h"
 
-#define CYBRMATTR_DEPTH      0x80000007UL
-#define CYBRMATTR_ISCYBERGFX 0x80000008UL
-#define RECTFMT_RGB          0
-ULONG cgx_WritePixelArray(APTR src, ULONG sx, ULONG sy, ULONG mod, struct RastPort *rp,
-                          ULONG dx, ULONG dy, ULONG w, ULONG h, ULONG fmt);
-ULONG cgx_GetCyberMapAttr(struct BitMap *bm, ULONG attr);
 struct Library *CyberGfxBase;
 
 #define AHIST_M16S   1
@@ -32,7 +28,7 @@ struct Library *CyberGfxBase;
 #define PER_SECOND   2          /* a buffer is half a second */
 #define SLICE        40         /* ms of work, then the window gets a chance */
 #define TICK         100        /* ms, at most, until the time is shown again */
-#define FAR          400        /* ms: the time jumps instead of drifting there */
+#define FAR_OFF      400        /* ms: the time jumps instead of drifting there */
 #define STEPS        300        /* of the slider */
 #define MARGIN_X     40         /* what the window needs around the picture */
 #define MARGIN_Y     110
@@ -122,8 +118,8 @@ static void draw(Object *o, BOOL all)
 
 static void take_note(ULONG note, ULONG value);
 
-static ULONG dispatcher(register struct IClass *cl __asm("a0"), register Object *o __asm("a2"),
-                        register Msg msg __asm("a1"))
+static ULONG dispatcher(IN_REGISTER(struct IClass *, cl, "a0"), IN_REGISTER(Object *, o, "a2"),
+                        IN_REGISTER(Msg, msg, "a1"))
 {
     ULONG result;
 
@@ -297,7 +293,7 @@ static BOOL poll_sound(void)
 
             if (!last)
                 set_time(right);
-            else if (wrong > FAR || wrong < -FAR)
+            else if (wrong > FAR_OFF || wrong < -FAR_OFF)
                 set_time(right);
             else
                 at += wrong / 4;
@@ -593,7 +589,7 @@ static int open_player(const char *file, struct Screen *screen)
     enum Error e;
     int problem;
 
-    if (!(CyberGfxBase = OpenLibrary((CONST_STRPTR)"cybergraphics.library", 40)))
+    if (!(CyberGfxBase = OpenLibrary((CONST_STRPTR)CGX_LIBRARY, CGX_VERSION)))
         return M_NO_CGX;
     if ((problem = problem_of(screen)) >= 0)
         return problem;
@@ -641,7 +637,8 @@ BOOL player_open(Object *application, const char *file, struct Screen *screen)
 
 BOOL player_poll(void)
 {
-    ULONG next, t;
+    uint32_t next;
+    ULONG t;
     enum Error e;
     int more = 0;
 

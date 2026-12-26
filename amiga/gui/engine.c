@@ -17,7 +17,13 @@
 ULONG engine_signal;
 
 static struct MsgPort *port;
+#ifdef __amigaos4__
+static struct DeathMessage ended;       /* dos.library sends it when our code is not running any more */
+#define CHILD_STACK 65536               /* a filesystem can run on the stack of its caller */
+#else
 static struct Message ended;
+#define CHILD_STACK 8192
+#endif
 static struct Process *volatile child;  /* NULL when it has ended; change under Forbid() */
 static struct Progress progress;        /* public: screentape-mp4 writes there */
 static const char *program, *arguments;
@@ -54,7 +60,11 @@ static void child_main(void)
     /* Until this process is gone nobody may remove its code: no Permit(). */
     Forbid();
     child = NULL;
+#ifdef __amigaos4__
+    Permit();
+#else
     PutMsg(port, &ended);
+#endif
 }
 
 BOOL engine_open(void)
@@ -104,12 +114,21 @@ BOOL engine_start(enum Program p, const char *prog, const char *args)
     progress.percent = 0;
     progress.left = PROGRESS_UNKNOWN;
     memset(&result, 0, sizeof(result));
+#ifdef __amigaos4__
+    ended.dm_Msg.mn_ReplyPort = port;
+    ended.dm_Msg.mn_Length = sizeof(ended);
+#else
     ended.mn_Length = sizeof(ended);
+#endif
     Forbid();                   /* it must not end before child is set */
     child = CreateNewProcTags(NP_Entry, (ULONG)child_main, NP_Name, (ULONG)FilePart((CONST_STRPTR)prog),
-                              NP_Cli, TRUE, NP_StackSize, 8192,
+                              NP_Cli, TRUE, NP_StackSize, CHILD_STACK,
                               /* a video takes long: the Amiga stays free for other work */
-                              NP_Priority, p == RECORDER ? 0 : -1, TAG_DONE);
+                              NP_Priority, p == RECORDER ? 0 : -1,
+#ifdef __amigaos4__
+                              NP_Child, TRUE, NP_NotifyOnDeathMessage, (ULONG)&ended,
+#endif
+                              TAG_DONE);
     progress.worker = child ? &child->pr_Task : NULL;
     Permit();
     return child != NULL;
@@ -133,6 +152,10 @@ BOOL engine_poll(struct EngineEnd *end)
 {
     if (!GetMsg(port))
         return FALSE;
+#ifdef __amigaos4__
+    /* CreateNewProcTags() may break Forbid(): the process can be over before child was set. */
+    child = NULL;
+#endif
     *end = result;
     return TRUE;
 }

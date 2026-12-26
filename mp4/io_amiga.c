@@ -73,6 +73,11 @@ void file_seek(struct File *f, uint32_t pos)
 
 uint32_t file_size(struct File *f)
 {
+#ifdef __amigaos4__
+    int64 size = GetFileSize(f->fh);
+
+    return size < 0 ? 0 : size > 0xFFFFFFFFLL ? 0xFFFFFFFFUL : (uint32_t)size;
+#else
     struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
     uint32_t size = 0;
 
@@ -82,6 +87,7 @@ uint32_t file_size(struct File *f)
         FreeDosObject(DOS_FIB, fib);
     }
     return size;
+#endif
 }
 
 void file_close(struct File *f)

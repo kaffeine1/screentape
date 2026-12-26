@@ -46,7 +46,7 @@ BOOL audio_open(ULONG bytes)
         return FALSE;
     opened = TRUE;
     /* Cleared: the padding of the chunks must not carry old memory into the file. */
-    ring_init(&audio_ring, AllocVec(bytes, MEMF_FAST | MEMF_PUBLIC | MEMF_CLEAR), bytes);
+    ring_init(&audio_ring, ring_memory(bytes), bytes);
     return TRUE;
 }
 

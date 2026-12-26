@@ -21,7 +21,7 @@ VERSION := 0.12
 DATE    := 26.12.2026
 
 BUILD   := build
-HEADERS := amiga/include/screentape.h amiga/include/ahireq.h common/bts2.h common/ring.h common/bytes.h
+HEADERS := amiga/include/screentape.h amiga/include/cgx.h amiga/include/system.h amiga/include/ahireq.h common/bts2.h common/ring.h common/bytes.h
 OBJS    := $(addprefix $(BUILD)/,main.o audio.o video.o clock.o patch.o writer.o hotkey.o bts2.o ring.o \
              stub.o cgx.o)
 
@@ -198,3 +198,54 @@ $(APP)/Contents/MacOS/ScreenTapeVideo: $(MAC_ARCHS) $(BUILD)/mac/icon.icns mac/I
 
 clean:
 	rm -rf $(BUILD)
+
+# AmigaOS 4.1 (PowerPC): make os4. Il compilatore sta in un container, che ha anche il suo make: da
+# fuori si chiama lui, con questo stesso Makefile, senza rete e con i sorgenti in sola lettura.
+# Con un ppc-amigaos-gcc nel PATH il container non serve.
+OS4_MORE  := amiga/src/patch amiga/src/stub_os4 amiga/src/video amiga/os4/cgx
+OS4       := $(BUILD)/os4
+OS4CC     ?= ppc-amigaos-gcc
+OS4IMAGE  ?= walkero/amigagccondocker:os4-gcc11
+# PowerPC a 32 bit e basta, senza AltiVec ne' istruzioni di un solo modello: 440, 460, 603e, 7447, e5500.
+OS4FLAGS  ?= -O2 -mcpu=powerpc -mcrt=newlib
+# os4.h fa compilare le chiamate scritte per AmigaOS 3. Senza -ffp-contract=off i conti con la virgola
+# si arrotondano in un altro modo, e il video non sarebbe piu' uguale byte per byte.
+OS4SYS    := -include amiga/os4/os4.h -Wno-pointer-sign -Wno-deprecated-declarations
+OS4_REC   := $(addprefix $(OS4)/,$(addsuffix .o,$(addprefix amiga/src/,main audio clock writer hotkey) \
+               amiga/os4/disk common/bts2 common/ring $(OS4_MORE)))
+OS4_MP4   := $(patsubst %.c,$(OS4)/%.o,$(MP4_SRC) mp4/main.c mp4/io_amiga.c $(AAC))
+OS4_GUI   := $(patsubst %,$(OS4)/%.o,$(addprefix amiga/gui/,main engine windows area logic text player open) \
+               amiga/src/clock amiga/os4/cgx $(addprefix mp4/,play recording segments mix io_amiga))
+OS4_BIN   := $(OS4)/screentape-rec $(OS4)/screentape-mp4 $(OS4)/ScreenTape
+
+.PHONY: os4
+ifneq ($(shell command -v $(OS4CC) 2>/dev/null),)
+os4: $(OS4_BIN)
+
+$(OS4)/screentape-rec: $(OS4_REC)
+	$(OS4CC) $(OS4FLAGS) -o $@ $(OS4_REC) -lauto
+
+$(OS4)/screentape-mp4: $(OS4_MP4)
+	$(OS4CC) $(OS4FLAGS) -o $@ $(OS4_MP4) -lm
+
+$(OS4)/ScreenTape: $(OS4_GUI)
+	$(OS4CC) $(OS4FLAGS) -o $@ $(OS4_GUI) -lauto -lm
+
+$(OS4)/%.o: %.S
+	@mkdir -p $(@D)
+	$(OS4CC) $(OS4FLAGS) -c -o $@ $<
+
+$(sort $(filter-out %/stub_os4.o,$(OS4_REC)) $(OS4_MP4) $(OS4_GUI)): $(OS4)/%.o: %.c $(MP4_DEP) $(HEADERS) amiga/os4/os4.h
+	@mkdir -p $(@D)
+	$(OS4CC) $(OS4FLAGS) -ffp-contract=off -DNDEBUG -Iamiga/os4 -Iamiga/gui -I$(BUILD)/gui $(MP4_INC) \
+	  $(if $(filter mp4/vo-aacenc/% mp4/h264.c,$<),-w -D__unused= -fwrapv -fno-strict-aliasing,$(WARN)) \
+	  $(if $(filter amiga/% common/ring.c mp4/main.c mp4/io_amiga.c,$<),$(OS4SYS)) \
+	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -c -o $@ $<
+else
+# Due volte: sotto emulazione ogni tanto il compilatore si pianta senza motivo.
+OS4RUN = docker run --rm --platform linux/amd64 --network none -v "$(CURDIR)":/opt/code:ro \
+           -v "$(CURDIR)/$(OS4)":/opt/code/$(OS4) -w /opt/code $(OS4IMAGE) make --no-print-directory
+os4: $(BUILD)/gui/texts.h
+	@mkdir -p $(OS4)
+	$(OS4RUN) -k -j4 os4 || $(OS4RUN) os4
+endif

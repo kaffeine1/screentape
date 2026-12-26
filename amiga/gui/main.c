@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "screentape.h"
+#include "system.h"
 #include "gui.h"
 #include "logic.h"
 #include "progress.h"
@@ -29,16 +30,23 @@ static struct LocaleBase *locale_base;
  * find it and say that it is running already. */
 #define TITLE     "ScreenTape"
 #define SUPPORT   "www.patreon.com/c/kaffeine1\ngithub.com/sponsors/kaffeine1\nko-fi.com/kaffeine1"
-#define MUI_MIN   19            /* MUI 3.8 */
+#define MUI_MIN   19            /* MUI 3.8; on AmigaOS 4 the first one is 20 */
 #define PATH_SIZE 256
 #define NAME_SIZE 27            /* with .dat it fits into the 30 of old filesystems */
 #define NO_ENTRY  (-1)
 
+#ifdef __amigaos4__
+#include <signal.h>
+struct MUIMasterIFace *IMUIMaster;
+/* dos.library looks for this when it starts the program. */
+static const char stack[] __attribute__((used)) = "$STACK:131072";
+#else
 /* MUI needs more than the 4 KB of an old Shell. libnix changes the stack before main() if
  * __stkinit is linked. */
 unsigned long __stack = 32768;
 extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
+#endif
 
 enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN,
        ID_DRAW, ID_SHOWN, ID_VIDEO, ID_CHOSEN, ID_PLAY, ID_PLAY_FILE, ID_OPEN, ID_KEY };
@@ -1222,8 +1230,12 @@ int main(void)
     APTR old = me->pr_WindowPtr;
     int rc = RETURN_FAIL;
 
+#ifdef __amigaos4__
+    signal(SIGINT, SIG_IGN);            /* as __chkabort(), for newlib */
+#endif
     open_language();
-    if (!(MUIMasterBase = OpenLibrary((CONST_STRPTR)MUIMASTER_NAME, MUI_MIN))) {
+    if (!(MUIMasterBase = OpenLibrary((CONST_STRPTR)MUIMASTER_NAME, MUI_MIN))
+        || !GET_INTERFACE(IMUIMaster, MUIMasterBase)) {
         struct EasyStruct es = { sizeof(es), 0, (STRPTR)TITLE, (STRPTR)text(T_NO_MUI), (STRPTR)"OK" };
         EasyRequestArgs(NULL, &es, NULL, NULL);
         close_language();
@@ -1251,6 +1263,7 @@ int main(void)
     engine_close();
     clock_close();
     me->pr_WindowPtr = old;
+    DROP_INTERFACE(IMUIMaster);
     CloseLibrary(MUIMasterBase);
     close_language();
     return rc;

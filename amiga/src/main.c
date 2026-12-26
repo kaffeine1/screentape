@@ -24,6 +24,10 @@
 /* For the Version command. */
 static const char version[] __attribute__((used)) = "$VER: screentape-rec " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
+#ifdef __amigaos4__
+static const char stack[] __attribute__((used)) = "$STACK:65536";
+#endif
+
 static struct Video video;
 
 static void say(const char *text)
@@ -103,6 +107,9 @@ static int record_to(const char *name, const struct Source *src, ULONG secs, ULO
     static const char *const patch_error[] = {
         0, "another screentape-rec is recording", "not enough memory",
         "ahi.device was loaded again since the last run, restart the Amiga"
+#ifdef __amigaos4__
+        , "cannot open ahi.device 4"
+#endif
     };
     UBYTE head[BTS_HEADER_SIZE], done[8 + BTS_DONE_SIZE];
     const char *err;

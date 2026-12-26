@@ -23,7 +23,8 @@ extern ULONG clock_signal;      /* signal mask */
 
 /* patch.c: hook on BeginIO() of a device */
 typedef void (*PatchHook)(struct AHIRequest *);     /* argument on the stack */
-enum { PATCH_OK, PATCH_BUSY, PATCH_NOMEM, PATCH_CONFUSED };
+enum { PATCH_OK, PATCH_BUSY, PATCH_NOMEM, PATCH_CONFUSED,
+       PATCH_FOREIGN };         /* AmigaOS 4: a 68k ahi.device, or a protected one */
 
 int  patch_install(struct Device *dev, PatchHook hook);
 /* Stops new calls to the hook and waits for the running ones, at most ticks/50
@@ -33,6 +34,15 @@ BOOL patch_drain(ULONG ticks);
  * pass-through stays in memory and the next run uses it again.
  * Call only after patch_drain() returned TRUE. */
 BOOL patch_remove(void);
+
+/* Memory for a ring: other tasks write to it, partly under Disable(), so it must never be paged
+ * out. On AmigaOS 4 MEMF_SHARED is locked by default; MEMF_PUBLIC would also ask for contiguous
+ * physical memory. */
+#ifdef __amigaos4__
+#define ring_memory(bytes) AllocVecTags(bytes, AVT_Type, MEMF_SHARED, AVT_ClearWithValue, 0, TAG_DONE)
+#else
+#define ring_memory(bytes) AllocVec(bytes, MEMF_FAST | MEMF_PUBLIC | MEMF_CLEAR)
+#endif
 
 /* audio.c */
 extern struct ring audio_ring;

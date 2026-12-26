@@ -6,6 +6,7 @@
 
 #include <exec/types.h>
 #include <intuition/intuition.h>
+#include <intuition/classusr.h>
 #include "logic.h"
 
 /* windows.c: what can be recorded on the default public screen */

@@ -14,8 +14,16 @@
 #include <string.h>
 #include "screentape.h"
 
+#ifdef __amigaos4__
+#include <exec/execbase.h>       /* CACRF_ */
+#include <exec/interfaces.h>
+#include <stddef.h>
+/* Not the name of the 68k version: that one can run here too, and must not find our PatchMem. */
+#define PATCH_NAME  "screentape.os4.beginio.1"
+#else
 #define LVO_BEGINIO (-30)
 #define PATCH_NAME  "screentape.beginio.1"      /* change it if PatchMem changes */
+#endif
 
 extern UBYTE stub_start[], stub_state[], stub_end[];
 
@@ -35,31 +43,69 @@ struct PatchMem {
 
 static struct PatchMem *pm;
 
+#ifdef __amigaos4__
+/* exec calls the BeginIO method of this interface for DoIO(), SendIO() and BeginIO(), also when
+ * a 68k program calls them, and the 68k vector of ahi.device ends there too: one patch sees all,
+ * a second one on the 68k vector would see those calls twice. */
+static struct DeviceManagerInterface *methods(struct Device *dev)
+{
+    struct Library *l = &dev->dd_Library;
+
+    return l->lib_ABIVersion == LIBABI_MIFACE
+        ? ((struct ExtendedLibrary *)((UBYTE *)l + l->lib_PosSize))->IDevice : NULL;
+}
+
+static APTR vector(struct Device *dev)
+{
+    return (APTR)methods(dev)->BeginIO;
+}
+
+static void set_vector(struct Device *dev, APTR f)
+{
+    SetMethod((struct Interface *)methods(dev), offsetof(struct DeviceManagerInterface, BeginIO), f);
+}
+
+/* Only MEMF_EXECUTABLE memory can run. The allocation may break Forbid(). */
+#define ALLOC(n)   AllocVecTags(n, AVT_Type, MEMF_EXECUTABLE, AVT_ClearWithValue, 0, TAG_DONE)
+#define FREE(p, n) FreeVec(p)
+#define FLUSH(p, n) CacheClearE(p, n, CACRF_ClearI | CACRF_ClearD)
+#else
 /* Address in the jump table: JMP abs.l is a word, then the address. */
 static APTR vector(struct Device *dev)
 {
     return *(APTR *)((UBYTE *)dev + LVO_BEGINIO + 2);
 }
 
+#define set_vector(dev, f) (SetFunction((struct Library *)(dev), LVO_BEGINIO, f), CacheClearU())
+#define ALLOC(n)   AllocMem(n, MEMF_PUBLIC | MEMF_CLEAR)
+#define FREE(p, n) FreeMem(p, n)
+#define FLUSH(p, n) CacheClearU()
+#endif
+
 static struct PatchMem *create(void)
 {
     ULONG len = stub_end - stub_start;
-    struct PatchMem *p = AllocMem(sizeof(*p) + len, MEMF_PUBLIC | MEMF_CLEAR);
+    struct PatchMem *p = ALLOC(sizeof(*p) + len);
     if (!p)
         return NULL;
     memcpy(p->code, stub_start, len);
     p->state = (struct StubState *)((UBYTE *)p->code + (stub_state - stub_start));
     strcpy(p->name, PATCH_NAME);
     p->sem.ss_Link.ln_Name = p->name;
-    CacheClearU();
+    FLUSH(p->code, len);
     return p;
 }
 
 int patch_install(struct Device *dev, PatchHook hook)
 {
-    struct PatchMem *p, *fresh = create();
+    struct PatchMem *p, *fresh;
     int rc = PATCH_OK;
 
+#ifdef __amigaos4__
+    if (!methods(dev) || (methods(dev)->Data.Flags & IFLF_PROTECTED))
+        return PATCH_FOREIGN;
+#endif
+    fresh = create();
     Forbid();
     p = (struct PatchMem *)FindSemaphore((STRPTR)PATCH_NAME);
     if (!p && fresh) {
@@ -85,8 +131,13 @@ int patch_install(struct Device *dev, PatchHook hook)
                 ReleaseSemaphore(&p->sem);
                 p = fresh;
                 fresh = NULL;
+#ifdef __amigaos4__
+                AddSemaphore(&p->sem);  /* initialises it: take it afterwards */
+                AttemptSemaphore(&p->sem);
+#else
                 AttemptSemaphore(&p->sem);
                 AddSemaphore(&p->sem);
+#endif
             } else {
                 ReleaseSemaphore(&p->sem);
                 rc = PATCH_NOMEM;
@@ -97,8 +148,7 @@ int patch_install(struct Device *dev, PatchHook hook)
         else if (!p->dev) {
             /* Set the original first: the stub can run right after SetFunction(). */
             p->state->original = vector(dev);
-            SetFunction((struct Library *)dev, LVO_BEGINIO, (APTR)p->code);
-            CacheClearU();
+            set_vector(dev, (APTR)p->code);
             p->dev = dev;
             dev->dd_Library.lib_OpenCnt++;  /* the device stays while the stub is in it */
         } else if (p->dev != dev) {
@@ -113,7 +163,7 @@ int patch_install(struct Device *dev, PatchHook hook)
     Permit();
 
     if (fresh)
-        FreeMem(fresh, sizeof(*fresh) + (stub_end - stub_start));
+        FREE(fresh, sizeof(*fresh) + (stub_end - stub_start));
     return rc;
 }
 
@@ -141,8 +191,7 @@ BOOL patch_remove(void)
     Forbid();
     now = vector(p->dev);
     if (now == (APTR)p->code) {
-        SetFunction((struct Library *)p->dev, LVO_BEGINIO, p->state->original);
-        CacheClearU();
+        set_vector(p->dev, p->state->original);
         out = TRUE;
     } else if (now == p->state->original)
         out = TRUE;

@@ -14,13 +14,17 @@
 #define TEMPLATE "FROM/A,TO"
 
 /* The encoders keep large tables there: with the 4 KB of a Shell the memory next to it would be
- * overwritten. __stkinit() of libnix changes to a stack of this size. */
+ * overwritten. __stkinit() of libnix changes to a stack of this size, AmigaOS 4 reads the text. */
+#ifdef __amigaos4__
+static const char stack[] __attribute__((used)) = "$STACK:200000";
+#else
 unsigned long __stack = 200000;
 extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
 
 /* The one of libnix would end the program at CTRL-C and leave half a file. */
 void __chkabort(void) { }
+#endif
 
 static const char version[] __attribute__((used)) = "$VER: screentape-mp4 " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 

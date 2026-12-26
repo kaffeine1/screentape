@@ -17,6 +17,13 @@
 #define PIECES  16
 #define RUN_MAX (PIECE * PIECES)
 
+#ifdef __amigaos4__
+static struct MsgPort *disk;            /* our own process, amiga/os4/disk.c */
+#define DISK    disk
+#else
+#define DISK    fh->fh_Type
+#endif
+
 ULONG writer_signal;
 LONG  writer_error;
 ULONG writer_bytes;             /* written for sure, without the header */
@@ -48,13 +55,21 @@ BOOL writer_open(const char *name, const UBYTE *head, ULONG len)
         writer_error = IoErr();
         return FALSE;
     }
+#ifdef __amigaos4__
+    if (!(disk = disk_open(file, port))) {
+        writer_error = ERROR_NO_FREE_STORE;
+        return FALSE;
+    }
+#endif
     head_len = sent = len;
     return TRUE;
 }
 
 static void send(void)
 {
+#ifndef __amigaos4__
     struct FileHandle *fh = BADDR(file);
+#endif
 
     while (run_left && idle_n && !writer_error) {
         struct DosPacket *pkt = idle[--idle_n];
@@ -62,28 +77,39 @@ static void send(void)
         if (n > run_left)
             n = run_left;
         pkt->dp_Type = ACTION_WRITE;
+#ifndef __amigaos4__
         pkt->dp_Arg1 = fh->fh_Arg1;
+#endif
         pkt->dp_Arg2 = (LONG)run;
         pkt->dp_Arg3 = n;
         run += n;
         run_left -= n;
         sent += n;
-        SendPkt(pkt, fh->fh_Type, port);
+        SendPkt(pkt, DISK, port);
     }
 }
 
 static BOOL start(struct ring *r)
 {
+#ifndef __amigaos4__
     struct FileHandle *fh = BADDR(file);
+#endif
     ULONG n = ring_peek(r, &run, RUN_MAX);
 
     if (!n)
         return FALSE;
+#ifdef __amigaos4__
+    if (n > ~sent) {                    /* no recording is longer than 4 GB */
+        writer_error = ERROR_OBJECT_TOO_LARGE;
+        return FALSE;
+    }
+#else
     if (!fh->fh_Type) {                 /* NIL: has no filesystem behind it */
         ring_release(r, n);
         writer_bytes += n;
         return FALSE;
     }
+#endif
     busy = r;
     busy_len = run_left = n;
     writer_signal = 1UL << port->mp_SigBit;
@@ -138,6 +164,9 @@ void writer_flush(void)
 
 BOOL writer_close(const UBYTE *tail, ULONG len)
 {
+#ifdef __amigaos4__
+    disk_close();                       /* from here on the file is only ours */
+#endif
     if (file) {
         /* What came after a failed piece does not belong there. */
         if (writer_error)

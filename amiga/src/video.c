@@ -11,14 +11,7 @@
 #include <graphics/layers.h>
 #include <string.h>
 #include "screentape.h"
-
-#define CYBRMATTR_DEPTH      0x80000007UL
-#define CYBRMATTR_ISCYBERGFX 0x80000008UL
-#define RECTFMT_RGB          0
-
-ULONG cgx_ReadPixelArray(APTR dst, ULONG dx, ULONG dy, ULONG mod, struct RastPort *rp,
-                         ULONG sx, ULONG sy, ULONG w, ULONG h, ULONG fmt);
-ULONG cgx_GetCyberMapAttr(struct BitMap *bm, ULONG attr);
+#include "cgx.h"
 
 struct Library *CyberGfxBase;
 struct ring video_ring;
@@ -67,9 +60,9 @@ const char *video_open(struct Video *v, const struct Source *src, ULONG bytes)
     LONG w, h;
     UBYTE *buf;
 
-    CyberGfxBase = OpenLibrary((CONST_STRPTR)"cybergraphics.library", 40);
+    CyberGfxBase = OpenLibrary((CONST_STRPTR)CGX_LIBRARY, CGX_VERSION);
     if (!CyberGfxBase)
-        return "needs cybergraphics.library 40";
+        return CGX_NEEDED;
     v->screen = LockPubScreen((CONST_STRPTR)src->pubscreen);
     if (!v->screen)
         return "no public screen with that name";
@@ -171,6 +164,7 @@ void video_close(struct Video *v)
     FreeVec(v->prev);
     if (v->screen)
         UnlockPubScreen(NULL, v->screen);
+    cgx_forget();
     if (CyberGfxBase)
         CloseLibrary(CyberGfxBase);
     CyberGfxBase = NULL;

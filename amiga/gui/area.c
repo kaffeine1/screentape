@@ -21,6 +21,12 @@
 #define LINE   2                /* a dark and a light line, one of them is always visible */
 #define MARGIN 4
 
+#ifdef __amigaos4__             /* not see-through, whatever the user likes for windows, and above the docks */
+#define COVER WA_StayTop, TRUE, WA_Opaqueness, 255, WA_OverrideOpaqueness, TRUE, WA_DropShadows, FALSE,
+#else
+#define COVER
+#endif
+
 ULONG area_signal;
 
 static struct Window *win;
@@ -149,7 +155,7 @@ BOOL area_open(const struct Area *old)
                              WA_Width, s->Width, WA_Height, s->Height,
                              WA_Borderless, TRUE, WA_Activate, TRUE, WA_SimpleRefresh, TRUE,
                              WA_BackFill, (ULONG)LAYERS_NOBACKFILL, WA_RMBTrap, TRUE, WA_ReportMouse, TRUE,
-                             WA_IDCMP, IDCMP_MOUSEBUTTONS | IDCMP_MOUSEMOVE | IDCMP_VANILLAKEY
+                             COVER WA_IDCMP, IDCMP_MOUSEBUTTONS | IDCMP_MOUSEMOVE | IDCMP_VANILLAKEY
                                        | IDCMP_INACTIVEWINDOW | IDCMP_REFRESHWINDOW,
                              TAG_DONE);
     }
