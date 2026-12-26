@@ -45,6 +45,10 @@ static ULONG last_step;         /* of the slider */
 static ULONG level;             /* of the slider, as the player knows it */
 static volatile ULONG rendered; /* so often the system has drawn the place of the picture */
 static ULONG drawn;             /* `rendered` when the whole picture was drawn */
+static BOOL slider_late, time_late;     /* not shown yet: it was no moment for that, see view_calm() */
+static ULONG late_level;
+static char times[2][40];       /* the button only keeps the address, and may be drawing the other one */
+static int time_now;
 
 /* ---- what the system calls ---- */
 
@@ -203,6 +207,7 @@ BOOL pview_create(const char *title, ULONG width, ULONG height, ULONG steps)
     picture_height = height;
     last_step = steps;
     level = 0;
+    slider_late = time_late = FALSE;
     me = FindTask(NULL);
     if (!(shape_class = MakeClass(NULL, "imageclass", NULL, 0, 0)))
         return FALSE;
@@ -392,7 +397,12 @@ void pview_show(void)
 void pview_slider(ULONG value)
 {
     if (value == level || slider_level() != level
-        || (window && (((struct Gadget *)object[O_ROOT])->Activation & GACT_ACTIVEGADGET)))
+        || (window && (((struct Gadget *)object[O_ROOT])->Activation & GACT_ACTIVEGADGET))) {
+        slider_late = FALSE;
+        return;
+    }
+    late_level = value;
+    if ((slider_late = window && !view_calm()))
         return;
     change(O_SLIDER, SLIDER_Level, value);
     level = slider_level();             /* asked, or a rounded one would look like the user's */
@@ -400,10 +410,21 @@ void pview_slider(ULONG value)
 
 void pview_time(const char *s)
 {
-    static char copies[2][40];          /* the button only keeps the address, and may be drawing it */
-    static int which;
+    if (!time_late)                     /* else the button does not have the last one yet */
+        time_now ^= 1;
+    strcpy(times[time_now], s);
+    if (!(time_late = window && !view_calm()))
+        change(O_CLOCK, GA_Text, (ULONG)times[time_now]);
+}
 
-    which ^= 1;
-    strcpy(copies[which], s);
-    change(O_CLOCK, GA_Text, (ULONG)copies[which]);
+void pview_late(void)
+{
+    if (!window)
+        return;
+    if (slider_late)
+        pview_slider(late_level);
+    if (time_late && view_calm()) {
+        time_late = FALSE;
+        change(O_CLOCK, GA_Text, (ULONG)times[time_now]);
+    }
 }

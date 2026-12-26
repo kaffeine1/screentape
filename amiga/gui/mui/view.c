@@ -216,6 +216,11 @@ struct Screen *view_screen(void)
     return value(win, MUIA_Window_Open) ? (struct Screen *)value(win, MUIA_Window_Screen) : NULL;
 }
 
+BOOL view_calm(void)
+{
+    return TRUE;
+}
+
 LONG view_ask(const char *buttons, const char *s)
 {
     return MUI_Request(app, win, 0, (CONST_STRPTR)TITLE, (CONST_STRPTR)buttons, (CONST_STRPTR)"%s", (ULONG)s);

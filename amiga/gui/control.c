@@ -764,7 +764,7 @@ static void tick(void)
             stop_drawing();
             tell(T_NO_START, NULL);
         }
-    } else if (view_screen()) {
+    } else if (view_screen() && view_calm()) {
         if (busy())
             show_progress();
         else

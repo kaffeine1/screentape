@@ -85,6 +85,8 @@ void view_show(void);           /* back, and in front of everything, also if the
 BOOL view_hidden(void);
 BOOL view_force_quit(void);     /* with EV_CLOSE: no question may be asked */
 struct Screen *view_screen(void);       /* of the open window; NULL: there is no open window */
+/* FALSE: a bad moment to change gadgets just because time has passed. Leave it for the next time. */
+BOOL view_calm(void);
 
 /* A requester. In `buttons` | separates them, _ is before the key and * before the one for Return.
  * 1 for the first, 2 for the second..., 0 for the last one. Returns when it is answered. */

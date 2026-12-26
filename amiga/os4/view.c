@@ -34,6 +34,7 @@ static const char stack[] __attribute__((used)) = "$STACK:131072";
 #define DRAWER_SIZE (PATH_SIZE - 40)    /* a name must fit behind it */
 
 static Object *win, *gadget[G_NONE], *status, *row, *slot, *gauge;
+static Object *drawer_button;           /* beside G_DRAWER; its ID is that of G_NONE */
 static struct Window *window;           /* NULL while it is hidden */
 static struct MsgPort *icon_port;       /* what happens to our icon on the Workbench */
 static BOOL disabled[G_NONE];
@@ -135,13 +136,14 @@ int view_list_active(void)
     return i < 0 || i >= count ? NO_ENTRY : i;
 }
 
-/* view_event() sees the change and tells it. */
+/* view_event() sees the change and tells it. The gadget has a cursor of its own, which we leave alone:
+ * once it is there it stays, as dots on a line, also when another one is chosen. */
 void view_list_select(int i)
 {
     if (i == NO_ENTRY)
         set(gadget[G_LIST], LISTBROWSER_Selected, -1);
     else
-        set(gadget[G_LIST], LISTBROWSER_Selected, i, LISTBROWSER_CursorSelect, i, LISTBROWSER_MakeVisible, i);
+        set(gadget[G_LIST], LISTBROWSER_Selected, i, LISTBROWSER_MakeVisible, i);
 }
 
 void view_list_end(int active)
@@ -154,20 +156,14 @@ void view_list_end(int active)
 
 const char *view_string(enum Widget g)
 {
-    static char drawer[DRAWER_SIZE];            /* getfile.gadget has no limit */
-    const char *s = (const char *)value(gadget[g], g == G_DRAWER ? GETFILE_Drawer : STRINGA_TextVal);
+    const char *s = (const char *)value(gadget[g], STRINGA_TextVal);
 
-    if (!s)
-        return "";
-    if (g != G_DRAWER)
-        return s;
-    strncpy(drawer, s, sizeof(drawer) - 1);
-    return drawer;
+    return s ? s : "";
 }
 
 void view_set_string(enum Widget g, const char *s)
 {
-    set(gadget[g], g == G_DRAWER ? GETFILE_Drawer : STRINGA_TextVal, s);
+    set(gadget[g], STRINGA_TextVal, s);
 }
 
 ULONG view_choice(enum Widget g)
@@ -200,6 +196,8 @@ void view_enable(enum Widget g, BOOL on)
         enable_item(g == G_MENU_PLAY ? 0 : 1, on);
     else
         set(gadget[g], GA_Disabled, !on);
+    if (g == G_DRAWER)
+        set(drawer_button, GA_Disabled, !on);
 }
 
 /* Only the strings get the keys from Intuition. While no gadget has them they come to key(), which
@@ -259,11 +257,63 @@ void view_busy(BOOL on)
         RethinkLayout((struct Gadget *)row, window, NULL, TRUE);
 }
 
-/* ---- the help ---- */
+/* ---- the help, and the moments to keep still ---- */
 
 static AMIGAGUIDECONTEXT guide;         /* works on by itself; its messages come to poll_help() */
 static BOOL guide_ready;
 static enum Page page;                  /* the one to show */
+static ULONG windows_then;              /* view_calm() has seen these */
+
+/* amigaguide.datatype changes gadgets while it lays out its window: for that Intuition takes two of its
+ * locks the wrong way round. If another program changes a gadget at that moment, both wait for ever, and
+ * the mouse and the keyboard with them (AmigaOS 4.1 FE U3). The list changes when a window opens, so we
+ * would meet it often. We wait until the windows have been the same for a while, not counting numbers in
+ * the titles; but something moves all the time on some screens, so not longer than LONGEST. */
+#define STILL   (TICKS_PER_SECOND * 4 / 5)
+#define LONGEST (TICKS_PER_SECOND * 5)
+
+static ULONG windows_now(void)
+{
+    ULONG lock = LockIBase(0), sum = 1;
+    struct Window *w;
+    const char *t;
+
+    Forbid();                           /* the titles belong to other programs */
+    for (w = window->WScreen->FirstWindow; w; w = w->NextWindow) {
+        sum = sum * 31 + (ULONG)w;
+        for (t = (const char *)w->Title; t && *t; t++)
+            if (*t < '0' || *t > '9')
+                sum = sum * 31 + *t;
+    }
+    Permit();
+    UnlockIBase(lock);
+    return sum;
+}
+
+BOOL view_calm(void)
+{
+    static LONG moved, waiting_since, asked;
+    struct DateStamp d;
+    ULONG sum;
+    LONG now;
+
+    if (!window)
+        return TRUE;
+    DateStamp(&d);
+    now = (d.ds_Days % 1000 * 1440 + d.ds_Minute) * 60 * TICKS_PER_SECOND + d.ds_Tick;
+    sum = windows_now();
+    if (sum != windows_then || (guide && !guide_ready)) {
+        windows_then = sum;
+        moved = now;
+    }
+    if (now < asked || now - asked > 2 * TICKS_PER_SECOND)
+        waiting_since = now;            /* nobody was waiting */
+    asked = now;
+    if (now >= moved && now - moved < STILL && now >= waiting_since && now - waiting_since < LONGEST)
+        return FALSE;
+    waiting_since = now;
+    return TRUE;
+}
 
 void show_help(enum Page p)
 {
@@ -271,6 +321,7 @@ void show_help(enum Page p)
     static struct NewAmigaGuide nag;
 
     page = p;
+    windows_then = 0;                   /* no longer calm */
     if (guide_ready) {
         SetAmigaGuideContext(guide, page, TAG_DONE);
         SendAmigaGuideContext(guide, TAG_DONE);
@@ -386,26 +437,141 @@ static void sleep_window(BOOL on)
     SetAttrs(win, WA_BusyPointer, on, TAG_DONE);
 }
 
+/* Lines that are too long get a second one, best after a /. */
+static void fold(char *to, const char *s, size_t size)
+{
+    char *end = to + size - 1, *start = to, *best = NULL;
+
+    while (*s && to < end) {
+        if (*s == '\n')
+            start = to + 1, best = NULL;
+        *to++ = *s++;
+        if (to[-1] == '/' || to[-1] == ' ')
+            best = to;
+        if (to - start > 60 && *s && *s != '\n' && to < end) {
+            if (best && best < to)
+                memmove(best + 1, best, to - best);
+            else
+                best = to;
+            *best = '\n';
+            start = best + 1;
+            best = NULL;
+            to++;
+        }
+    }
+    *to = 0;
+}
+
+/* requester.class gives Return to the first button, which may be the one that destroys something, and
+ * has no attribute for another one. So a question gets a window of ours. */
+static LONG question(const char *buttons, const char *s, struct Screen *screen)
+{
+    char words[4][60], body[PATH_SIZE + 300];
+    Object *o, *line, *b;
+    LONG answer = -1, safe = 0;
+    ULONG mask = 0, result, sigs;
+    UWORD code;
+    int n = 0, i, k;
+
+    for (k = 0; *buttons; buttons++) {
+        if (*buttons == '|') {
+            words[n][k] = 0;
+            k = 0;
+            if (++n == 4)
+                return 0;
+        } else if (*buttons == '*')
+            safe = n + 1;
+        else if (k < (int)sizeof(words[0]) - 1)
+            words[n][k++] = *buttons;
+    }
+    words[n++][k] = 0;
+    safe %= n;                          /* the last one is 0 */
+    fold(body, s, sizeof(body));
+
+    line = HLayoutObject, LAYOUT_EvenSize, TRUE, End;
+    o = WindowObject,
+        WA_Title, TITLE,
+        WA_DragBar, TRUE,
+        WA_CloseGadget, TRUE,
+        WA_DepthGadget, TRUE,
+        WA_Activate, TRUE,
+        screen ? WA_PubScreen : TAG_IGNORE, screen,
+        WA_IDCMP, IDCMP_CLOSEWINDOW | IDCMP_GADGETUP | IDCMP_REFRESHWINDOW | IDCMP_RAWKEY,
+        window ? WINDOW_RefWindow : TAG_IGNORE, window,
+        WINDOW_Position, window ? WPOS_CENTERWINDOW : WPOS_CENTERSCREEN,
+        WINDOW_Layout, VLayoutObject,
+            LAYOUT_SpaceOuter, TRUE,
+            LAYOUT_InnerSpacing, 12,
+            LAYOUT_AddImage, LabelObject,
+                LABEL_Underscore, 0,            /* a path may have one */
+                LABEL_Justification, LJ_CENTER,
+                LABEL_Text, body,
+            End,
+            LAYOUT_AddChild, line,
+            CHILD_WeightedHeight, 0,
+        End,
+    End;
+    if (!o || !line) {
+        if (o)
+            DisposeObject(o);
+        else if (line)
+            DisposeObject(line);
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        b = NewObject(BUTTON_GetClass(), NULL, GA_ID, i + 1, GA_RelVerify, TRUE, GA_Text, words[i],
+                      BUTTON_SoftStyle, (i + 1) % n == safe ? FSF_BOLD : FS_NORMAL, TAG_DONE);
+        if (!b)
+            answer = 0;
+        else
+            SetAttrs(line, LAYOUT_AddChild, b, TAG_DONE);
+    }
+    if (!answer || !IDoMethod(o, WM_OPEN, NULL))
+        answer = 0;
+    else
+        GetAttr(WINDOW_SigMask, o, &mask);
+    while (answer < 0) {
+        sigs = Wait(mask | SIGBREAKF_CTRL_C);
+        while (answer < 0 && (result = IDoMethod(o, WM_HANDLEINPUT, &code)) != WMHI_LASTMSG)
+            switch (result & WMHI_CLASSMASK) {
+            case WMHI_CLOSEWINDOW:
+                answer = 0;
+                break;
+            case WMHI_GADGETUP:
+                answer = (result & WMHI_GADGETMASK) % n;
+                break;
+            case WMHI_RAWKEY:
+                code = result & WMHI_KEYMASK;
+                if (code == RAWKEY_ESC)
+                    answer = 0;
+                else if ((code == RAWKEY_RETURN || code == RAWKEY_ENTER)
+                         && !(value(o, WINDOW_Qualifier) & IEQUALIFIER_REPEAT))
+                    answer = safe;
+                break;
+            }
+        if (sigs & SIGBREAKF_CTRL_C) {
+            SetSignal(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);      /* the main loop wants it too */
+            if (answer < 0)
+                answer = 0;
+        }
+    }
+    DisposeObject(o);
+    return answer;
+}
+
 LONG view_ask(const char *buttons, const char *s)
 {
-    char plain[160], *p = plain;
-    struct Screen *screen = NULL;
-    Object *o;
+    struct Screen *screen = window ? NULL : LockPubScreen(NULL);
     LONG answer = 0;
+    Object *o;
 
-    /* requester.class does not know the * for the default button. */
-    for (; *buttons && p < plain + sizeof(plain) - 1; buttons++)
-        if (*buttons != '*')
-            *p++ = *buttons;
-    *p = 0;
-    if (!window)
-        screen = LockPubScreen(NULL);
     sleep_window(TRUE);
-    o = NewObject(REQUESTER_GetClass(), NULL, REQ_Type, REQTYPE_INFO, REQ_TitleText, TITLE,
-                  REQ_BodyText, s, REQ_GadgetText, plain,
-                  REQ_Image, strchr(plain, '|') ? REQIMAGE_QUESTION : REQIMAGE_INFO, TAG_DONE);
-    if (o) {
-        answer = IDoMethod(o, RM_OPENREQ, NULL, window, screen);
+    if (strchr(buttons, '|'))
+        answer = question(buttons, s, screen);
+    else if ((o = NewObject(REQUESTER_GetClass(), NULL, REQ_Type, REQTYPE_INFO, REQ_TitleText, TITLE,
+                            REQ_BodyText, s, REQ_GadgetText, *buttons == '*' ? buttons + 1 : buttons,
+                            REQ_Image, REQIMAGE_INFO, TAG_DONE))) {
+        IDoMethod(o, RM_OPENREQ, NULL, window, screen);
         DisposeObject(o);
     }
     sleep_window(FALSE);
@@ -444,8 +610,16 @@ BOOL view_requester_open(void)
 
 static void choose_drawer(void)
 {
+    struct FileRequester *r;
+
     sleep_window(TRUE);
-    IDoMethod(gadget[G_DRAWER], GFILE_REQUEST, window);
+    r = AllocAslRequestTags(ASL_FileRequest, ASLFR_TitleText, text(T_CHOOSE_DRAWER), ASLFR_Window, window,
+                            ASLFR_InitialDrawer, view_string(G_DRAWER), ASLFR_DrawersOnly, TRUE, TAG_DONE);
+    if (r) {
+        if (AslRequestTags(r, TAG_DONE) && *r->fr_Drawer && strlen((const char *)r->fr_Drawer) < DRAWER_SIZE)
+            view_set_string(G_DRAWER, (const char *)r->fr_Drawer);
+        FreeAslRequest(r);
+    }
     sleep_window(FALSE);
 }
 
@@ -531,11 +705,14 @@ static void gadget_up(enum Widget g, UWORD code)
         if (value(gadget[G_LIST], LISTBROWSER_RelEvent) == LBRE_DOUBLECLICK)
             post(EV_CHOSEN);
         break;
-    case G_DRAWER:              /* its code is its number for the button, else the string has ended */
-        if (code == G_DRAWER + 1)
-            choose_drawer();
+    case G_DRAWER:
+        if (code == RAWKEY_HELP)
+            show_help(PAGE_WINDOW);
         else
             view_focus(G_NAME);
+        break;
+    case G_NONE:                /* the button beside it */
+        choose_drawer();
         break;
     case G_NAME:
         if (code == RAWKEY_HELP)
@@ -634,6 +811,7 @@ enum Event view_event(ULONG *sigs)
 
     poll_app();
     poll_help();
+    pview_late();
     while ((result = IDoMethod(win, WM_HANDLEINPUT, &code)) != WMHI_LASTMSG)
         switch (result & WMHI_CLASSMASK) {
         case WMHI_CLOSEWINDOW:
@@ -681,7 +859,7 @@ enum Event view_event(ULONG *sigs)
 
 /* ---- opening and closing ---- */
 
-/* Tab reaches it. The number of a gadget is not 0, which getfile.gadget says for its string. */
+/* Tab reaches it. The number of a gadget is never 0. */
 #define GADGET(g) GA_ID, (g) + 1, GA_RelVerify, TRUE, GA_TabCycle, TRUE
 
 static Object *button(enum Widget g, enum Text label, enum Text hint)
@@ -819,14 +997,26 @@ static BOOL build(const char *dir, const char *const *stop_keys)
                 LAYOUT_BevelStyle, BVS_GROUP,
                 LAYOUT_Label, text(T_HOW),
                 LAYOUT_SpaceOuter, TRUE,
-                LAYOUT_AddChild, gadget[G_DRAWER] = GetFileObject,
-                    GADGET(G_DRAWER),
-                    GA_ActivateKey, keys[K_DRAWER],
-                    GA_HintInfo, text(T_HELP_DRAWER),
-                    GETFILE_TitleText, text(T_CHOOSE_DRAWER),
-                    GETFILE_Drawer, s.drawer,
-                    GETFILE_DrawersOnly, TRUE,
-                    GETFILE_ReadOnly, FALSE,
+                /* Not getfile.gadget: it takes a drawer typed without a / at the end for a file. */
+                LAYOUT_AddChild, HLayoutObject,
+                    LAYOUT_InnerSpacing, 0,
+                    LAYOUT_AddChild, gadget[G_DRAWER] = StringObject,
+                        GADGET(G_DRAWER),
+                        GA_ActivateKey, keys[K_DRAWER],
+                        GA_HintInfo, text(T_HELP_DRAWER),
+                        STRINGA_MaxChars, DRAWER_SIZE,
+                        STRINGA_MinVisible, 12,
+                        STRINGA_ExitHelp, TRUE,
+                        STRINGA_TextVal, s.drawer,
+                    End,
+                    /* Without Tab, which goes on from the drawer to the name. */
+                    LAYOUT_AddChild, drawer_button = ButtonObject,
+                        GA_ID, G_NONE + 1,
+                        GA_RelVerify, TRUE,
+                        GA_HintInfo, text(T_HELP_DRAWER),
+                        BUTTON_AutoButton, BAG_POPDRAWER,
+                    End,
+                    CHILD_WeightedWidth, 0,
                 End,
                 CHILD_Label, label(K_DRAWER, T_DRAWER),
                 LAYOUT_AddChild, gadget[G_NAME] = StringObject,
@@ -905,7 +1095,7 @@ static BOOL build(const char *dir, const char *const *stop_keys)
     for (i = 0; i < G_MENU_PLAY; i++)
         if (!gadget[i])
             return FALSE;
-    return status && gauge && slot && row;
+    return status && gauge && slot && row && drawer_button;
 }
 
 BOOL view_open(const char *drawer, const char *const *stop_keys)

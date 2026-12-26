@@ -8,4 +8,7 @@
 enum Page { PAGE_WINDOW, PAGE_PLAYER };
 void show_help(enum Page p);
 
+/* The slider and the time of the player, if they had to wait for view_calm(). */
+void pview_late(void);
+
 #endif
