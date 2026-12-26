@@ -25,7 +25,7 @@ Sul Mac, compilare (crea `screentape-rec`, `screentape-mp4` e `ScreenTape` in `b
 
     make
 
-Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
+Sull'Amiga, con la finestra (su AmigaOS 3 serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
 una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere
 Registra. Da tastiera: frecce, Invio, Invio. ScreenTape si nasconde; Amiga+R, con uno dei due
 tasti Amiga, ferma la ripresa e lo fa tornare con il riepilogo. Se R serve a un programma si sceglie
@@ -107,6 +107,8 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make check    build e tutti i test, anche la patch su un 68040 emulato (serve qemu)
     make dist     archivio build/ScreenTape-VERSIONE.lha con guida e icone
     make aminet   build/aminet/: i due file da caricare su Aminet
+    make os4      i tre programmi per AmigaOS 4, in build/os4/ (ppc-amigaos-gcc, oppure Docker)
+    make aminet-os4   build/aminet-os4/: i due file della versione per AmigaOS 4
     make app      build/ScreenTapeVideo.app, l'app per il Mac
     make GCC=...  usa un'altra toolchain m68k-amigaos
 

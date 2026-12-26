@@ -4,8 +4,9 @@ Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Author:       Michele Dipace <michele.dipace@kaffeine.net>
 Type:         gfx/misc
 Version:      @VERSION@
-Architecture: m68k-amigaos >= 3.0.0
-Requires:     util/libs/mui38usr.lha, driver/audio/ahiusr_4.18.lha, 68020+
+@OS3 Architecture: m68k-amigaos >= 3.0.0
+@OS3 Requires:     util/libs/mui38usr.lha, driver/audio/ahiusr_4.18.lha, 68020+
+@OS4 Architecture: ppc-amigaos >= 4.1.0
 
 ScreenTape records a window, an area or a whole screen, together with the
 sound that programs send to AHI, while the Amiga keeps working. Then it makes
@@ -25,40 +26,60 @@ HOW IT WORKS
 
 - Sound and pictures share one clock, so they stay together.
 - The sound of all programs that play through AHI is mixed into one track.
-- The recording goes to disk while it runs, up to one hour. If something
-  crashes, everything up to that point can still be used.
+@OS3 - The recording goes to disk while it runs, up to one hour. If something
+@OS3   crashes, everything up to that point can still be used.
+@OS4 - The recording goes to disk while it runs, up to one hour. If it is cut off,
+@OS4   what is in the file can still be used.
 - A window is followed when it moves.
-- MUI window that can be used without the mouse. English inside, catalogs for
+@OS3 - MUI window that can be used without the mouse. English inside, catalogs for
+@OS4 - ReAction window that works without the mouse too; English, with catalogs for
   dansk, deutsch, espanol, francais, italiano, nederlands, norsk, polski,
   portugues, portugues-brasil, russian and svenska.
-- The recorder (screentape-rec) and the video maker (screentape-mp4) work in
-  the Shell too, without MUI.
+@OS3 - The recorder (screentape-rec) and the video maker (screentape-mp4) work in
+@OS3   the Shell too, without MUI.
+@OS4 - The recorder (screentape-rec) and the video maker (screentape-mp4) work in
+@OS4   the Shell too.
+@OS4 - Native PowerPC programs. The sound of 68k programs is recorded as well.
 
 
 WHAT IT NEEDS
 
-- AmigaOS 3 and a 68020 or better
-- a graphics card screen with more than 256 colours, with
-  cybergraphics.library 40 (Picasso96 has it too)
-- ahi.device 4
-- MUI 3.8 or later for the window
-- about 10 MB of free fast memory, more for a very large picture
-- a fast processor to make the video: see below
+@OS3 - AmigaOS 3 and a 68020 or better
+@OS3 - a graphics card screen with more than 256 colours, with
+@OS3   cybergraphics.library 40 (Picasso96 has it too)
+@OS3 - ahi.device 4
+@OS3 - MUI 3.8 or later for the window
+@OS4 - AmigaOS 4.1 Final Edition; I have not tried earlier versions
+@OS4 - a screen with more than 256 colours
+@OS4 - for the sound, an output chosen in the AHI preferences: without one,
+@OS4   programs cannot play through AHI
+@OS3 - about 10 MB of free fast memory, more for a very large picture
+@OS3 - a fast processor to make the video: see below
+@OS4 - about 10 MB of free memory for a window, about 30 MB for a whole screen of
+@OS4   1920x1080
 
 
 PLEASE NOTE
 
-- I tested it on one Amiga only: a Vampire V1200 (68080), AmigaOS 3.2, MUI 5
-  and AHI 4.18. I would like to hear how it does on others: please write to me
-  with the machine, the system version and what you did.
-- On that Vampire a window of 400x300 is recorded at 20 frames a second, a
-  whole screen of 1280x720 at about 4. The video takes from half to the whole
-  length of the recording. On a 68020 or 68030 it takes many times as long;
-  you can also copy the recording and make the video on a Mac or PC, with the
-  tools in the drawer source.
+@OS3 - I tested it on one Amiga only: a Vampire V1200 (68080), AmigaOS 3.2, MUI 5
+@OS3   and AHI 4.18. I would like to hear how it does on others: please write to me
+@OS3   with the machine, the system version and what you did.
+@OS4 - I tested it on one Amiga only: a Sam460 with AmigaOS 4.1 Final Edition
+@OS4   Update 3, AHI 6.6, a Radeon RX card and a 32 bit screen. I would like to
+@OS4   hear how it does on others: please write to me with the machine, the system
+@OS4   version and what you did.
+@OS3 - On that Vampire a window of 400x300 is recorded at 20 frames a second, a
+@OS3   whole screen of 1280x720 at about 4. The video takes from half to the whole
+@OS3   length of the recording. On a 68020 or 68030 it takes many times as long;
+@OS3   you can also copy the recording and make the video on a Mac or PC, with the
+@OS3   tools in the drawer source.
+@OS4 - On that Sam460 a window or an area of up to 640x400 is recorded at 20 frames
+@OS4   a second, a whole screen of 1920x1080 at about 3. The video of a window of
+@OS4   390x316 takes about a tenth of the length of the recording.
 - The mouse pointer is normally not in the picture: most graphics cards show
   it apart from the screen.
-- No AGA or ECS screens, no screens with 256 colours or less.
+@OS3 - No AGA or ECS screens, no screens with 256 colours or less.
+@OS4 - No screens with 256 colours or less.
 - Programs that play through audio.device, or through the low level functions
   of ahi.device, are recorded without their sound.
 - The translations have not been checked by native speakers. Corrections are
@@ -70,9 +91,11 @@ INSTALLATION
 Copy the drawer ScreenTape to your hard disk.
 
 To remove it, delete the drawer, but first move out your recordings and
-videos: they are saved there unless you chose another place. MUI and
-ScreenTape keep your choices in ENV:MUI and ENVARC:MUI, in files that start
-with SCREENTAPE.
+@OS3 videos: they are saved there unless you chose another place. MUI and
+@OS3 ScreenTape keep your choices in ENV:MUI and ENVARC:MUI, in files that start
+@OS3 with SCREENTAPE.
+@OS4 videos: they are saved there unless you chose another place. ScreenTape keeps
+@OS4 your choices in ENV: and ENVARC:, in the file ScreenTape.prefs.
 
 The guide, ScreenTape.guide, explains everything else.
 
@@ -86,8 +109,9 @@ the notes for programmers are in English.
 screentape-mp4 contains minih264 by lieff (CC0) and vo-aacenc, Copyright
 2003-2010 VisualOn (Apache License 2.0).
 
-The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
-included).
+@OS3 The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
+@OS3 included).
+@OS4 The window uses ReAction, which is part of AmigaOS.
 
 
 SUPPORT MY WORK

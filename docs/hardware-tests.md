@@ -280,6 +280,7 @@ Native programs, compiled with `make os4 os4-tests`. The new tests are in `tests
 | Whole screen 1920x1080 | 16 frames in 6 s, up to 346 ms each |
 | `synctest 12`, 25 frames/s | Picture between -3 and +40 ms relative to the sound: one frame at most |
 | `screentape-mp4` on the test recording | Identical byte for byte to the one made on the Mac |
+| Time of `screentape-mp4`, a window of 390x316, 16.4 s, 287 pictures that change, from `RAM:` | 1.5 s, the mean of eight times |
 
 **Reading the screen.** 33 MB/s, 254 ms for 1920x1080. A blit to normal memory is no
 faster, but a copy inside the card takes 1.3 ms: the picture is read from that copy, so a frame is all

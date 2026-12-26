@@ -6,6 +6,9 @@
 #   make test    tests of the host tools (the Amiga toolchain is not needed)
 #   make check   build and all the tests, also the one on an emulated 68040 (needs qemu)
 #   make dist    archive build/ScreenTape-VERSION.lha
+#   make aminet      build/aminet, the archive and the readme for Aminet
+#   make os4         the three programs for AmigaOS 4, in build/os4 (see below)
+#   make aminet-os4  build/aminet-os4, the archive and the readme of the AmigaOS 4 version
 #   make app     build/ScreenTapeVideo.app, the app for the Mac (only on macOS)
 # The toolchain can be changed: make GCC=/path/m68k-amigaos-gcc
 
@@ -31,7 +34,7 @@ vpath %.s amiga/src
 # Test of the patch on an emulated 68040: real code, imitated exec.library.
 M68K_TEST := $(addprefix $(BUILD)/,m68k_start.o m68k_test.o patch.o stub.o audio.o bts2.o ring.o)
 
-.PHONY: all check test clean amiga-tests dist aminet app catalogs
+.PHONY: all check test clean amiga-tests dist aminet aminet-os4 app catalogs
 
 all: $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape catalogs
 
@@ -154,19 +157,27 @@ endif
 PACK   := $(BUILD)/pack
 NOTES  := docs/analisi.md docs/disco-maxtransfer.md
 SOURCE := Makefile README.md README.it.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
-dist: all
-	rm -rf $(PACK) $(BUILD)/ScreenTape-$(VERSION).lha
-	mkdir -p $(PACK)/ScreenTape/source
-	cp -R $(CATALOGS) $(PACK)/ScreenTape/Catalogs
-	rm $(PACK)/ScreenTape/Catalogs/.done
-	cp $(BUILD)/screentape-rec $(BUILD)/screentape-mp4 $(BUILD)/ScreenTape COPYING $(PACK)/ScreenTape/
+# The guide and the readme are one file for all systems: lines that begin with @OS3 or @OS4 are only for
+# that one.
+text   = sed '/^@OS[^$(1)] /d; s/^@OS$(1) //; s/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g'
+# $(1): 3 or 4, $(2): where the programs are, $(3): the drawer to fill, $(4): the icon of the program
+define pack
+	rm -rf $(3)
+	mkdir -p $(3)/ScreenTape/source
+	cp -R $(CATALOGS) $(3)/ScreenTape/Catalogs
+	rm $(3)/ScreenTape/Catalogs/.done
+	cp $(2)/screentape-rec $(2)/screentape-mp4 $(2)/ScreenTape COPYING $(3)/ScreenTape/
 	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' $(NOTES:%=! -path %) \
 	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
-	  while read f; do mkdir -p $(PACK)/ScreenTape/source/`dirname $$f` && cp $$f $(PACK)/ScreenTape/source/$$f; done
-	sed 's/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g' dist/ScreenTape.guide > $(PACK)/ScreenTape/ScreenTape.guide
-	$(PYTHON) dist/mkicon.py guide $(PACK)/ScreenTape/ScreenTape.guide.info
-	$(PYTHON) dist/mkicon.py tool $(PACK)/ScreenTape/ScreenTape.info
-	$(PYTHON) dist/mkicon.py drawer $(PACK)/ScreenTape.info
+	  while read f; do mkdir -p $(3)/ScreenTape/source/`dirname $$f` && cp $$f $(3)/ScreenTape/source/$$f; done
+	$(call text,$(1)) dist/ScreenTape.guide > $(3)/ScreenTape/ScreenTape.guide
+	$(PYTHON) dist/mkicon.py guide $(3)/ScreenTape/ScreenTape.guide.info
+	$(PYTHON) dist/mkicon.py $(4) $(3)/ScreenTape/ScreenTape.info
+	$(PYTHON) dist/mkicon.py drawer $(3)/ScreenTape.info
+endef
+dist: all
+	$(call pack,3,$(BUILD),$(PACK),tool)
+	rm -f $(BUILD)/ScreenTape-$(VERSION).lha
 	$(PYTHON) dist/mklha.py $(BUILD)/ScreenTape-$(VERSION).lha $(DATE) $(PACK)
 
 # The two files to upload to Aminet, which does not want the version in the name.
@@ -175,7 +186,15 @@ aminet: dist
 	rm -rf $(AMINET)
 	mkdir -p $(AMINET)
 	cp $(BUILD)/ScreenTape-$(VERSION).lha $(AMINET)/ScreenTape.lha
-	sed 's/@VERSION@/$(VERSION)/' dist/ScreenTape.readme > $(AMINET)/ScreenTape.readme
+	$(call text,3) dist/ScreenTape.readme > $(AMINET)/ScreenTape.readme
+
+# The same two files for AmigaOS 4.
+aminet-os4: os4 $(CATALOGS)/.done
+	$(call pack,4,$(OS4),$(BUILD)/pack-os4,tool-os4)
+	rm -rf $(AMINET)-os4
+	mkdir -p $(AMINET)-os4
+	$(PYTHON) dist/mklha.py $(AMINET)-os4/ScreenTape-OS4.lha $(DATE) $(BUILD)/pack-os4
+	$(call text,4) dist/ScreenTape.readme > $(AMINET)-os4/ScreenTape-OS4.readme
 
 # The app for the Mac, for Apple Silicon and Intel. Signed only for this computer: on another Mac
 # it must be allowed by hand the first time.

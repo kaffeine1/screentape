@@ -18,19 +18,26 @@
 
 @NODE Needs "What it needs"
 
-- AmigaOS 3 and a 68020 or better
-- a graphics card screen with more than 256 colours and cybergraphics.library 40 (Picasso96 has it too)
-- ahi.device 4
-- about 10 MB of free fast memory, more for a very large picture
-- a fast processor to make the video on the Amiga; a 68020 or 68030 takes many times the length of the recording
+@OS3 - AmigaOS 3 and a 68020 or better
+@OS3 - a graphics card screen with more than 256 colours and cybergraphics.library 40 (Picasso96 has it too)
+@OS3 - ahi.device 4
+@OS4 - AmigaOS 4.1 Final Edition; I have not tried earlier versions
+@OS4 - a screen with more than 256 colours
+@OS4 - for the sound, an output chosen in the AHI preferences: without one, programs cannot play through AHI
+@OS3 - about 10 MB of free fast memory, more for a very large picture
+@OS4 - about 10 MB of free memory for a window, about 30 MB for a whole screen of 1920x1080
+@OS3 - a fast processor to make the video on the Amiga; a 68020 or 68030 takes many times the length of the recording
 
-I tested it only on a Vampire (68080) with AmigaOS 3.2.
+@OS3 I tested it only on a Vampire (68080) with AmigaOS 3.2.
+@OS4 I tested it only on a Sam460 with AmigaOS 4.1 Final Edition Update 3, AHI 6.6 and a 32 bit screen.
 
-- MUI 3.8 or later for the window; @{b}screentape-rec@{ub} itself works without it
+@OS3 - MUI 3.8 or later for the window; @{b}screentape-rec@{ub} itself works without it
+@OS4 The window is made with ReAction, which is part of the system. @{b}screentape-rec@{ub} works in the Shell too.
 
 To install it, copy the whole drawer to your hard disk. @{b}ScreenTape@{ub} looks for @{b}screentape-rec@{ub} and @{b}screentape-mp4@{ub} in its own drawer, then in C:.
 
-The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian need fonts with their letters, as in every other program.
+@OS3 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian need fonts with their letters, as in every other program.
+@OS4 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian work only where the system is set to their characters; elsewhere the window takes the next language of your list.
 @ENDNODE
 
 @NODE Window "The window"
@@ -61,17 +68,19 @@ Your choices are kept for the next time.
 
 @NODE Player "The player"
 
-@{b}Play@{ub} in the window shows the last recording, with its sound. If you have not recorded anything since you started ScreenTape, it asks for a file. @{b}Play a recording...@{ub} in the Project menu always asks.
+@{b}Play@{ub} in the window shows the last recording, or the one you chose last in the Project menu, with its sound. If there is none since you started ScreenTape, it asks for a file. @{b}Play a recording...@{ub} in the Project menu always asks.
 
 The three buttons are play, pause and stop, as on a tape recorder; stop goes back to the beginning. The slider goes to any place. Space is play and pause, the cursor keys move the slider, Esc closes the window.
 
-The player reads the recording, the file that ends in .dat, not the MP4 video: an Amiga is too slow to decode one. The pictures are the same, before they are compressed, and so is the sound. If you choose an .mp4 file, it shows the recording beside it. When you have deleted the recording, use another program or another computer for the video.
+@OS3 The player reads the recording, the file that ends in .dat, not the MP4 video: an Amiga is too slow to decode one. The pictures are the same, before they are compressed, and so is the sound. If you choose an .mp4 file, it shows the recording beside it. When you have deleted the recording, use another program or another computer for the video.
+@OS4 The player reads the recording, the file that ends in .dat, not the MP4 video. The pictures are the same, before they are compressed, and so is the sound. If you choose an .mp4 file, it shows the recording beside it. When you have deleted the recording, use another program or another computer for the video.
 
 A picture that does not fit on the screen, with the window around it, is shown at half the size, or less. Going back in a long recording can take a moment, because the player has to go through it again from the beginning. If the Amiga cannot keep up, pictures are left out and the sound goes on. Without AHI there is no sound.
 
 The player closes when a recording starts, so that its sound is not recorded.
 
-@{b}Open drawer@{ub} opens a lister if Directory Opus is running, otherwise a window of the Workbench with all files. Before AmigaOS 3.5 the Workbench cannot do this for other programs: then the files are shown in a requester, and the one you choose is played.
+@OS3 @{b}Open drawer@{ub} opens a lister if Directory Opus is running, otherwise a window of the Workbench with all files. Before AmigaOS 3.5 the Workbench cannot do this for other programs: then the files are shown in a requester, and the one you choose is played.
+@OS4 @{b}Open drawer@{ub} opens a lister if Directory Opus is running, otherwise a window of the Workbench with all files.
 @ENDNODE
 
 @NODE Use "In the Shell"
@@ -143,7 +152,8 @@ The recording is a file that ends in .dat. @{b}ScreenTape@{ub} makes an MP4 vide
 
 Without the second name the video gets the name of the recording with .mp4. An existing file is replaced. CTRL-C stops it and deletes the unfinished video. It returns 0 when the video is ready, 5 when it was stopped, 10 when it did not work.
 
-On a Vampire a window of 400x300 takes half to three quarters of the length of the recording, a whole screen of 1280x720 nearly the whole length. You can go on working meanwhile. A video cannot be larger than 2 GB.
+@OS3 On a Vampire a window of 400x300 takes half to three quarters of the length of the recording, a whole screen of 1280x720 nearly the whole length. You can go on working meanwhile. A video cannot be larger than 2 GB.
+@OS4 On a Sam460 the video of a window of 390x316 takes about a tenth of the length of the recording; a larger picture takes longer. You can go on working meanwhile. A video cannot be larger than 2 GB.
 
 It can be made on another computer too:
 
@@ -156,19 +166,24 @@ It can be made on another computer too:
   python3 -m screentape video --start 2 --end 9.5 test.dat test.mp4
   python3 -m screentape audio test.dat test.wav
 
-The sound of all programs is mixed into one track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
+@OS3 The sound of all programs is mixed into one track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
+@OS4 The sound of all programs is mixed into one track. If a recording was cut off, what is in the file can still be used.
 @ENDNODE
 
 @NODE Limits "Limits"
 
-- No AGA or ECS screens, no screens with 256 colours or less, and public screens only.
+@OS3 - No AGA or ECS screens, no screens with 256 colours or less, and public screens only.
+@OS4 - No screens with 256 colours or less, and public screens only.
 - The window offers only the default public screen, normally Workbench. For another one use PUBSCREEN in the Shell, see @{"Arguments" LINK Args}.
 - The mouse pointer is normally not in the picture: most graphics cards show it apart from the screen.
-- It records what is visible there, other windows in front too.
-- A whole screen is a lot to read: about 4 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
+@OS3 - It records what is visible there, other windows in front too.
+@OS4 - It records what is visible there, other windows in front too, with their transparency.
+@OS3 - A whole screen is a lot to read: about 4 frames a second at 1280x720 on a Vampire. A window of 400x300 reaches 20.
+@OS4 - A whole screen is a lot to read: about 3 frames a second at 1920x1080 on a Sam460. A window or an area of up to 640x400 reaches 20.
 - Only sound sent to ahi.device is recorded. Programs that use the low level functions of ahi.device, or audio.device, stay silent.
 - A program can send its sound in blocks of up to 1 MB, larger ones are lost.
-- A recording of moving pictures can become very large. One over 2 GB can only be made into a video on another computer.
+@OS3 - A recording of moving pictures can become very large. One over 2 GB can only be made into a video on another computer.
+@OS4 - A recording of moving pictures can become very large. It ends at 4 GB, and the video cannot be larger than 2 GB.
 - Only one screentape-rec can run at a time.
 @ENDNODE
 
@@ -182,7 +197,8 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 
 @{b}screentape-mp4@{ub} also contains two libraries of others: vo-aacenc, Copyright 2003-2010 VisualOn, under the Apache License 2.0 (see source/mp4/vo-aacenc/COPYING and NOTICE), and minih264 by lieff, CC0. What was changed in them is in source/mp4/README.md.
 
-The window of ScreenTape uses MUI, MagicUserInterface, written by Stefan Stuntz. MUI is not included: it is on Aminet, util/libs/mui38usr.lha.
+@OS3 The window of ScreenTape uses MUI, MagicUserInterface, written by Stefan Stuntz. MUI is not included: it is on Aminet, util/libs/mui38usr.lha.
+@OS4 The window of ScreenTape uses ReAction, which is part of AmigaOS.
 
 The licence of ScreenTape is in the file COPYING, the complete source in the drawer source.
 @ENDNODE

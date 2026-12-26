@@ -14,6 +14,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, '..', 'dist')
 
 
+def only(name, system):
+    """The text of one system, as the Makefile makes it."""
+    with open(os.path.join(DIST, name), 'rb') as f:
+        lines = f.read().split(b'\n')
+    mark = b'@OS' + system.encode() + b' '
+    return b'\n'.join(x[len(mark):] if x.startswith(mark) else x for x in lines
+                      if x.startswith(mark) or not re.match(rb'@OS\d ', x))
+
+
 class Archive(unittest.TestCase):
     @unittest.skipUnless(shutil.which('lha'), 'manca lha')
     def test_other_program_reads_it(self):
@@ -50,19 +59,31 @@ class Archive(unittest.TestCase):
 
 class Readme(unittest.TestCase):
     def test_rules_of_aminet(self):
-        with open(os.path.join(DIST, 'ScreenTape.readme'), 'rb') as f:
-            data = f.read()
+        for system, architecture in ('3', 'm68k-amigaos'), ('4', 'ppc-amigaos'):
+            with self.subTest(system=system):
+                self.check(only('ScreenTape.readme', system), architecture)
+
+    def check(self, data, architecture):
         self.assertNotIn(b'\r', data)
+        self.assertNotIn(b'@OS', data)
         lines = data.decode('ascii').split('\n')
         self.assertLessEqual(max(map(len, lines)), 78)
         head = dict(re.fullmatch(r'(\w+): +(\S.*)', x).groups() for x in lines[:lines.index('')])
         self.assertTrue(lines[0].startswith('Short:'))
         self.assertLessEqual(len(head['Short']), 40)
         self.assertLessEqual(len(head['Kurz']), 40)
-        self.assertRegex(head['Architecture'], r'^m68k-amigaos >= \d\.\d\.\d$')
+        self.assertRegex(head['Architecture'], '^' + architecture + r' >= \d\.\d\.\d$')
         self.assertRegex(head['Type'], r'^\w+/\w+$')
         self.assertRegex(head['Uploader'], r'^\S+@\S+\.\S+ \(.+\)$')
         self.assertNotIn('Replaces', head)      # Aminet refuses it on a first upload
+
+    def test_each_system_has_its_own_lines(self):
+        for name in 'ScreenTape.readme', 'ScreenTape.guide':
+            with self.subTest(name=name):
+                three, four = (only(name, x).decode('ascii') for x in '34')
+                self.assertNotIn('@OS', three + four)
+                self.assertNotRegex(three, 'ReAction|Sam460|AmigaOS 4')
+                self.assertNotRegex(four, r'MUI|Vampire|680[2-8]0|AGA|cybergraphics|AmigaOS 3')
 
 
 if __name__ == '__main__':

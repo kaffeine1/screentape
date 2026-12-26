@@ -1,8 +1,13 @@
 # Changes
 
-## Next version, in progress
+## 0.12 for AmigaOS 4 (26.12.2026), first version for this system
 
-- AmigaOS 4: native programs, with a ReAction window. Not published yet.
+- Native PowerPC programs, with the same functions as the version for AmigaOS 3. Recordings and
+  videos have the same format.
+- The window and the player are made with ReAction and look like the rest of the system.
+- The sound of 68k programs is recorded together with that of native ones.
+- The picture has the effects of the screen, such as transparency.
+- The icon of the program has the size of the others in AmiDock.
 
 ## 0.12 (26.12.2026), first public version
 
