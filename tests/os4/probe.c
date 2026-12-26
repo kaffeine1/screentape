@@ -63,6 +63,8 @@ int main(void)
     Printf("IDevice %p flags %lx BeginIO %p, 68k vector %04lx %08lx -> %08lx\n", d, d->Data.Flags, before,
            (ULONG)*(UWORD *)((UBYTE *)l - 30), *(ULONG *)((UBYTE *)l - 28), **(ULONG **)((UBYTE *)l - 28));
 
+    /* 9421ffe0 7c0802a6 90010024 is stub_os4.S: a stub that another program kept in its chain. */
+    Printf("BeginIO starts with %08lx %08lx %08lx\n", ((ULONG *)before)[0], ((ULONG *)before)[1], ((ULONG *)before)[2]);
     mine = r;
     if ((rc = patch_install(r->ahir_Std.io_Device, count)) != PATCH_OK) {
         Printf("patch_install: %ld\n", (LONG)rc);

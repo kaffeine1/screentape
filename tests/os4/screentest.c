@@ -171,13 +171,14 @@ int main(int argc, char **argv)
     printf("whole screen, %d times:\n", ROUNDS);
 #define TIME(name, call) for (t = seconds(), i = 0; i < ROUNDS; i++) call; speed(name, seconds() - t, w * h * bpp)
     TIME("ReadPixelArray, packed RGB", ReadPixelArray(&s->RastPort, 0, 0, one, 0, 0, w * 3, PIXF_R8G8B8, w, h));
+    TIME("packed RGB, buffer not aligned", ReadPixelArray(&s->RastPort, 0, 0, raw + 4, 0, 0, w * 3, PIXF_R8G8B8, w, h));
     TIME("ReadPixelArray, format of the screen", ReadPixelArray(&s->RastPort, 0, 0, raw, 0, 0, w * bpp, format, w, h));
     TIME("the same, buffer not aligned", ReadPixelArray(&s->RastPort, 0, 0, raw + 4, 0, 0, w * bpp, format, w, h));
     blit_speed(bm, w, h, 0, TRUE, FALSE);
     blit_speed(bm, w, h, 0x40000, TRUE, FALSE);
     blit_speed(bm, w, h, 0x40000, TRUE, TRUE);
     blit_speed(bm, w, h, 0, FALSE, FALSE);
-    TIME("cgx.c: blit and change to packed RGB", cgx_ReadPixelArray(one, 0, 0, w * 3, &s->RastPort, 0, 0, w, h, 0));
+    TIME("cgx.c: copy in the card, then packed RGB", cgx_ReadPixelArray(one, 0, 0, w * 3, &s->RastPort, 0, 0, w, h, 0));
 end:
     cgx_forget();
     FreeVec(one);

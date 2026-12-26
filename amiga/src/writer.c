@@ -173,6 +173,9 @@ BOOL writer_close(const UBYTE *tail, ULONG len)
             SetFileSize(file, head_len + writer_bytes, OFFSET_BEGINNING);
         else if (tail && Write(file, tail, len) != (LONG)len)
             writer_error = IoErr();
+#ifdef __amigaos4__
+        SetIoErr(0);                    /* Close() of NIL: says FALSE, but without an error */
+#endif
         if (!Close(file) && !writer_error)
             writer_error = IoErr();
         file = 0;
