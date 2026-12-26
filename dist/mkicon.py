@@ -13,7 +13,8 @@ import zlib
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIZE, DRAWN = 48, 46                    # l'icona, e il disegno al suo interno
+SIZE = 56                               # le icone a colori: come quelle dei Workbench di oggi
+SMALL = 48                              # quella a quattro colori, per schermi piu' piccoli
 GREY = 170                              # lo sfondo del Workbench: i bordi si fondono con questo
 PENS = np.array([(149, 149, 149), (0, 0, 0), (255, 255, 255), (59, 103, 162)])
 COLOURS = 256
@@ -59,25 +60,33 @@ def smaller(p, n):
 
 
 def lit(p):
-    """L'icona scelta: piu' chiara, con la luce rossa accesa."""
-    p = p.copy()
-    r, g, b = p[..., 0], p[..., 1], p[..., 2]
-    glow = ((r > 0.7) & (g < 0.35) & (b < 0.35) & (p[..., 3] > 0.5)).astype(float)
+    """L'icona scelta: il neon si accende, e la sua luce si allarga sulle parti scure."""
+    alpha = p[..., 3:]
+    glow = p[..., :3] * alpha * (p[..., :3].max(2, keepdims=True) > 0.6)
+    glow = np.pad(glow, ((12, 12), (12, 12), (0, 0)))       # la luce non rientra dal lato opposto
     for axis in 0, 1:
         for _ in range(3):
-            glow = sum(np.roll(glow, d, axis) for d in range(-7, 8)) / 15
-    p[..., :3] += (1 - p[..., :3]) * 0.25
-    p[..., :3] += (np.array([1, 0.45, 0.3]) - p[..., :3]) * np.clip(glow * 0.9, 0, 0.8)[..., None]
-    return p
+            glow = sum(np.roll(glow, d, axis) for d in range(-4, 5)) / 9
+    return np.concatenate([1 - (1 - p[..., :3]) * (1 - np.clip(glow[12:-12, 12:-12] * 0.9, 0, 1)), alpha], 2)
 
 
-def states(kind):
+def crisp(p):
+    """Rimpicciolire ammorbidisce: qui riflessi e scintille tornano netti."""
+    c = p[..., :3] * p[..., 3:]
+    near = np.pad(c, ((1, 1), (1, 1), (0, 0)), 'edge')
+    soft = (near[:-2, 1:-1] + near[2:, 1:-1] + near[1:-1, :-2] + near[1:-1, 2:] + 2 * c) / 6
+    out = np.clip(p[..., :3] + (c - soft) * 0.6, 0, 1)
+    return np.concatenate([out, p[..., 3:]], 2)
+
+
+def states(kind, size=SIZE):
     big = read_png(os.path.join(HERE, 'icons', kind + '.png'))
     out = []
     for p in big, lit(big):
-        icon = np.zeros((SIZE, SIZE, 4))
-        edge = (SIZE - DRAWN) // 2
-        icon[edge:edge + DRAWN, edge:edge + DRAWN] = smaller(p, DRAWN)
+        icon = np.zeros((size, size, 4))
+        icon[1:-1, 1:-1] = crisp(smaller(p, size - 2))
+        icon[..., 3] = np.clip((icon[..., 3] - 0.03) / 0.95, 0, 1)      # pieno dentro, niente fuori
+        icon[icon[..., 3] == 0] = 0
         out.append(np.round(icon * 255).astype(int))
     return out
 
@@ -89,22 +98,24 @@ def on_grey(p):
 
 # ---- quattro colori ----
 
-def four(p):
-    """Un contorno nero, dentro i colori per luminosita' con una trama regolare."""
+def four(p, chosen):
+    """Un contorno nero; il corpo blu, il ciano e i riflessi bianchi, la spia rossa grigia.
+    Nell'icona scelta il blu e il grigio si scambiano."""
     inside = np.pad(p[..., 3] >= 128, 1)
     edge = ~(inside[:-2, 1:-1] & inside[2:, 1:-1] & inside[1:-1, :-2] & inside[1:-1, 2:])
     c = on_grey(p)
-    light = c @ [0.299, 0.587, 0.114] + (np.tile([[0, 2], [3, 1]], (SIZE // 2, SIZE // 2)) - 1.5) * 18
-    pens = np.where(light < 72, 1, np.where(light > 200, 2, 0))
-    pens = np.where((c[..., 2] > c[..., 0] + 20) & (light < 150), 3, pens)
-    pens = np.where(edge, 1, pens)
-    return np.where(inside[1:-1, 1:-1], pens, 0)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    pens = np.where(g > 165, 2, 3)
+    pens = np.where(c.max(2) < 120, 1, pens)
+    pens = np.where((r > 150) & (g < 90) & (b < 90), 0, pens)
+    if chosen:
+        pens = np.array([3, 1, 2, 0])[pens]
+    return np.where(inside[1:-1, 1:-1], np.where(edge, 1, pens), 0)
 
 
-def image(p):
-    pens = four(p)
+def image(pens):
     planes = b''.join(np.packbits((pens >> n) & 1, axis=1).tobytes() for n in range(2))
-    return struct.pack('>5hIBBI', 0, 0, SIZE, SIZE, 2, 1, 3, 0, 0) + planes
+    return struct.pack('>5hIBBI', 0, 0, SMALL, SMALL, 2, 1, 3, 0, 0) + planes
 
 
 # ---- 256 colori ----
@@ -157,7 +168,7 @@ def chunk(name, data):
 
 
 def imag(p):
-    c, seen = on_grey(p), p[..., 3] >= 32
+    c, seen = on_grey(p), p[..., 3] >= 128      # meno coperti farebbero un bordo grigio
     colours = palette(c[seen], COLOURS - 1)
     near = np.argmin(((c[:, :, None] - colours[None, None]) ** 2).sum(3), 2)
     pixels = np.where(seen, near + 1, 0).ravel().tolist()       # 0: trasparente
@@ -188,14 +199,15 @@ def icon(kind):
     number = {'drawer': 2, 'tool': 3, 'guide': 4}[kind]
     stack = {'drawer': 0, 'tool': 32768, 'guide': 8192}[kind]
     out = struct.pack('>HH', 0xE310, 1)
-    out += struct.pack('>I4h3H3IIIHI', 0, 0, 0, SIZE, SIZE, 6, 3, 1, 1, 1, 0, 0, 0, 0, 1)
+    out += struct.pack('>I4h3H3IIIHI', 0, 0, 0, SMALL, SMALL, 6, 3, 1, 1, 1, 0, 0, 0, 0, 1)
     out += struct.pack('>BBIIIIIII', number, 0, bool(tool), 0,
                        0x80000000, 0x80000000, drawer, 0, stack)
     if drawer:
         out += struct.pack('>4hBBII5I4HH', 80, 60, 400, 150, 255, 255, 0, 0x0200127F,
                            0, 0, 0, 0, 0, 90, 40, 65535, 65535, 1)
         out += struct.pack('>ii', 0, 0)
-    out += image(pictures[0]) + image(pictures[1])
+    small = states(kind, SMALL)[0]
+    out += image(four(small, False)) + image(four(small, True))
     if tool:
         out += struct.pack('>I', len(tool)) + tool
     if drawer:
