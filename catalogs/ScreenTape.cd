@@ -186,9 +186,9 @@ Settings
 T_MENU_MUI (//)
 MUI...
 ;
-; %s is the version
+; The first %s is the version, the second one the addresses, one in a line
 T_ABOUT (//)
-\33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+\33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.\n\nIf ScreenTape is useful to you,\nyou can support my work:\n%s
 ;
 ; Shown by Exchange
 T_DESCRIPTION (//39)

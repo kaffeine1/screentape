@@ -226,8 +226,8 @@ MUI...
 ; MUI...
 ;
 T_ABOUT
-\33bScreenTape %s\33n\n\nRegistra una finestra, un'area o lo schermo,\ne l'audio mandato ad AHI.\n\n(C) 2026 Michele Dipace\nSoftware libero, GNU GPL 3 o successiva,\nsenza alcuna garanzia.
-; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.
+\33bScreenTape %s\33n\n\nRegistra una finestra, un'area o lo schermo,\ne l'audio mandato ad AHI.\n\n(C) 2026 Michele Dipace\nSoftware libero, GNU GPL 3 o successiva,\nsenza alcuna garanzia.\n\nSe ScreenTape ti è utile,\npuoi sostenere il mio lavoro:\n%s
+; \33bScreenTape %s\33n\n\nRecords a window, an area or the screen,\nand the sound sent to AHI.\n\n(C) 2026 Michele Dipace\nFree software, GNU GPL 3 or later,\nwithout any warranty.\n\nIf ScreenTape is useful to you,\nyou can support my work:\n%s
 ;
 T_DESCRIPTION
 Registra una finestra e l'audio di AHI

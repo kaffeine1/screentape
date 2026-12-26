@@ -145,6 +145,12 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - Se un altro programma modifica `BeginIO` durante la ripresa, il file si salva lo stesso, ma
   la patch resta in memoria inattiva fino al riavvio (circa 150 byte).
 
+## Sostenere il progetto
+
+Se ScreenTape ti e' utile puoi sostenere il mio lavoro su [Patreon](https://www.patreon.com/c/kaffeine1), con
+[GitHub Sponsors](https://github.com/sponsors/kaffeine1) o, anche una volta sola, su
+[Ko-fi](https://ko-fi.com/kaffeine1). E' una scelta libera: il programma non chiede niente.
+
 ## Licenza
 
 Copyright (C) 2026 Michele Dipace. ScreenTape e' software libero, sotto la GNU General Public License

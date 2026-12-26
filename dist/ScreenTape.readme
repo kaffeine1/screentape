@@ -19,7 +19,7 @@ HOW IT WORKS
     draw an area with the mouse.
  2. Press Record. ScreenTape hides, so that it is not in the picture.
  3. Amiga R stops the recording (either Amiga key; you can choose another
-    letter). The MP4 video is made at once.
+    key). The MP4 video is made at once.
  4. Play shows the recording with its sound, Open drawer opens the place where
     it was saved.
 
@@ -90,8 +90,10 @@ The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
 included).
 
 
-Support my work on Patreon. Contributions are voluntary; no subscription is
-required to use this software. https://www.patreon.com/c/kaffeine1
+SUPPORT MY WORK
 
-If you prefer a one-time contribution, you can support my work on Ko-fi.
-https://ko-fi.com/kaffeine1
+Contributions are voluntary; no subscription is required to use this software.
+
+ Patreon:          https://www.patreon.com/c/kaffeine1
+ GitHub Sponsors:  https://github.com/sponsors/kaffeine1
+ Ko-fi (one time): https://ko-fi.com/kaffeine1

@@ -28,6 +28,7 @@ static struct LocaleBase *locale_base;
 /* MUI makes a commodity of this name. It must differ from the one of screentape-rec, which would
  * find it and say that it is running already. */
 #define TITLE     "ScreenTape"
+#define SUPPORT   "www.patreon.com/c/kaffeine1\ngithub.com/sponsors/kaffeine1\nko-fi.com/kaffeine1"
 #define MUI_MIN   19            /* MUI 3.8 */
 #define PATH_SIZE 256
 #define NAME_SIZE 27            /* with .dat it fits into the 30 of old filesystems */
@@ -1168,7 +1169,8 @@ static void handle(ULONG id)
         }
         break;
     case ID_ABOUT:
-        tell(T_ABOUT, VERSION);
+        MUI_Request(app, win, 0, (CONST_STRPTR)TITLE, (CONST_STRPTR)"*_OK", (CONST_STRPTR)text(T_ABOUT),
+                    (ULONG)VERSION, (ULONG)SUPPORT);
         break;
     case ID_ABOUT_MUI:
         DoMethod(app, MUIM_Application_AboutMUI, (ULONG)win);

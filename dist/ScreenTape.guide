@@ -24,7 +24,7 @@
 - about 10 MB of free fast memory, more for a very large picture
 - a fast processor to make the video on the Amiga; a 68020 or 68030 takes many times the length of the recording
 
-It was tested on a Vampire (68080) with AmigaOS 3.2 only.
+I tested it only on a Vampire (68080) with AmigaOS 3.2.
 
 - MUI 3.8 or later for the window; @{b}screentape-rec@{ub} itself works without it
 
@@ -67,7 +67,7 @@ The three buttons are play, pause and stop, as on a tape recorder; stop goes bac
 
 The player reads the recording, the file that ends in .dat, not the MP4 video: an Amiga is too slow to decode one. The pictures are the same, before they are compressed, and so is the sound. If you choose an .mp4 file, it shows the recording beside it. When you have deleted the recording, use another program or another computer for the video.
 
-A picture larger than the screen is shown at half the size, or less. Going back in a long recording can take a moment, because the player has to go through it again from the beginning. If the Amiga cannot keep up, pictures are left out and the sound goes on. Without AHI there is no sound.
+A picture that does not fit on the screen, with the window around it, is shown at half the size, or less. Going back in a long recording can take a moment, because the player has to go through it again from the beginning. If the Amiga cannot keep up, pictures are left out and the sound goes on. Without AHI there is no sound.
 
 The player closes when a recording starts, so that its sound is not recorded.
 
@@ -156,7 +156,7 @@ It can be made on another computer too:
   python3 -m screentape video --start 2 --end 9.5 test.dat test.mp4
   python3 -m screentape audio test.dat test.wav
 
-The sound of all programs is mixed into one stereo track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
+The sound of all programs is mixed into one track. If a recording was cut off, by a crash for example, everything up to that point can still be used.
 @ENDNODE
 
 @NODE Limits "Limits"
