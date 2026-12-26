@@ -1,21 +1,21 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""I testi della finestra, nelle lingue.
+"""The texts of the window, in the languages.
 
-    mkcat.py header ScreenTape.cd VERSIONE texts.h      i testi inglesi per il C
-    mkcat.py catalogs ScreenTape.cd VERSIONE DATA CARTELLA FILE.ct...
-                                                        CARTELLA/<lingua>/ScreenTape.catalog
-    mkcat.py check ScreenTape.cd FILE.ct...             solo i controlli
+    mkcat.py header ScreenTape.cd VERSION texts.h       the English texts for the C code
+    mkcat.py catalogs ScreenTape.cd VERSION DATE DRAWER FILE.ct...
+                                                        DRAWER/<language>/ScreenTape.catalog
+    mkcat.py check ScreenTape.cd FILE.ct...             only the checks
 
-I formati .cd e .ct sono quelli di CatComp e FlexCat, qui sempre in UTF-8."""
+The .cd and .ct formats are those of CatComp and FlexCat, here always in UTF-8."""
 import os
 import re
 import struct
 import sys
 
-# I numeri IANA che locale.library usa per i caratteri; 0 e' quello normale dell'Amiga.
+# The IANA numbers that locale.library uses for the character sets; 0 is the normal one of the Amiga.
 CODESETS = {0: 'latin-1', 5: 'iso8859-2', 7: 'iso8859-5', 10: 'iso8859-7', 12: 'iso8859-9', 2104: 'cp1251'}
-# In MUI, ogni lettera di T_KEYS apre la sua scelta; quelle dei pulsanti seguono un _.
+# In MUI, each letter of T_KEYS opens its choice; those of the buttons follow a _.
 KEYED = 'T_DRAWER', 'T_NAME', 'T_QUALITY', 'T_LENGTH', 'T_VIDEO', 'T_STOP_KEY'
 BUTTONS = 'T_DRAW', 'T_RECORD', 'T_STOP', 'T_PLAY', 'T_OPEN_DRAWER'
 FILE_NAMES = 'T_SCREEN_NAME', 'T_AREA_NAME'
@@ -31,7 +31,7 @@ def lines_of(path):
 
 
 def read_cd(path):
-    """[(nome, minimo, massimo, inglese)], nell'ordine dei numeri."""
+    """[(name, shortest, longest, English)], in the order of the numbers."""
     out, lines, i = [], lines_of(path), 0
     while i < len(lines):
         line = lines[i]
@@ -47,7 +47,7 @@ def read_cd(path):
 
 
 def read_ct(path):
-    """(lingua, numero dei caratteri, {nome: testo})"""
+    """(language, number of the character set, {name: text})"""
     head, texts, lines, i = {}, {}, lines_of(path), 0
     while i < len(lines):
         line = lines[i]
@@ -64,7 +64,7 @@ def read_ct(path):
 
 
 def plain(text):
-    """Senza le sequenze: \\n, \\33 (il carattere ESC) e \\\\."""
+    """Without the sequences: \\n, \\33 (the ESC character) and \\\\."""
     def one(m):
         if m[1] not in ('n', '33', '\\'):
             raise Problem(f'sequenza sconosciuta \\{m[1]}: {text}')
@@ -73,7 +73,7 @@ def plain(text):
 
 
 def check(cd, path):
-    """Gli errori di una traduzione, una riga ciascuno."""
+    """The errors of a translation, one line each."""
     language, codeset, texts = read_ct(path)
     bad = [f'{name}: manca' for name, *_ in cd if name not in texts]
     bad += [f'{name}: non esiste in ScreenTape.cd' for name in texts if name not in {c[0] for c in cd}]
@@ -130,7 +130,7 @@ def number(version):
 
 
 def catalog(cd, path, version, date):
-    """Un file IFF CTLG. La versione e' quella di ScreenTape: uno di un'altra versione non vale."""
+    """An IFF CTLG file. The version is that of ScreenTape: one of another version does not count."""
     language, codeset, texts = read_ct(path)
     strings = b''
     for i, (name, *_) in enumerate(cd):

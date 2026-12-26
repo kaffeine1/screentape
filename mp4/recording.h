@@ -1,6 +1,6 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* Reads a recording, BTS1 or BTS2 (docs/formato.md). The same rules as host/screentape/parse.py. */
+/* Reads a recording, BTS1 or BTS2 (docs/format.md). The same rules as host/screentape/parse.py. */
 #ifndef RECORDING_H
 #define RECORDING_H
 

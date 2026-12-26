@@ -17,7 +17,7 @@ ad AHI, direttamente sull'Amiga, e ne fa un video MP4. Nato il 25.12.2026 per il
 - **MP4:** a ripresa finita e salvata, `screentape-mp4` unisce l'audio dei programmi e comprime
   tutto in H.264 e AAC.
 - Alla fine della ripresa toglie la patch e aspetta che nessun programma la stia usando. I dettagli sono in
-  [docs/architettura.md](docs/architettura.md).
+  [docs/architecture.md](docs/architecture.md).
 
 ## Uso
 
@@ -111,7 +111,8 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
     make GCC=...  usa un'altra toolchain m68k-amigaos
 
 - `amiga/src/`: il registratore
-- `amiga/gui/`: la finestra MUI, che avvia il registratore
+- `amiga/gui/`: la parte comune della finestra, che avvia il registratore; l'aspetto MUI e' in
+  `amiga/gui/mui/`, quello ReAction per AmigaOS 4 in `amiga/os4/`
 - `mp4/`: il video MP4 sull'Amiga; contiene due librerie di altri, vedi [mp4/README.md](mp4/README.md)
 - `catalogs/`: i testi della finestra nelle varie lingue. Per aggiungerne una si copia un `.ct`, si
   traduce e si lancia `make catalogs`, che dice cosa non va. Sull'Amiga, dopo aver cambiato un
@@ -122,12 +123,12 @@ L'audio di tutti i programmi viene unito in una traccia stereo, con le pause al 
 - `host/screentape/`: gli strumenti da riga di comando, in Python
 - `tests/`: i test; quelli che usano la ripresa originale `tests/samples/natale.dat`, che non e'
   pubblica, si saltano da soli
-- `docs/`: [formato del file](docs/formato.md), [come e' fatto](docs/architettura.md)
+- `docs/`: [formato del file](docs/format.md), [come e' fatto](docs/architecture.md)
 
 ## Limiti
 
 - Provato solo sul Vampire (68080, OS 3.2, AHI 4.18, schermo RTG):
-  [docs/prove-hardware.md](docs/prove-hardware.md).
+  [docs/hardware-tests.md](docs/hardware-tests.md).
 - Cattura quello che c'e' in quel rettangolo dello schermo, anche finestre sopra.
 - Serve cybergraphics.library: niente schermi AGA/ECS, ne' a 256 colori o meno. Solo schermi
   pubblici.

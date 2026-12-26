@@ -1,8 +1,8 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Archivio .lha: mklha.py ARCHIVIO DATA CARTELLA
+""".lha archive: mklha.py ARCHIVE DATE DRAWER
 
-DATA (gg.mm.aaaa) vale per tutti i file, cosi' lo stesso codice da' lo stesso archivio."""
+DATE (dd.mm.yyyy) is used for all the files, so the same code gives the same archive."""
 import os
 import struct
 import sys
@@ -29,7 +29,7 @@ def squeeze(path):
 
 
 def member(name, data, method, packed, stamp):
-    """Intestazione di livello 0, come LhA per Amiga: attributi 0 = ----rwed."""
+    """Level 0 header, like LhA for the Amiga: attributes 0 = ----rwed."""
     name = unicodedata.normalize('NFC', name).encode('latin-1')       # Catalogs/français
     body = method + struct.pack('<IIIBBB', len(packed), len(data), stamp, 0, 0, len(name))
     body += name + struct.pack('<H', crc16(data))

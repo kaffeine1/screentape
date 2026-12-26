@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""common/*.c, lo stesso codice che gira sull'Amiga, compilato per il Mac."""
+"""common/*.c, the same code that runs on the Amiga, compiled for the Mac."""
 import ctypes
 import os
 import random
@@ -75,7 +75,7 @@ class Writer(unittest.TestCase):
         return out.raw
 
     def original_as_bts2(self):
-        """La ripresa originale passata dal codice Amiga, con un buffer appena sufficiente."""
+        """The original recording passed through the Amiga code, with a buffer barely large enough."""
         rec = sample()
         w, h, eclock = rec.width, rec.height, 709379
         biggest = self.lib.bts_frame_max(w, h)
@@ -138,7 +138,7 @@ class Writer(unittest.TestCase):
                 cur = bytearray(prev)
                 for _ in range(rnd.choice((0, 1, 3, w * h * 3))):
                     cur[rnd.randrange(len(cur))] = rnd.randrange(256)
-                if rnd.random() < 0.5:          # tratti uguali, anche piu' lunghi di 129
+                if rnd.random() < 0.5:          # equal runs, also longer than 129
                     a = rnd.randrange(w * h)
                     b = rnd.randrange(a, w * h) + 1
                     cur[a * 3:b * 3] = bytes(rnd.randrange(256) for _ in range(3)) * (b - a)
@@ -159,19 +159,19 @@ class Writer(unittest.TestCase):
         w, h = 392, 309
         out = ctypes.create_string_buffer(self.lib.bts_frame_max(w, h))
         n = self.lib.bts_frame(out, 0, b'\x55\x66\x77' * (w * h), bytes(w * h * 3), w, h)
-        self.assertEqual(n, 8 + h * (8 + 16))       # 392 = 129 + 129 + 129 + 5: 4 gruppi
+        self.assertEqual(n, 8 + h * (8 + 16))       # 392 = 129 + 129 + 129 + 5: 4 groups
 
     def test_ring_full_empty_and_wrap(self):
         r = self.ring(64)
         a, b = self.reserve(r, 8), self.reserve(r, 20)      # 16 + 32
-        self.assertIsNone(self.reserve(r, 9))               # restano 16
+        self.assertIsNone(self.reserve(r, 9))               # 16 left
         self.assertEqual((r.used, r.lost), (48, 1))
         self.lib.ring_commit(ctypes.c_void_p(b), U32(2))
-        self.assertEqual(self.take(r), b'')                 # il primo non e' pronto
+        self.assertEqual(self.take(r), b'')                 # the first is not ready
         self.lib.ring_commit(ctypes.c_void_p(a), U32(1))
-        self.assertEqual(len(self.take(r, 16)), 16)         # al massimo 16 per volta
-        self.assertEqual(len(self.take(r, 16)), 32)         # ma mai meno di un chunk
-        c = self.reserve(r, 30)                             # non sta in fondo: riparte da capo
+        self.assertEqual(len(self.take(r, 16)), 16)         # at most 16 at a time
+        self.assertEqual(len(self.take(r, 16)), 32)         # but never less than one chunk
+        c = self.reserve(r, 30)                             # no room at the end: back to the start
         self.assertEqual(c, ctypes.addressof(self.mem) + 8)
         self.lib.ring_commit(ctypes.c_void_p(c), U32(3))
         self.assertEqual(self.take(r)[:8], bytes((0, 0, 0, 3, 0, 0, 0, 30)))
@@ -181,7 +181,7 @@ class Writer(unittest.TestCase):
         r = self.ring(64)
         self.lib.ring_commit(ctypes.c_void_p(self.reserve(r, 24)), U32(1))
         self.lib.ring_commit(ctypes.c_void_p(self.reserve(r, 8)), U32(1))
-        self.take(r, 32)                                    # testa a 32, coda a 48
+        self.take(r, 32)                                    # head at 32, tail at 48
         for _ in range(3):
             p = self.reserve(r, 24)
             self.lib.ring_cancel(ctypes.byref(r), ctypes.c_void_p(p))
@@ -205,7 +205,7 @@ class Writer(unittest.TestCase):
         r = self.ring(64)
         for n in 0xffffffff, 0xfffffff8, 0xfffffff0, 0x80000000, 57:
             self.assertIsNone(self.reserve(r, n))
-        self.assertTrue(self.reserve(r, 56))                # esattamente pieno
+        self.assertTrue(self.reserve(r, 56))                # exactly full
 
     def test_ring_with_real_threads(self):
         exe = os.path.join(self.dir.name, 'threads')

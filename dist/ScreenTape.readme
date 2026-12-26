@@ -81,7 +81,7 @@ LICENCE
 
 ScreenTape is free software: GNU General Public License, version 3 or later,
 without any warranty. The complete source is in the archive; its comments and
-the notes for programmers are in English and Italian.
+the notes for programmers are in English.
 
 screentape-mp4 contains minih264 by lieff (CC0) and vo-aacenc, Copyright
 2003-2010 VisualOn (Apache License 2.0).

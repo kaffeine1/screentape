@@ -1,7 +1,7 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Il lettore della finestra (mp4/play.c): in ogni momento, anche tornando indietro, mostra e fa
-sentire quello che c'e' nella ripresa. Gira la versione per questo computer (`make check`)."""
+"""The player of the window (mp4/play.c): at any time, also going back, it shows and plays what is
+in the recording. The version for this computer runs here (`make check`)."""
 import os
 import subprocess
 import unittest
@@ -44,7 +44,7 @@ class Play(Base):
                 np.testing.assert_array_equal(picture, want)
 
     def run_it(self, data, *options, after=(), **more):
-        """Come in test_mp4, con i tempi dopo i nomi dei file."""
+        """As in test_mp4, with the times after the file names."""
         path, out = os.path.join(self.dir, 'p.dat'), os.path.join(self.dir, 'p.out')
         if isinstance(data, bytes):
             with open(path, 'wb') as f:
@@ -56,7 +56,7 @@ class Play(Base):
         return r.returncode, r.stderr, path, out
 
     def moving(self, rnd, w, h, n=40, seconds=8):
-        """Una prima immagine intera, poi pezzi a caso."""
+        """A whole first picture, then random pieces."""
         t, chunks = 0.013, [vide(0.001, rows(noise(rnd, w, h)))]
         for _ in range(n):
             t += rnd.random() * 2 * seconds / n
@@ -71,7 +71,7 @@ class Play(Base):
             end, chunks = self.moving(rnd, w, h)
             times = [0, 1, *map(int, rnd.integers(0, int(end * 1100), 25)), 0, int(end * 1000) + 50, 5]
             self.pictures(film(w, h, chunks + [done(end, 160)]), times)
-            self.pictures(film(w, h, chunks), times[:8])         # interrotta: senza DONE
+            self.pictures(film(w, h, chunks), times[:8])         # cut short: without DONE
 
     def test_sound_between_the_pictures_is_skipped(self):
         rnd = np.random.default_rng(2)
@@ -82,7 +82,7 @@ class Play(Base):
         self.pictures(film(40, 30, mixed + [done(end, 100)]), [3000, 500, 9000, 0])
 
     def test_a_lot_of_sound_between_two_pictures(self):
-        """Si cerca a pezzi l'immagine dopo: nessuna va persa, e quella di prima resta."""
+        """The next picture is searched for in pieces: none is lost, and the one before stays."""
         rnd = np.random.default_rng(6)
         end, chunks = self.moving(rnd, 40, 30, 4)
         quiet = [x for _, x in song(rnd, 0x100)] * 40
@@ -126,7 +126,8 @@ class Play(Base):
         rnd = np.random.default_rng(5)
         for n in 1, 3:
             sound = sorted((x for k in range(n) for x in song(rnd, 0x100 * (k + 1))), key=lambda x: x[0])
-            # Piano: insieme non superano mai il massimo, che qui viene tagliato e nel video ridotto.
+            # Quiet: together they never exceed the maximum, which is clipped here and
+            # scaled down in the video.
             quiet = [(k, d[:12] + (int.from_bytes(d[12:16], 'big') // 4).to_bytes(4, 'big') + d[16:]) for _, (k, d) in sound]
             data = film(16, 16, [vide(0, rows(noise(rnd, 16, 16)))] + quiet + [done(14, 100)])
             times = [0, 7000, 3210, 13990, 1, 20000]
@@ -145,7 +146,7 @@ class Play(Base):
             self.assertGreater(np.abs(got).max(), 100)
 
     def test_a_reading_that_fails(self):
-        """Dopo un errore del disco si puo' chiedere di nuovo: niente letture fuori posto, stesso suono."""
+        """After a disk error one can ask again: no reads in the wrong place, same sound."""
         rnd = np.random.default_rng(7)
         sound = [x for _, x in sorted((x for k in range(2) for x in song(rnd, 0x100 * (k + 1))), key=lambda x: x[0])]
         data = film(16, 16, [vide(0, rows(noise(rnd, 16, 16)))] + sound + [done(14, 100)])
@@ -161,7 +162,7 @@ class Play(Base):
             failed += r.stdout.count('failed')
             with open(out, 'rb') as f:
                 self.assertEqual(f.read(), want, n)
-        self.assertGreater(failed, 5)            # le letture sono poche: gli altri n non arrivano
+        self.assertGreater(failed, 5)            # few reads: the other n are never reached
 
 
 if __name__ == '__main__':

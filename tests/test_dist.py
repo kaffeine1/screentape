@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""L'archivio si riapre con un altro programma, e il .readme segue le regole di Aminet."""
+"""The archive opens with another program, and the .readme follows the rules of Aminet."""
 import os
 import random
 import re
@@ -18,7 +18,7 @@ class Archive(unittest.TestCase):
     @unittest.skipUnless(shutil.which('lha'), 'manca lha')
     def test_other_program_reads_it(self):
         r = random.Random(1)
-        deep = b''.join(bytes([i]) * int(1.7 ** i) for i in range(20))     # codici oltre 16 bit
+        deep = b''.join(bytes([i]) * int(1.7 ** i) for i in range(20))     # codes over 16 bits
         with open(__file__, 'rb') as f:
             text = f.read()
         cases = {
@@ -28,7 +28,7 @@ class Archive(unittest.TestCase):
             'text': text * 3,
             'zeros': b''.join(bytes([0, n, n + 2, n + 21, 255 - n]) for n in range(100)) * 5,
             'block': bytes(r.choices(range(256), k=16384)), 'français'[:4]: b'dir' * 9}
-        for n in range(17, 23):         # file di 17-22 simboli mai usati nella tabella
+        for n in range(17, 23):         # runs of 17-22 symbols never used in the table
             cases['gap%d' % n] = bytes(r.choices([65, 66 + n, 67 + n, 200], k=3000))
         with tempfile.TemporaryDirectory() as d:
             root, out = os.path.join(d, 'in'), os.path.join(d, 'out')
@@ -41,7 +41,7 @@ class Archive(unittest.TestCase):
             subprocess.run([sys.executable, os.path.join(DIST, 'mklha.py'), archive, '25.12.2026', root], check=True)
             listing = subprocess.run(['lha', 'v', archive], capture_output=True, text=True, check=True).stdout
             self.assertIn('-lh5-', listing)
-            self.assertNotIn('-lhd-', listing)      # UnArc di OS 3.9 si ferma sulle voci dei cassetti
+            self.assertNotIn('-lhd-', listing)      # UnArc of OS 3.9 stops at drawer entries
             subprocess.run(['lha', 'xq', archive], cwd=out, check=True, capture_output=True)
             for name, data in cases.items():
                 with self.subTest(name=name), open(os.path.join(out, 'drawer', name), 'rb') as f:
@@ -62,7 +62,7 @@ class Readme(unittest.TestCase):
         self.assertRegex(head['Architecture'], r'^m68k-amigaos >= \d\.\d\.\d$')
         self.assertRegex(head['Type'], r'^\w+/\w+$')
         self.assertRegex(head['Uploader'], r'^\S+@\S+\.\S+ \(.+\)$')
-        self.assertNotIn('Replaces', head)      # al primo invio Aminet lo rifiuta
+        self.assertNotIn('Replaces', head)      # Aminet refuses it on a first upload
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* BTS2 file format, writer side (docs/formato.md).
+/* BTS2 file format, writer side (docs/format.md).
  * Portable: no Amiga includes, so the tests can run it on the Mac. */
 #ifndef BTS2_H
 #define BTS2_H

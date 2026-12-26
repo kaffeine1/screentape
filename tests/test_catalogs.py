@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Le lingue della finestra: ogni traduzione e' completa e i cataloghi si rileggono uguali."""
+"""The languages of the window: each translation is complete and catalogs read back the same."""
 import glob
 import importlib.util
 import os
@@ -25,7 +25,7 @@ def chunks(data):
 
 
 def strings(data):
-    """Come li legge locale.library: numero, lunghezza, testo fino a un multiplo di 4."""
+    """As locale.library reads them: number, length, text up to a multiple of 4."""
     out = {}
     while data:
         i, size = struct.unpack('>II', data[:8])

@@ -1,142 +1,144 @@
-# Modifiche
+# Changes
 
-## 0.12 (26.12.2026), prima versione pubblica
+## 0.12 (26.12.2026), first public version
 
-- La ripresa si ferma con Amiga+R, con uno qualsiasi dei due tasti Amiga, invece di Ctrl Alt R. Se un
-  programma usa quel tasto, "Tasto stop" ne offre altri tre. Vale anche per `HOTKEY`: `amiga s`.
-- "Guarda": un lettore dentro ScreenTape mostra la ripresa con il suo audio, con pausa e cursore per
-  andare in un punto qualsiasi. Si puo' usare anche mentre si fa il video.
-- "Apri cartella" apre il cassetto con la ripresa e il video, in Directory Opus o nel Workbench.
-- Icone nuove per il programma, il cassetto e la guida: piccole, piatte, sui toni del blu; il cassetto
-  scelto si apre. Per i Workbench fino al 3.1 c'e' la versione a quattro colori.
-- Nelle informazioni e nel readme ci sono gli indirizzi per sostenere il progetto.
+- Amiga+R stops the recording, with either of the two Amiga keys, instead of Ctrl Alt R. If a program
+  uses that key, "Stop key" offers three others. The same goes for `HOTKEY`: `amiga s`.
+- "Play": a player inside ScreenTape shows the recording with its sound, with pause and a slider to go
+  to any point. It can also be used while the video is being made.
+- "Open drawer" opens the drawer with the recording and the video, in Directory Opus or on the
+  Workbench.
+- New icons for the program, the drawer and the guide: small, flat, in shades of blue; the drawer opens
+  when it is selected. For Workbench versions up to 3.1 there is a version with four colours.
+- The About window and the readme have the addresses to support the project.
 
 ## 0.11 (25.12.2026)
 
-- `make aminet` prepara i due file per Aminet; l'archivio ora e' compresso (720 KB invece di 2,1 MB).
+- `make aminet` prepares the two files for Aminet; the archive is now compressed (720 KB instead of
+  2.1 MB).
 
-Lingue (0.11):
+Languages (0.11):
 
-- La finestra parla la lingua scelta nelle preferenze Locale: italiano, tedesco, francese, spagnolo,
-  portoghese, portoghese del Brasile, olandese, svedese, danese, norvegese, polacco e russo, oltre
-  all'inglese. Sono cataloghi di locale.library nella cartella `Catalogs`, accanto al programma.
-- Una lingua si aggiunge con un file in `catalogs/`; `make catalogs` controlla che sia completa.
+- The window speaks the language chosen in the Locale preferences: Italian, German, French, Spanish,
+  Portuguese, Brazilian Portuguese, Dutch, Swedish, Danish, Norwegian, Polish and Russian, besides
+  English. They are catalogs of locale.library in the drawer `Catalogs`, beside the program.
+- A language is added with one file in `catalogs/`; `make catalogs` checks that it is complete.
 
-Finestra rifatta (0.10):
+Redesigned window (0.10):
 
-- Tre parti dall'alto in basso: cosa registrare, come registrare, cosa succede adesso. Corretti il
-  titolo dell'elenco tagliato dallo sfondo e le macchie grigie sulle scritte durante il lavoro.
-- Nell'elenco le misure stanno in una colonna a destra. L'area c'e' solo dopo averla disegnata.
-- Durante il lavoro la barra prende il posto di "Registra": la finestra non cambia piu' misura.
-  Durante la ripresa mostra il tempo, e quanto manca se la durata e' fissa.
-- Tutto si fa anche da tastiera: frecce, Invio, Invio per registrare; una lettera sottolineata per
-  ogni scelta; Help apre la guida. Il doppio clic nell'elenco porta a "Registra".
-- Messaggi piu' brevi, con lo stato in grassetto; aiuti sotto il puntatore.
+- Three parts from top to bottom: what to record, how to record, what is happening now. Fixed the title
+  of the list, which was cut by the background, and the grey spots on the texts while it was working.
+- In the list the sizes are in a column on the right. The area is there only after it has been drawn.
+- While it is working the bar takes the place of "Record": the window no longer changes its size.
+  During the recording it shows the time, and how much is left if the length is fixed.
+- Everything can be done from the keyboard too: cursor keys, Return, Return to record; an underlined
+  letter for every choice; Help opens the guide. A double click in the list moves to "Record".
+- Shorter messages, with the status in bold; help bubbles under the pointer.
 
-Video MP4 sull'Amiga (0.9):
+MP4 video on the Amiga (0.9):
 
-- Nuovo programma `screentape-mp4`: fa il video MP4 da una ripresa, senza un altro computer.
-  Dalla Shell: `screentape-mp4 prova.dat`.
-- `ScreenTape` lo avvia da solo alla fine della ripresa (casella "Video MP4"), con una barra che
-  dice quanto manca. "Ferma" lo interrompe; la ripresa resta sempre. Il video di una ripresa gia'
-  fatta si chiede dal menu Progetto.
-- I programmi si compilano con `-fbbb=-`: un'ottimizzazione della toolchain sbagliava il codice.
+- New program `screentape-mp4`: it makes the MP4 video from a recording, without another computer.
+  From the Shell: `screentape-mp4 prova.dat`.
+- `ScreenTape` starts it by itself at the end of the recording (check box "MP4 video"), with a bar that
+  tells how much is left. "Stop" ends it; the recording always stays. To make the video of an earlier
+  recording, use the Project menu.
+- The programs are compiled with `-fbbb=-`: an optimization of the toolchain generated wrong code.
 
-Nuovo nome (0.8):
+New name (0.8):
 
-- btsrec diventa **ScreenTape**. La finestra e' `ScreenTape` (era `btsrecGUI`), il registratore
-  `screentape-rec` (era `btsrec`), l'app per il Mac `ScreenTapeVideo.app`, il pacchetto Python
-  `screentape`. Il formato dei file resta BTS2: le riprese gia' fatte si leggono come prima. Le
-  scelte salvate da btsrecGUI non passano a ScreenTape. Piu' sotto restano i nomi di allora.
+- btsrec becomes **ScreenTape**. The window is `ScreenTape` (it was `btsrecGUI`), the recorder
+  `screentape-rec` (it was `btsrec`), the app for the Mac `ScreenTapeVideo.app`, the Python package
+  `screentape`. The file format is still BTS2: recordings made earlier can be read as before. The
+  choices saved by btsrecGUI are not carried over to ScreenTape. The entries below keep the old names.
 
-App per il Mac:
+App for the Mac:
 
-- `make app` crea `btsrecVideo.app`: si trascina la ripresa nella finestra e il video MP4 compare
-  accanto. Senza Python ne' ffmpeg, in italiano e in inglese. Non sovrascrive mai un file.
+- `make app` makes `btsrecVideo.app`: drop the recording on its window and the MP4 video appears
+  beside it. Without Python or ffmpeg, in Italian and in English. It never overwrites a file.
 
-Area con il mouse (0.7):
+Area with the mouse (0.7):
 
-- In `btsrecGUI` il pulsante "Disegna un'area..." fa scegliere con il mouse la parte di schermo da
-  registrare. Il registratore non cambia: riceve `LEFT TOP WIDTH HEIGHT`.
+- In `btsrecGUI` the button "Draw an area..." lets you choose with the mouse the part of the screen to
+  record. The recorder does not change: it gets `LEFT TOP WIDTH HEIGHT`.
 
-Finestra (0.6):
+Window (0.6):
 
-- Nuovo programma `btsrecGUI`, con MUI: si sceglie cosa registrare da un elenco, i nomi dei file
-  sono proposti da soli, alla fine c'e' un riepilogo. In italiano e in inglese.
-- btsrec non cambia: `btsrecGUI` lo avvia e lo ferma.
+- New program `btsrecGUI`, with MUI: you choose what to record from a list, the file names are
+  proposed for you, at the end there is a summary. In Italian and in English.
+- btsrec does not change: `btsrecGUI` starts and stops it.
 
-Struttura (fase 0):
+Structure (phase 0):
 
-- Struttura del progetto: `amiga/`, `host/`, `tests/`, `docs/`.
-- `Makefile` al posto di `build.sh`; il programma compilato va in `build/`.
-- `btsparse.py` e `btsvideo.py` diventano il pacchetto `btsrec` (`info` e `video`), con gli
-  stessi risultati.
-- Test automatici sul formato e sulla ripresa originale.
+- Structure of the project: `amiga/`, `host/`, `tests/`, `docs/`.
+- `Makefile` instead of `build.sh`; the compiled program goes to `build/`.
+- `btsparse.py` and `btsvideo.py` become the package `btsrec` (`info` and `video`), with the
+  same results.
+- Automatic tests of the format and of the original recording.
 
-Registratore riscritto a moduli (fase 1), stesso formato e stesso uso:
+Recorder rewritten in modules (phase 1), same format and same use:
 
-- Piu' programmi che suonano insieme non corrompono piu' l'audio.
-- Se un altro programma ha modificato `BeginIO`, btsrec salva il file ed esce, invece di
-  restare bloccato per sempre.
-- Prima di uscire aspetta che nessun task sia dentro la patch.
-- Dopo CTRL-C si libera tutto: prima la `printf` finale poteva chiudere il programma lasciando
-  occupati circa 45 MB di memoria e lo schermo Workbench.
-- Argomenti controllati, errori di apertura e scrittura segnalati, audio perso contato.
-- La finestra viene limitata alla parte visibile; uno schermo non RTG viene rifiutato.
-- Un secondo btsrec avviato insieme al primo viene rifiutato.
+- Several programs that play together no longer corrupt the sound.
+- If another program has changed `BeginIO`, btsrec saves the file and exits, instead of
+  hanging forever.
+- Before it exits it waits until no task is inside the patch.
+- After CTRL-C everything is freed: before, the final `printf` could end the program and leave
+  about 45 MB of memory and the Workbench screen in use.
+- Arguments checked, errors when opening and writing reported, lost sound counted.
+- The window is limited to the visible part; a screen that is not RTG is refused.
+- A second btsrec started together with the first one is refused.
 
-Registrazione su disco (fase 2), con il nuovo formato `BTS2`:
+Recording to disk (phase 2), with the new format `BTS2`:
 
-- Audio e immagini si scrivono durante la ripresa: la durata non dipende piu' dalla memoria
-  (circa 10 MB invece di 45).
-- I tratti di riga cambiati vengono compressi quando conviene.
-- Se la ripresa si interrompe, il file e' leggibile fin li'. Se il disco e' lento, blocchi e
-  fotogrammi persi vengono contati e segnalati.
-- I fotogrammi seguono una sveglia precisa invece di `Delay()`.
-- `btsrec info` e `btsrec video` leggono sia `BTS1` sia `BTS2`, un'immagine alla volta.
+- Sound and pictures are written during the recording: the length no longer depends on the memory
+  (about 10 MB instead of 45).
+- The runs of a row that changed are compressed when it is worth it.
+- If the recording is cut off, the file can be read up to that point. If the disk is slow, lost blocks
+  and frames are counted and reported.
+- The frames follow a precise timer instead of `Delay()`.
+- `btsrec info` and `btsrec video` read both `BTS1` and `BTS2`, one picture at a time.
 
-Audio completo (fase 3):
+Complete sound (phase 3):
 
-- Blocchi a 8, 16 e 32 bit, mono e stereo, con volume e posizione.
-- Piu' programmi insieme vengono uniti in una traccia stereo a 48 kHz.
-- Le pause restano al loro posto. I blocchi legati (`ahir_Link`) formano un suono continuo, e
-  la differenza tra l'orologio audio e quello delle immagini viene corretta.
-- `btsrec video` monta tutta la ripresa o la parte tra `--start` e `--end`, con finestre di
-  qualunque misura. Il nuovo comando `btsrec audio` scrive solo il WAV.
-- `BTS2` registra anche l'indirizzo della richiesta e la porta di risposta.
+- Blocks of 8, 16 and 32 bits, mono and stereo, with volume and position.
+- Several programs together are mixed into one stereo track at 48 kHz.
+- Pauses stay in their place. Linked blocks (`ahir_Link`) make one continuous sound, and
+  the difference between the audio clock and the clock of the pictures is corrected.
+- `btsrec video` makes a video of the whole recording or of the part between `--start` and `--end`,
+  with windows of any size. The new command `btsrec audio` writes only the WAV.
+- `BTS2` also records the address of the request and the reply port.
 
-Uso quotidiano (fase 4):
+Everyday use (phase 4):
 
-- `WINDOW` sceglie la finestra dal titolo, `LEFT TOP WIDTH HEIGHT` un'area, `PUBSCREEN` lo
-  schermo. Senza niente si riprende tutto lo schermo: per la finestra di prima serve
-  `WINDOW Say`.
-- La finestra viene seguita quando si sposta; se si chiude, la ripresa finisce.
-- btsrec e' una commodity: `ctrl alt r` (o `HOTKEY`) ferma la ripresa e, con `WAIT`, la avvia.
-- `SECONDS` e `FPS` sono facoltativi.
+- `WINDOW` chooses the window by its title, `LEFT TOP WIDTH HEIGHT` an area, `PUBSCREEN` the
+  screen. Without any of them the whole screen is recorded: for the same window as before you
+  need `WINDOW Say`.
+- The window is followed when it moves; if it closes, the recording ends.
+- btsrec is a commodity: `ctrl alt r` (or `HOTKEY`) stops the recording and, with `WAIT`, starts it.
+- `SECONDS` and `FPS` are optional.
 
-Pacchetto (fase 5):
+Package (phase 5):
 
-- `make dist` crea `btsrec-VERSIONE.lha` con programma, guida AmigaGuide in inglese, icone e strumenti
-  Python. Lo stesso codice da' sempre lo stesso archivio.
-- btsrec contiene la stringa per il comando `Version`.
-- Licenza GNU GPL versione 3 o successive. L'archivio contiene il sorgente completo e il testo
-  della licenza.
+- `make dist` makes `btsrec-VERSION.lha` with program, AmigaGuide guide in English, icons and Python
+  tools. The same code always gives the same archive.
+- btsrec contains the string for the `Version` command.
+- Licence GNU GPL version 3 or later. The archive contains the complete source and the text of the
+  licence.
 
-Correzioni dopo una revisione completa:
+Fixes after a complete review:
 
-- Con fotogrammi lenti (schermo intero) e musica, le immagini non arrivavano su disco e molte si
-  perdevano. Ora si scrive dal buffer piu' pieno.
-- Scritture su disco di 64 KB al massimo: su un disco del Vampire quelle oltre 128 KB circa
-  arrivavano rovinate, e con loro le immagini a schermo intero.
-- A disco pieno il file finisce con l'ultimo dato giusto.
-- btsrec lascia sempre un po' di CPU agli altri programmi, anche a priorita' alta.
-- Un blocco audio grande, o un fotogramma con poca memoria, si perdeva anche a buffer vuoto.
-- Se un programma toglieva la propria patch durante la ripresa, le successive erano mute.
-- Codice 5, non 0, quando gli ultimi blocchi audio vanno persi.
-- `video` e `audio` leggono la ripresa a pezzi: prima un'ora poteva chiedere decine di GB.
-- Riprese interrotte: immagini al tempo giusto e ultimo suono intero.
-- Audio al posto giusto anche se la ripresa comincia a meta' di una musica, se si e' perso un
-  blocco o se un suono riprende dopo una breve pausa.
-- Uno schermo a 256 colori viene rifiutato: dava immagini sbagliate senza avvisare.
-- Colori giusti nel video (BT.709), video di riprese tutte nere, messaggi chiari per file
-  danneggiati e argomenti sbagliati.
+- With slow frames (whole screen) and music, the pictures did not get to the disk and many were
+  lost. Now the fullest buffer is written first.
+- Writes to disk of 64 KB at most: on one disk of the Vampire those over about 128 KB arrived
+  damaged, and with them the pictures of the whole screen.
+- When the disk is full the file ends with the last good data.
+- btsrec always leaves some CPU to the other programs, even at high priority.
+- A large audio block, or a frame when memory was short, was lost even with an empty buffer.
+- If a program removed its own patch during the recording, the next recordings were silent.
+- Return code 5, not 0, when the last audio blocks are lost.
+- `video` and `audio` read the recording in pieces: before, one hour could take tens of GB.
+- Recordings that were cut off: pictures at the right time and the last sound complete.
+- Sound in the right place even if the recording starts in the middle of a piece of music, if a
+  block was lost or if a sound goes on after a short pause.
+- A screen with 256 colours is refused: it gave wrong pictures without a warning.
+- Right colours in the video (BT.709), video of recordings that are all black, clear messages for
+  damaged files and wrong arguments.

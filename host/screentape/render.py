@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Montaggio di una ripresa in MP4 con ffmpeg."""
+"""Making the MP4 video of a recording with ffmpeg."""
 import os
 import subprocess
 import tempfile
@@ -8,11 +8,11 @@ import tempfile
 from .mix import write_wav
 
 MAX_W, MAX_H = 1920, 1080
-SLOWEST = 0.05      # s tra due fotogrammi, se la ripresa non dice quanti ne ha fatti
+SLOWEST = 0.05      # s between two frames, if the recording does not say how many it made
 
 
 def scale_for(w, h):
-    """Ingrandimento intero, cosi' i pixel restano nitidi."""
+    """Whole number scale factor, so the pixels stay sharp."""
     return max(1, min(MAX_W // w, MAX_H // h))
 
 
@@ -24,9 +24,9 @@ def time_range(rec, start, end):
 
 
 def render(rec, out, start=0.0, end=None, fps=25, scale=None):
-    """Scrive `out` con la parte di ripresa tra start ed end, in secondi."""
+    """Writes `out` with the part of the recording between start and end, in seconds."""
     start, end = time_range(rec, start, end)
-    if not rec.updates and not rec.frames:      # con dei fotogrammi: immagine sempre nera
+    if not rec.updates and not rec.frames:      # with some frames: picture always black
         raise ValueError('the recording has no pictures')
     w, h = rec.width, rec.height
     k = scale or scale_for(w, h)
@@ -34,7 +34,7 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'audio.wav')
         write_wav(rec, wav, start, end)
-        # yuv420p vuole lati pari. Senza matrice e indicazioni BT.709 i lettori sbagliano i colori
+        # yuv420p wants even sides. Without the BT.709 matrix and tags players get the colours wrong
         p = subprocess.Popen(
             ['ffmpeg', '-y', '-loglevel', 'error',
              '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(fps), '-i', '-',
@@ -46,11 +46,11 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
              '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out],
             stdin=subprocess.PIPE)
         try:
-            # Una modifica e' avvenuta tra il fotogramma prima e quello che la mostra, in media a
-            # meta'; lo stesso vale per i fotogrammi del video. Senza anticipo le immagini
-            # sarebbero sempre un po' in ritardo sul suono.
+            # A change happened between the frame before and the one that shows it, on average
+            # halfway; the same goes for the frames of the video. Without showing them early,
+            # the pictures would always be a little behind the sound.
             step = rec.duration / rec.frames if rec.frames else 0
-            if not rec.complete:        # contati solo i fotogrammi con modifiche
+            if not rec.complete:        # only the frames with changes are counted
                 step = min(step, SLOWEST)
             early = (step + 1 / fps) / 2
             images = rec.images()
@@ -62,7 +62,7 @@ def render(rec, out, start=0.0, end=None, fps=25, scale=None):
                     nxt = next(images, None)
                 p.stdin.write(rgb)
         except BrokenPipeError:
-            pass                    # ffmpeg si e' fermato: il motivo l'ha gia' scritto
+            pass                    # ffmpeg has stopped: it has already written why
         except BaseException:
             p.kill()
             raise

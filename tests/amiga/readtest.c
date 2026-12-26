@@ -1,7 +1,7 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* readtest FILE...: reads each file in 4 KB pieces and in larger ones, and compares.
- * Never writes. For disks that spoil large transfers: docs/prove-hardware.md */
+ * Never writes. For disks that spoil large transfers: docs/hardware-tests.md */
 #include <dos/dos.h>
 #include <exec/memory.h>
 #include <proto/exec.h>

@@ -6,7 +6,7 @@
  *
  * Never more than 64 KB in one packet: larger writes are divided further down, by
  * MaxTransfer, and there are disks where the second part lands on the first
- * (docs/prove-hardware.md). Several packets wait at the filesystem instead, which
+ * (docs/hardware-tests.md). Several packets wait at the filesystem instead, which
  * does them one after the other. */
 #include <dos/dosextens.h>
 #include <proto/exec.h>

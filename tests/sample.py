@@ -1,7 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""La ripresa originale, che e' nel repository ma non nell'archivio di `make dist`, e pezzi per
-costruirne altre."""
+"""The original recording, which is not public, and pieces to build others."""
 import os
 import struct
 import unittest
@@ -23,7 +22,7 @@ def audi(t, data, request=0x100, link=0, freq=8000, typ=1, vol=0x10000, pos=0x80
 
 
 def vide(t, rows):
-    """rows: (y, x, dati RGB), non compressi."""
+    """rows: (y, x, RGB data), not packed."""
     body = b''.join(struct.pack('>4H', y, x, len(px) // 3, 0) + px + bytes(-len(px) % 4) for y, x, px in rows)
     return b'VIDE', struct.pack('>2I', round(t * CLOCK), len(rows)) + body
 
@@ -33,7 +32,7 @@ def done(seconds, frames):
 
 
 def song(rnd, base):
-    """Un programma che suona blocchi legati, con imprevisti: pause, tagli, blocchi persi."""
+    """A program that plays linked blocks, with surprises: pauses, cuts, lost blocks."""
     typ = int(rnd.choice([0, 1, 2, 3, 8, 10]))
     size = {0: 1, 1: 2, 2: 2, 3: 4, 8: 4, 10: 8}[typ]
     freq, speed = int(rnd.choice([8000, 11025, 22050, 44100])), rnd.uniform(0.99, 1.01)

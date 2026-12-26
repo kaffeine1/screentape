@@ -1,8 +1,8 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""python3 check_stress.py RIPRESA ID...: controlla una ripresa fatta con piu' ahistress.
+"""python3 check_stress.py RECORDING ID...: checks a recording made with several ahistress.
 
-Ogni blocco deve contenere un solo ID ripetuto: se due programmi si sono scritti addosso, no.
+Each block must contain a single ID repeated: if two programs wrote over each other, it does not.
 """
 import collections
 import os
