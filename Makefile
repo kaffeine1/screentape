@@ -218,7 +218,7 @@ OS4_GUI   := $(patsubst %,$(OS4)/%.o,$(addprefix amiga/gui/,main engine windows 
                amiga/src/clock amiga/os4/cgx $(addprefix mp4/,play recording segments mix io_amiga))
 OS4_BIN   := $(OS4)/screentape-rec $(OS4)/screentape-mp4 $(OS4)/ScreenTape
 
-.PHONY: os4
+.PHONY: os4 os4-tests
 ifneq ($(shell command -v $(OS4CC) 2>/dev/null),)
 os4: $(OS4_BIN)
 
@@ -230,6 +230,20 @@ $(OS4)/screentape-mp4: $(OS4_MP4)
 
 $(OS4)/ScreenTape: $(OS4_GUI)
 	$(OS4CC) $(OS4FLAGS) -o $@ $(OS4_GUI) -lauto -lm
+
+# Per le prove su OS4: i programmi di tests/os4 e quelli di tests/amiga che non toccano la tabella 68k.
+OS4_TESTS := $(addprefix $(OS4)/tests/,probe screentest disktest runseg overpatch ahistress movewin walkwin synctest)
+OS4T       = $(OS4CC) $(OS4FLAGS) $(WARN) -Iamiga/os4 -Iamiga/include -Icommon
+os4-tests: $(OS4_TESTS)
+$(OS4)/tests/probe: tests/os4/probe.c $(addprefix $(OS4)/,amiga/src/patch.o amiga/src/stub_os4.o amiga/src/clock.o)
+$(OS4)/tests/screentest: tests/os4/screentest.c $(OS4)/amiga/os4/cgx.o
+$(OS4)/tests/disktest: tests/os4/disktest.c $(addprefix $(OS4)/,amiga/src/writer.o amiga/os4/disk.o amiga/src/clock.o common/ring.o)
+$(OS4)/tests/%: tests/os4/%.c
+	@mkdir -p $(@D)
+	$(OS4T) $(OS4SYS) -o $@ $(filter %.c %.o,$^) -lauto
+$(OS4)/tests/%: tests/amiga/%.c
+	@mkdir -p $(@D)
+	$(OS4T) $(OS4SYS) -o $@ $< -lauto
 
 $(OS4)/%.o: %.S
 	@mkdir -p $(@D)
@@ -248,4 +262,6 @@ OS4RUN = docker run --rm --platform linux/amd64 --network none -v "$(CURDIR)":/o
 os4: $(BUILD)/gui/texts.h
 	@mkdir -p $(OS4)
 	$(OS4RUN) -k -j4 os4 || $(OS4RUN) os4
+os4-tests: os4
+	$(OS4RUN) -k -j4 os4-tests || $(OS4RUN) os4-tests
 endif
