@@ -1,24 +1,21 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
 /* The player: a window that shows a recording and lets AHI play its sound. The reading is in
- * mp4/play.c. Everything runs in the main loop in short pieces: player_poll() never waits.
+ * mp4/play.c, the window in the pview.c of each toolkit. Everything runs in the main loop in short
+ * pieces: player_poll() never waits.
  *
  * The time comes from the EClock and follows the sound, because the two clocks are never the same:
  * when AHI returns a buffer, the time must be where that buffer ended. */
 #include <devices/timer.h>
-#include <libraries/iffparse.h>
-#include <libraries/mui.h>
-#include <proto/alib.h>
 #include <proto/exec.h>
-#include <proto/intuition.h>
-#include <proto/muimaster.h>
 #include <stdio.h>
 #include <string.h>
 #include "screentape.h"
-#include "system.h"
 #include "cgx.h"
 #include "gui.h"
 #include "play.h"
+#include "pview.h"
+#include "view.h"
 
 struct Library *CyberGfxBase;
 
@@ -34,17 +31,7 @@ struct Library *CyberGfxBase;
 #define MARGIN_Y     110
 #define NEVER_SHOWN  0xFFFFFFFFUL
 
-/* From the gadgets to the picture. They only leave a note, player_poll() does the work: nothing may
- * be closed while MUI is still in one of its methods. */
-#define METHOD_NOTE (TAG_USER | 0x53540001UL)
-#define METHOD_SHOW (TAG_USER | 0x53540002UL)    /* MUI_Redraw() is only allowed in a method */
-enum Note { NOTE_PLAY = 1, NOTE_PAUSE, NOTE_STOP, NOTE_TOGGLE, NOTE_SLIDER, NOTE_CLOSE };
-struct NoteMessage { ULONG MethodID; ULONG note, value; };
-
 ULONG player_signal;
-
-static struct MUI_CustomClass *class;
-static Object *app, *win, *picture, *slider, *clock_text;
 
 static struct Play film;
 static BOOL loaded;
@@ -84,7 +71,7 @@ static int problem_of(struct Screen *screen)
     return cgx_GetCyberMapAttr(screen->RastPort.BitMap, CYBRMATTR_DEPTH) <= 8 ? M_FEW_COLOURS : -1;
 }
 
-static void draw(Object *o, BOOL all)
+void player_draw(struct RastPort *rp, WORD left_edge, WORD top_edge, BOOL all)
 {
     const struct Picture *p = &film.p;
     ULONG size = 16 / scale, w = p->width / scale, h = p->height / scale, x, y, n;
@@ -102,12 +89,12 @@ static void draw(Object *o, BOOL all)
                 ULONG left = x * size, columns = w - left < n * size ? w - left : n * size;
 
                 if (scale == 1)
-                    cgx_WritePixelArray(p->rgb, left, y * 16, p->stride * 3, _rp(o), _mleft(o) + left,
-                                        _mtop(o) + y * size, columns, rows, RECTFMT_RGB);
+                    cgx_WritePixelArray(p->rgb, left, y * 16, p->stride * 3, rp, left_edge + left,
+                                        top_edge + y * size, columns, rows, RECTFMT_RGB);
                 else {
                     play_shrink(&film, x, y, n, scale, line, n * size * 3);
-                    cgx_WritePixelArray(line, 0, 0, n * size * 3, _rp(o), _mleft(o) + left,
-                                        _mtop(o) + y * size, columns, rows, RECTFMT_RGB);
+                    cgx_WritePixelArray(line, 0, 0, n * size * 3, rp, left_edge + left,
+                                        top_edge + y * size, columns, rows, RECTFMT_RGB);
                 }
             }
             if (!n)
@@ -116,47 +103,9 @@ static void draw(Object *o, BOOL all)
     }
 }
 
-static void take_note(ULONG note, ULONG value);
-
-static ULONG dispatcher(IN_REGISTER(struct IClass *, cl, "a0"), IN_REGISTER(Object *, o, "a2"),
-                        IN_REGISTER(Msg, msg, "a1"))
+void player_on_screen(struct Screen *screen)
 {
-    ULONG result;
-
-    switch (msg->MethodID) {
-    case MUIM_AskMinMax: {
-        struct MUI_MinMax *m;
-        WORD w = film.p.width / scale, h = film.p.height / scale;
-
-        DoSuperMethodA(cl, o, msg);
-        /* Only now: in MUI 5 the superclass puts the pointer there, before it is NULL. */
-        if (!(m = ((struct MUIP_AskMinMax *)msg)->MinMaxInfo))
-            return 0;
-        m->MinWidth += w;
-        m->DefWidth += w;
-        m->MaxWidth += w;
-        m->MinHeight += h;
-        m->DefHeight += h;
-        m->MaxHeight += h;
-        return 0;
-    }
-    case MUIM_Draw:
-        result = DoSuperMethodA(cl, o, msg);
-        if (((struct MUIP_Draw *)msg)->flags & (MADF_DRAWOBJECT | MADF_DRAWUPDATE))
-            draw(o, (((struct MUIP_Draw *)msg)->flags & MADF_DRAWOBJECT) != 0);
-        return result;
-    case MUIM_Setup:                    /* it may be another screen after the window was hidden */
-        result = DoSuperMethodA(cl, o, msg);
-        drawable = result && problem_of(_screen(o)) < 0;
-        return result;
-    case METHOD_SHOW:
-        MUI_Redraw(o, MADF_DRAWUPDATE);
-        return 0;
-    case METHOD_NOTE:
-        take_note(((struct NoteMessage *)msg)->note, ((struct NoteMessage *)msg)->value);
-        return 0;
-    }
-    return DoSuperMethodA(cl, o, msg);
+    drawable = screen && problem_of(screen) < 0;
 }
 
 /* ---- the time ---- */
@@ -398,7 +347,7 @@ static void close_alarm(void)
     timer_port = NULL;
 }
 
-/* ---- the window ---- */
+/* ---- what the user wants ---- */
 
 static void go_to(ULONG ms)
 {
@@ -409,7 +358,9 @@ static void go_to(ULONG ms)
     seeking = TRUE;
 }
 
-static void take_note(ULONG note, ULONG value)
+/* Only a note, player_poll() does the work: nothing may be closed while the toolkit is still in one of
+ * its methods. */
+void player_note(enum Note note, ULONG value)
 {
     if (!loaded)
         return;
@@ -440,109 +391,41 @@ static void take_note(ULONG note, ULONG value)
     case NOTE_CLOSE:
         closing = TRUE;
         break;
+    default:
+        break;
     }
 }
 
 static void show_time(void)
 {
-    static char lines[2][40];           /* MUI does not look again at the same address */
-    static int which;
+    char times[40];
     ULONG s = at / 1000, all = (film.length + 500) / 1000;
 
-    nnset(slider, MUIA_Numeric_Value, at / step);
+    pview_slider(at / step);
     if (s > all || at >= film.length)
         s = all;
     if (s == shown)
         return;
     shown = s;
-    which ^= 1;
-    sprintf(lines[which], "%ld:%02ld / %ld:%02ld", (long)(s / 60), (long)(s % 60),
-            (long)(all / 60), (long)(all % 60));
-    set(clock_text, MUIA_Text_Contents, (ULONG)lines[which]);
-}
-
-static Object *tape(ULONG image)
-{
-    return ImageObject,
-        ImageButtonFrame,
-        MUIA_Background, MUII_ButtonBack,
-        MUIA_InputMode, MUIV_InputMode_RelVerify,
-        MUIA_Image_Spec, image,
-        MUIA_Image_FreeVert, TRUE,
-        MUIA_CycleChain, TRUE,
-    End;
-}
-
-static void note_when_pressed(Object *o, ULONG note)
-{
-    DoMethod(o, MUIM_Notify, MUIA_Pressed, FALSE, (ULONG)picture, 3, METHOD_NOTE, note, 0);
+    sprintf(times, "%ld:%02ld / %ld:%02ld", (long)(s / 60), (long)(s % 60), (long)(all / 60),
+            (long)(all % 60));
+    pview_time(times);
 }
 
 static BOOL make_window(const char *file)
 {
     static char title[40];
     const char *name = file;
-    Object *play, *pause, *stop;
     ULONG steps = film.length / step;
 
     for (; *file; file++)               /* no FilePart(): dos.h has another struct Segment */
         if (*file == '/' || *file == ':')
             name = file + 1;
     sprintf(title, "%.35s", name);
-    win = WindowObject,                 /* without an ID: it would keep the size of the last film */
-        MUIA_Window_Title, (ULONG)title,
-        MUIA_HelpNode, (ULONG)"Player",
-        WindowContents, (ULONG)(VGroup,
-            Child, (ULONG)(HGroup,      /* the picture stays as it is, the window may be wider */
-                Child, (ULONG)HSpace(0),
-                Child, (ULONG)(picture = NewObject(class->mcc_Class, NULL,
-                    TextFrame,
-                    MUIA_InnerLeft, 0, MUIA_InnerTop, 0, MUIA_InnerRight, 0, MUIA_InnerBottom, 0,
-                    MUIA_FillArea, FALSE,
-                    TAG_DONE)),
-                Child, (ULONG)HSpace(0),
-            End),
-            Child, (ULONG)(HGroup,
-                Child, (ULONG)(play = tape(MUII_TapePlay)),
-                Child, (ULONG)(pause = tape(MUII_TapePause)),
-                Child, (ULONG)(stop = tape(MUII_TapeStop)),
-                Child, (ULONG)(slider = SliderObject,
-                    MUIA_Numeric_Min, 0,
-                    MUIA_Numeric_Max, steps ? steps : 1,
-                    MUIA_Slider_Quiet, TRUE,
-                    MUIA_CycleChain, TRUE,
-                End),
-                Child, (ULONG)(clock_text = TextObject,
-                    MUIA_FixWidthTxt, (ULONG)"000:00 / 000:00",
-                    MUIA_Text_PreParse, (ULONG)"\33r",
-                End),
-            End),
-        End),
-    End;
-    if (!win)
-        return FALSE;
-    note_when_pressed(play, NOTE_PLAY);
-    note_when_pressed(pause, NOTE_PAUSE);
-    note_when_pressed(stop, NOTE_STOP);
-    DoMethod(slider, MUIM_Notify, MUIA_Numeric_Value, MUIV_EveryTime,
-             (ULONG)picture, 3, METHOD_NOTE, NOTE_SLIDER, MUIV_TriggerValue);
-    DoMethod(win, MUIM_Notify, MUIA_Window_InputEvent, (ULONG)"space",
-             (ULONG)picture, 3, METHOD_NOTE, NOTE_TOGGLE, 0);
-    DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-             (ULONG)picture, 3, METHOD_NOTE, NOTE_CLOSE, 0);
-    set(win, MUIA_Window_ActiveObject, (ULONG)slider);
-    return TRUE;
+    return pview_create(title, film.p.width / scale, film.p.height / scale, steps ? steps : 1);
 }
 
 /* ---- from outside ---- */
-
-static BOOL is_set(Object *o, ULONG attr)
-{
-    ULONG v = 0;                        /* GetAttr() always writes 4 bytes: a BOOL is too small */
-
-    GetAttr(attr, o, &v);
-    return v != 0;
-}
 
 static enum Text reason(enum Error e)
 {
@@ -561,12 +444,7 @@ void player_close(void)
 {
     if (loaded && running)
         stop_running();
-    if (win) {
-        set(win, MUIA_Window_Open, FALSE);
-        DoMethod(app, OM_REMMEMBER, (ULONG)win);
-        MUI_DisposeObject(win);
-        win = NULL;
-    }
+    pview_close();
     close_sound();
     close_alarm();
     if (loaded)
@@ -574,9 +452,6 @@ void player_close(void)
     loaded = playing = seeking = closing = drawable = FALSE;
     FreeVec(line);
     line = NULL;
-    if (class)
-        MUI_DeleteCustomClass(class);
-    class = NULL;
     if (CyberGfxBase)
         CloseLibrary(CyberGfxBase);
     CyberGfxBase = NULL;
@@ -601,8 +476,7 @@ static int open_player(const char *file, struct Screen *screen)
     scale = play_scale(&film, screen->Width - MARGIN_X, screen->Height - MARGIN_Y);
     step = film.length / STEPS > TICK ? film.length / STEPS : TICK;
     shown = NEVER_SHOWN;
-    if (!(line = AllocVec(film.p.stride * 3 * 16, MEMF_ANY)) || !open_alarm()
-        || !(class = MUI_CreateCustomClass(NULL, (CONST_STRPTR)MUIC_Area, NULL, 0, (APTR)dispatcher)))
+    if (!(line = AllocVec(film.p.stride * 3 * 16, MEMF_ANY)) || !open_alarm())
         return M_NO_MEMORY;
     open_sound();                       /* without it there is only the picture */
     if (!make_window(file))
@@ -610,22 +484,19 @@ static int open_player(const char *file, struct Screen *screen)
     return -1;
 }
 
-BOOL player_open(Object *application, const char *file, struct Screen *screen)
+BOOL player_open(const char *file, struct Screen *screen)
 {
     int problem;
 
     player_close();
-    app = application;
     if ((problem = open_player(file, screen)) >= 0) {
         player_close();
         tell(T_CANNOT_PLAY, text((enum Text)problem));
         return FALSE;
     }
     player_signal = 1UL << timer_port->mp_SigBit | (sound_port ? 1UL << sound_port->mp_SigBit : 0);
-    DoMethod(app, OM_ADDMEMBER, (ULONG)win);
     show_time();
-    set(win, MUIA_Window_Open, TRUE);
-    if (!is_set(win, MUIA_Window_Open)) {
+    if (!pview_open()) {
         player_close();
         tell(T_NO_START, NULL);
         return FALSE;
@@ -644,10 +515,11 @@ BOOL player_poll(void)
 
     if (!loaded)
         return FALSE;
-    if (is_set(app, MUIA_Application_Iconified)) {
+    pview_poll();
+    if (view_hidden()) {
         if (playing)
-            take_note(NOTE_PAUSE, 0);
-    } else if (!is_set(win, MUIA_Window_Open) || !drawable)
+            player_note(NOTE_PAUSE, 0);
+    } else if (!pview_visible() || !drawable)
         closing = TRUE;                 /* it came back on a screen that is too small or has few colours */
     if (closing) {
         player_close();
@@ -670,7 +542,7 @@ BOOL player_poll(void)
             return FALSE;
         }
         if (!more || !seeking) {        /* on the way to another place there is nothing to see */
-            DoMethod(picture, METHOD_SHOW);
+            pview_show();
             play_shown(&film);
         }
         if (!more)

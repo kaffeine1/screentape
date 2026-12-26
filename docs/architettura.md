@@ -85,16 +85,28 @@ terminare il programma senza pulizia.
 
 | File | Compito |
 |---|---|
-| `amiga/gui/main.c` | La finestra MUI e il ciclo degli eventi |
+| `amiga/gui/control.c` | Cosa fa la finestra: eventi, ripresa, video, messaggi. Uguale per tutti i sistemi |
+| `amiga/gui/view.h`, `pview.h` | Quello che chiede a chi disegna la finestra principale e quella del lettore |
+| `amiga/gui/mui/view.c`, `pview.c` | Le due finestre con MUI: AmigaOS 3, poi MorphOS e AROS |
+| `amiga/os4/view.c`, `pview.c` | Le due finestre con ReAction: AmigaOS 4 |
 | `amiga/gui/engine.c` | Avvia screentape-rec o screentape-mp4 in un processo proprio, lo ferma, raccoglie il risultato |
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
 | `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
-| `amiga/gui/player.c` | Il lettore: finestra, disegno, suono con ahi.device, tempo |
+| `amiga/gui/player.c` | Il lettore: disegno, suono con ahi.device, tempo |
 | `amiga/gui/open.c` | Apre il cassetto in Directory Opus o nel Workbench |
 | `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
 | `amiga/gui/text.c` | I testi: inglesi nel programma, o dal catalogo |
 | `catalogs/ScreenTape.cd`, `*.ct` | Tutti i testi inglesi, e una traduzione per lingua |
 
+- **Una parte comune e una vista per sistema.** `control.c` e `player.c` non conoscono ne' MUI ne'
+  ReAction: chiamano le funzioni di `view.h` e `pview.h`, e il Makefile sceglie chi le realizza. Aspetto,
+  tasti, menu, aiuto e impostazioni salvate sono affare della vista; cosa significano no. I testi passano
+  con i segni del catalogo (`\33b`, `\33n`), che capiscono sia MUI sia ReAction.
+- **Con ReAction** una stringa prende il cursore solo se la finestra e' attiva: dopo un requester la vista
+  aspetta `WMHI_ACTIVE`. Le righe dell'elenco si cambiano con i metodi `LBM_...`, senza staccarlo, o
+  a ogni titolo che cambia apparirebbe vuoto per un attimo. Le impostazioni stanno in
+  `ENVARC:ScreenTape.prefs`, il secondo avvio passa da application.library. L'immagine del lettore si
+  disegna solo nel ciclo principale: gli hook possono girare in un altro task e mandano solo un segnale.
 - **Il registratore resta un programma a parte.** `ScreenTape` lo carica e lo esegue con
   `RunCommand()` in un processo creato da lui: cosi' conosce il processo a cui mandare CTRL-C e
   riceve il codice d'uscita. Il processo finisce sotto `Forbid()`, dopo aver mandato il messaggio:

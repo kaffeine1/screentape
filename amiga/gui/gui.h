@@ -6,7 +6,6 @@
 
 #include <exec/types.h>
 #include <intuition/intuition.h>
-#include <intuition/classusr.h>
 #include "logic.h"
 
 /* windows.c: what can be recorded on the default public screen */
@@ -52,10 +51,10 @@ void engine_stop(void);         /* like CTRL-C; harmless when nothing runs */
 BOOL engine_poll(struct EngineEnd *end);        /* TRUE once, when it has ended */
 void engine_output(char *buf, LONG size);       /* what it printed; deletes the file */
 
-/* player.c: shows a recording in a window of its own */
+/* player.c: shows a recording in a window of its own, see pview.h */
 extern ULONG player_signal;     /* signal mask, 0 while it is closed */
-/* FALSE: it does not work, and the user knows. The window belongs to this application of MUI. */
-BOOL player_open(Object *application, const char *file, struct Screen *screen);
+/* FALSE: it does not work, and the user knows. The screen is the one of the main window. */
+BOOL player_open(const char *file, struct Screen *screen);
 void player_close(void);        /* harmless when it is not open */
 /* Goes on with it. Call it after every event; TRUE: again as soon as possible, without waiting. */
 BOOL player_poll(void);
@@ -63,7 +62,9 @@ BOOL player_poll(void);
 /* open.c */
 BOOL open_drawer(const char *dir);      /* FALSE: there is nothing that can show it */
 
-/* main.c: a requester with one button */
-void tell(enum Text format, const char *arg);
+/* control.c */
+#define TITLE "ScreenTape"
+extern const char version[];            /* the $VER string */
+void tell(enum Text format, const char *arg);           /* a requester with one button */
 
 #endif

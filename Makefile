@@ -86,14 +86,17 @@ $(BUILD)/gui/texts.h: $(CD) dist/mkcat.py Makefile
 	@mkdir -p $(BUILD)/gui
 	$(PYTHON) dist/mkcat.py header $(CD) $(VERSION) $@
 
-# La finestra MUI, con il lettore, che legge le riprese come screentape-mp4.
-GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o text.o player.o open.o) \
+# La finestra, con il lettore, che legge le riprese come screentape-mp4. Quello che si vede sta in view.c e
+# pview.c: qui quelli di MUI, su AmigaOS 4 quelli di ReAction.
+GUI_SRC  := control engine windows area logic text player open
+GUI_HDR  := $(wildcard amiga/gui/*.h amiga/gui/*/*.h) $(BUILD)/gui/texts.h
+GUI_OBJS := $(patsubst %,$(BUILD)/gui/%.o,$(GUI_SRC) mui/view mui/pview) \
             $(BUILD)/clock.o $(BUILD)/cgx.o $(addprefix $(BUILD)/mp4/,play.o recording.o segments.o mix.o io_amiga.o)
 $(BUILD)/ScreenTape: $(GUI_OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui -lm
 
-$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h $(BUILD)/gui/texts.h amiga/include/progress.h $(wildcard mp4/*.h) $(HEADERS) Makefile
-	@mkdir -p $(BUILD)/gui
+$(BUILD)/gui/%.o: amiga/gui/%.c $(GUI_HDR) amiga/include/progress.h $(wildcard mp4/*.h) $(HEADERS) Makefile
+	@mkdir -p $(@D)
 	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign \
 	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Imp4 -Iamiga/gui -I$(BUILD)/gui -c -o $@ $<
 
@@ -214,7 +217,7 @@ OS4SYS    := -include amiga/os4/os4.h -Wno-pointer-sign -Wno-deprecated-declarat
 OS4_REC   := $(addprefix $(OS4)/,$(addsuffix .o,$(addprefix amiga/src/,main audio clock writer hotkey) \
                amiga/os4/disk common/bts2 common/ring $(OS4_MORE)))
 OS4_MP4   := $(patsubst %.c,$(OS4)/%.o,$(MP4_SRC) mp4/main.c mp4/io_amiga.c $(AAC))
-OS4_GUI   := $(patsubst %,$(OS4)/%.o,$(addprefix amiga/gui/,main engine windows area logic text player open) \
+OS4_GUI   := $(patsubst %,$(OS4)/%.o,$(addprefix amiga/gui/,$(GUI_SRC)) amiga/os4/view amiga/os4/pview \
                amiga/src/clock amiga/os4/cgx $(addprefix mp4/,play recording segments mix io_amiga))
 OS4_BIN   := $(OS4)/screentape-rec $(OS4)/screentape-mp4 $(OS4)/ScreenTape
 
@@ -248,6 +251,8 @@ $(OS4)/tests/%: tests/amiga/%.c
 $(OS4)/%.o: %.S
 	@mkdir -p $(@D)
 	$(OS4CC) $(OS4FLAGS) -c -o $@ $<
+
+$(OS4_GUI): $(GUI_HDR) amiga/os4/app.h
 
 $(sort $(filter-out %/stub_os4.o,$(OS4_REC)) $(OS4_MP4) $(OS4_GUI)): $(OS4)/%.o: %.c $(MP4_DEP) $(HEADERS) amiga/os4/os4.h
 	@mkdir -p $(@D)

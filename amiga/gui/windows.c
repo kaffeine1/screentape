@@ -8,7 +8,7 @@
 
 static void read_entry(struct Entry *e, struct Window *w)
 {
-    memset(e, 0, sizeof(*e));           /* main.c compares them */
+    memset(e, 0, sizeof(*e));           /* control.c compares them */
     e->window = w;
     e->width = w->Width;
     e->height = w->Height;
