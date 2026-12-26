@@ -23,7 +23,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "app.h"
+#include "cgx.h"
 #include "gui.h"
+#include "logo.h"
 #include "view.h"
 
 /* dos.library looks for this when it starts the program. */
@@ -606,25 +608,70 @@ static LONG question(const char *buttons, const char *s, struct Screen *screen)
     return answer;
 }
 
-LONG view_ask(const char *buttons, const char *s)
+/* The logo, for this screen. */
+static struct BitMap *draw_logo(struct Screen *screen)
+{
+    static UBYTE rgb[LOGO_HEIGHT][LOGO_WIDTH][3];
+    struct BitMap *friend = screen->RastPort.BitMap, *bm;
+    struct RastPort rp;
+    int x, y, plane, grey;
+
+    if (!(bm = AllocBitMapTags(LOGO_WIDTH, LOGO_HEIGHT, GetBitMapAttr(friend, BMA_DEPTH),
+                               BMATags_Friend, friend, TAG_DONE)))
+        return NULL;
+    for (y = 0; y < LOGO_HEIGHT; y++)
+        for (x = 0; x < LOGO_WIDTH; x++) {
+            for (grey = plane = 0; plane < LOGO_DEPTH; plane++)
+                grey |= (logo[(y * LOGO_DEPTH + plane) * LOGO_WIDTH / 8 + x / 8] >> (7 - x % 8) & 1) << plane;
+            rgb[y][x][0] = rgb[y][x][1] = rgb[y][x][2] = grey * 17;
+        }
+    InitRastPort(&rp);
+    rp.BitMap = bm;
+    cgx_WritePixelArray(rgb, 0, 0, LOGO_WIDTH * 3, &rp, 0, 0, LOGO_WIDTH, LOGO_HEIGHT, RECTFMT_RGB);
+    return bm;
+}
+
+static LONG requester(const char *buttons, const char *s, BOOL with_logo)
 {
     struct Screen *screen = window ? NULL : LockPubScreen(NULL);
+    struct BitMap *bm = NULL;
+    Object *o, *image = NULL;
     LONG answer = 0;
-    Object *o;
 
     sleep_window(TRUE);
+    if (with_logo && (window || screen) && (bm = draw_logo(window ? window->WScreen : screen)))
+        image = BitMapObject,
+            BITMAP_Screen, window ? window->WScreen : screen,
+            BITMAP_BitMap, bm,
+            BITMAP_Width, LOGO_WIDTH,
+            BITMAP_Height, LOGO_HEIGHT,
+        End;
     if (strchr(buttons, '|'))
         answer = question(buttons, s, screen);
     else if ((o = NewObject(REQUESTER_GetClass(), NULL, REQ_Type, REQTYPE_INFO, REQ_TitleText, TITLE,
                             REQ_BodyText, s, REQ_GadgetText, *buttons == '*' ? buttons + 1 : buttons,
-                            REQ_Image, REQIMAGE_INFO, TAG_DONE))) {
+                            REQ_Image, image ? (ULONG)image : REQIMAGE_INFO, TAG_DONE))) {
         IDoMethod(o, RM_OPENREQ, NULL, window, screen);
         DisposeObject(o);
     }
+    if (image)
+        DisposeObject(image);
+    if (bm)
+        FreeBitMap(bm);
     sleep_window(FALSE);
     if (screen)
         UnlockPubScreen(NULL, screen);
     return answer;
+}
+
+LONG view_ask(const char *buttons, const char *s)
+{
+    return requester(buttons, s, FALSE);
+}
+
+void view_about(const char *s)
+{
+    requester("*_OK", s, TRUE);
 }
 
 BOOL view_ask_file(char *result, const char *pattern)

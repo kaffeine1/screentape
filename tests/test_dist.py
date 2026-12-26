@@ -57,6 +57,20 @@ class Archive(unittest.TestCase):
                     self.assertEqual(f.read(), data)
 
 
+class Logo(unittest.TestCase):
+    def test_header_is_up_to_date(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest('needs Pillow')
+        with tempfile.TemporaryDirectory() as d:
+            made = os.path.join(d, 'logo.h')
+            subprocess.run([sys.executable, os.path.join(DIST, 'mklogo.py'), os.path.join(DIST, 'logo.png'), made],
+                           check=True)
+            with open(made) as a, open(os.path.join(HERE, '..', 'amiga', 'gui', 'logo.h')) as b:
+                self.assertEqual(a.read(), b.read())
+
+
 class Readme(unittest.TestCase):
     def test_rules_of_aminet(self):
         for system, architecture in ('3', 'm68k-amigaos'), ('4', 'ppc-amigaos'):

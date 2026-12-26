@@ -91,6 +91,8 @@ BOOL view_calm(void);
 /* A requester. In `buttons` | separates them, _ is before the key and * before the one for Return.
  * 1 for the first, 2 for the second..., 0 for the last one. Returns when it is answered. */
 LONG view_ask(const char *buttons, const char *s);
+/* The window About, with the logo beside the text. It may return before the user has closed it. */
+void view_about(const char *s);
 /* The user chooses a recording, at first in the drawer of G_DRAWER; meanwhile the windows sleep.
  * `result` has PATH_SIZE bytes. FALSE: nothing chosen. */
 BOOL view_ask_file(char *result, const char *pattern);

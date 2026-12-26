@@ -13,6 +13,7 @@
 
 ## 0.12 (26.12.2026), first public version
 
+- "About..." shows my logo.
 - Amiga+R stops the recording, with either of the two Amiga keys, instead of Ctrl Alt R. If a program
   uses that key, "Stop key" offers three others. The same goes for `HOTKEY`: `amiga s`.
 - "Play": a player inside ScreenTape shows the recording with its sound, with pause and a slider to go

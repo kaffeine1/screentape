@@ -15,6 +15,7 @@
 #include <string.h>
 #include "app.h"
 #include "gui.h"
+#include "logo.h"
 #include "system.h"
 #include "view.h"
 
@@ -39,7 +40,7 @@ enum { OWN_ABOUT = EV_VIEW, OWN_PREFS };
 struct Library *MUIMasterBase;
 Object *app;
 
-static Object *win, *gadget[G_NONE], *list, *popup, *status, *slot, *gauge;
+static Object *win, *gadget[G_NONE], *list, *popup, *status, *slot, *gauge, *about, *about_text;
 static struct DiskObject *icon;
 
 static ULONG value(Object *o, ULONG attr)
@@ -224,6 +225,72 @@ BOOL view_calm(void)
 LONG view_ask(const char *buttons, const char *s)
 {
     return MUI_Request(app, win, 0, (CONST_STRPTR)TITLE, (CONST_STRPTR)buttons, (CONST_STRPTR)"%s", (ULONG)s);
+}
+
+/* A window of the application like the others: everything goes on while it is open. */
+static BOOL build_about(void)
+{
+    static ULONG greys[1 << LOGO_DEPTH][3];
+    Object *ok;
+    int i;
+
+    for (i = 0; i < 1 << LOGO_DEPTH; i++)
+        greys[i][0] = greys[i][1] = greys[i][2] = i * 0x11111111UL;
+    about = WindowObject,
+        MUIA_Window_Title, (ULONG)TITLE,
+        MUIA_Window_RefWindow, (ULONG)win,
+        MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
+        MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
+        MUIA_Window_NoMenus, TRUE,
+        WindowContents, (ULONG)(VGroup,
+            Child, (ULONG)(HGroup,
+                MUIA_Group_HorizSpacing, 12,
+                Child, (ULONG)(VGroup,
+                    Child, (ULONG)VSpace(0),
+                    Child, (ULONG)(BodychunkObject,
+                        MUIA_FixWidth, LOGO_WIDTH,
+                        MUIA_FixHeight, LOGO_HEIGHT,
+                        MUIA_Bitmap_Width, LOGO_WIDTH,
+                        MUIA_Bitmap_Height, LOGO_HEIGHT,
+                        MUIA_Bitmap_SourceColors, (ULONG)greys,
+                        MUIA_Bodychunk_Depth, LOGO_DEPTH,
+                        MUIA_Bodychunk_Body, (ULONG)logo,
+                        MUIA_Bodychunk_Compression, 0,
+                        MUIA_Bodychunk_Masking, 0,
+                    End),
+                    Child, (ULONG)VSpace(0),
+                End),
+                Child, (ULONG)(about_text = TextObject, End),
+            End),
+            Child, (ULONG)VSpace(6),
+            Child, (ULONG)(HGroup,
+                Child, (ULONG)HSpace(0),
+                Child, (ULONG)(ok = MUI_MakeObject(MUIO_Button, (ULONG)"  _OK  ")),
+                Child, (ULONG)HSpace(0),
+            End),
+        End),
+    End;
+    if (!about)
+        return FALSE;
+    set(ok, MUIA_CycleChain, TRUE);
+    set(about, MUIA_Window_DefaultObject, (ULONG)ok);
+    DoMethod(ok, MUIM_Notify, MUIA_Pressed, FALSE, (ULONG)about, 3, MUIM_Set, MUIA_Window_Open, FALSE);
+    DoMethod(about, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
+             (ULONG)about, 3, MUIM_Set, MUIA_Window_Open, FALSE);
+    DoMethod(app, OM_ADDMEMBER, (ULONG)about);
+    return TRUE;
+}
+
+void view_about(const char *s)
+{
+    if (!about && !build_about()) {
+        view_ask("*_OK", s);
+        return;
+    }
+    set(about_text, MUIA_Text_Contents, (ULONG)s);
+    set(about, MUIA_Window_Open, TRUE);
+    set(about, MUIA_Window_ActiveObject, MUIV_Window_ActiveObject_None);
+    DoMethod(about, MUIM_Window_ToFront);
 }
 
 BOOL view_ask_file(char *result, const char *pattern)

@@ -66,6 +66,14 @@ static LONG request(const char *buttons, enum Text format, const char *arg, cons
     return view_ask(buttons, message);
 }
 
+static void about(void)
+{
+    static char message[1500];
+
+    sprintf(message, text(T_ABOUT), VERSION, SUPPORT);
+    view_about(message);
+}
+
 static LONG ask(enum Text buttons, enum Text format, const char *arg)
 {
     return request(text(buttons), format, arg, NULL);
@@ -854,7 +862,7 @@ static void handle(enum Event e)
         }
         break;
     case EV_ABOUT:
-        request("*_OK", T_ABOUT, VERSION, SUPPORT);
+        about();
         break;
     default:
         break;
