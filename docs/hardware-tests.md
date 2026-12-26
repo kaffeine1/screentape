@@ -303,6 +303,8 @@ from the same instant.
 | German | All the texts fit |
 | Russian | The system refuses the catalog, because the Sam uses western characters: the window takes the next language |
 | Start with `WBRun` | It works; about 28 KB of memory less afterwards, measured once |
+| Icon in AmiDock | The 36x36 one of AmigaOS 3 was small and too low; with the 64x64 one it is as large and as high as the others |
+| Use by hand: a song in AmigaAMP recorded with its sound | Good sound and picture |
 
 **Not tested.** Double click on the icon of the program in a Workbench drawer, Russian and Polish with
 their own characters, a small screen, other themes.

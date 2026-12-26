@@ -1,11 +1,14 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draws the icons of the package: mkicon.py drawer|guide|tool FILE.info
+"""Draws the icons of the package: mkicon.py drawer|guide|tool|tool-os4 FILE.info
 
 Flat and small, with few colours: the corners of a selection and the red dot of recording.
 In every file there are three versions of the same drawing: in four colours for Workbench up to
 3.1, in 256 colours for those from 3.5 on (FORM ICON), and with smooth transparency for the
-icon.library versions that know it (ARGB). Each one has the second image, for the selected icon."""
+icon.library versions that know it (ARGB). Each one has the second image, for the selected icon.
+
+On AmigaOS 4 the icons are 64x64 with the drawing in the middle; AmiDock shows a smaller one as it
+is, resting at the bottom: tool-os4 is the program's icon in that size."""
 import struct
 import sys
 import zlib
@@ -46,14 +49,14 @@ class Drawing:
         left, right = (a + (b - a) * t for a, b in zip(top, bottom))
         self.ink[(t > 0) & (t < 1) & (self.x > left) & (self.x < right)] = ink
 
-    def corners(self, x, y, w, h, arm):
+    def corners(self, x, y, w, h, arm, thick=2):
         """The corners of a selection."""
         for a in x, x + w - arm:
-            for b in y, y + h - 2:
-                self.rect(a, b, arm, 2, PALE)
-        for a in x, x + w - 2:
+            for b in y, y + h - thick:
+                self.rect(a, b, arm, thick, PALE)
+        for a in x, x + w - thick:
             for b in y, y + h - arm:
-                self.rect(a, b, 2, arm, PALE)
+                self.rect(a, b, thick, arm, PALE)
 
     def panel(self, x, y, w, h, r):
         self.rect(x, y, w, h, EDGE, r)
@@ -71,6 +74,11 @@ def draw(kind, chosen):
         d.panel(0, 0, 36, 36, 5)
         d.corners(7, 7, 22, 22, 7)
         d.circle(18, 18, 5, RED)
+    elif kind == 'tool-os4':
+        d = Drawing(64, 64)
+        d.panel(5, 5, 54, 54, 8)
+        d.corners(15, 15, 34, 34, 11, 3)
+        d.circle(32, 32, 8, RED)
     elif kind == 'drawer':
         d = Drawing(48, 28)
         if chosen:                      # it opens
@@ -179,8 +187,8 @@ def icon(kind):
     h, w = shares[0].shape[:2]
     drawer = kind == 'drawer'
     tool = b'SYS:Utilities/MultiView\0' if kind == 'guide' else b''
-    number = {'drawer': 2, 'tool': 3, 'guide': 4}[kind]
-    stack = {'drawer': 0, 'tool': 32768, 'guide': 8192}[kind]
+    number = {'drawer': 2, 'tool': 3, 'tool-os4': 3, 'guide': 4}[kind]
+    stack = {'drawer': 0, 'tool': 32768, 'tool-os4': 32768, 'guide': 8192}[kind]
     out = struct.pack('>HH', 0xE310, 1)
     out += struct.pack('>I4h3H3IIIHI', 0, 0, 0, w, h, 6, 3, 1, 1, 1, 0, 0, 0, 0, 1)
     out += struct.pack('>BBIIIIIII', number, 0, bool(tool), 0,

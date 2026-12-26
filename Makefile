@@ -266,9 +266,12 @@ else
 # Twice: under emulation the compiler sometimes crashes for no reason.
 OS4RUN = docker run --rm --platform linux/amd64 --network none -v "$(CURDIR)":/opt/code:ro \
            -v "$(CURDIR)/$(OS4)":/opt/code/$(OS4) -w /opt/code $(OS4IMAGE) make --no-print-directory
-os4: $(BUILD)/gui/texts.h
+os4: $(BUILD)/gui/texts.h $(OS4)/ScreenTape.info
 	@mkdir -p $(OS4)
 	$(OS4RUN) -k -j4 os4 || $(OS4RUN) os4
+$(OS4)/ScreenTape.info: dist/mkicon.py
+	@mkdir -p $(OS4)
+	$(PYTHON) dist/mkicon.py tool-os4 $@
 os4-tests: os4
 	$(OS4RUN) -k -j4 os4-tests || $(OS4RUN) os4-tests
 endif
