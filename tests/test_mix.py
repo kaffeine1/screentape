@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Linea temporale e missaggio dell'audio."""
+"""Timeline and mixing of the audio."""
 import unittest
 from unittest import mock
 
@@ -19,11 +19,11 @@ def tone(n, value=0x4000):
 
 
 def player(start, seconds, speed=1.0, n=800, freq=8000, base=0x100, jitter=0.0, seed=1):
-    """Un programma con due richieste alternate, su un hardware a `speed` volte freq."""
+    """A program with two alternating requests, on hardware running at `speed` times freq."""
     rnd = np.random.default_rng(seed)
     out, dur = [], n / (freq * speed)
     for i in range(int(seconds / dur)):
-        # il blocco i si invia quando finisce i-2, con un po' di ritardo
+        # block i is sent when i-2 ends, with a little delay
         t = start + (0.001 * i if i < 2 else (i - 1) * dur + rnd.random() * jitter)
         out.append(block(t, tone(n), base + i % 2, base + (i + 1) % 2 if i else 0, freq))
     return out
@@ -56,7 +56,7 @@ class Timeline(unittest.TestCase):
         self.assertEqual((segs[0].start, segs[0].length), (1.0, 2400))
 
     def test_pause_between_two_sentences_is_kept(self):
-        # il secondo ha ancora il link della frase prima, finita da un pezzo
+        # the second still has the link of the sentence before, which ended long ago
         segs = segments([block(1.0, tone(800), 1), block(3.0, tone(800), 2, 1)])
         self.assertEqual([s.start for s in segs], [1.0, 3.0])
 
@@ -77,11 +77,11 @@ class Timeline(unittest.TestCase):
     def test_ten_minutes_on_a_clock_that_is_not_exact(self):
         for speed in 0.995, 1.0, 1.005:
             seg, = segments(player(2.0, 600, speed, jitter=0.02))
-            self.assertAlmostEqual(seg.end, 602.0, delta=0.12)      # un blocco dura 0.1
+            self.assertAlmostEqual(seg.end, 602.0, delta=0.12)      # a block lasts 0.1
             self.assertAlmostEqual(seg.speed, speed, places=4)
 
     def test_recording_that_starts_in_the_middle_of_a_song(self):
-        # il primo blocco visto aspetta la fine di uno inviato prima della ripresa
+        # the first block seen waits for the end of one sent before the recording
         for n in 800, 8000:
             dur = n / 8000
             song = [b for b in player(0, 60, n=n, jitter=0.005) if b.time > 10.5]

@@ -1,9 +1,10 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""screentape-mp4, che sull'Amiga fa il video: stessi risultati degli strumenti in host/.
+"""screentape-mp4, which makes the video on the Amiga: same results as the tools in host/.
 
-Quasi tutto gira con la versione per questo computer (`make check` la compila, con i controlli sugli
-accessi alla memoria); se c'e' vamos, anche il programma per l'Amiga, che deve scrivere gli stessi byte.
+Almost everything runs with the version for this computer (`make check` compiles it, with checks on
+memory accesses); if vamos is there, so does the program for the Amiga, which must write the same
+bytes.
 """
 import os
 import shutil
@@ -26,7 +27,7 @@ VAMOS = os.environ.get('VAMOS') or shutil.which('vamos')
 
 
 def noise(rnd, w, h, block=8):
-    """Una figura a quadretti di colori a caso: righe per vide()."""
+    """A picture of small squares in random colours: rows for vide()."""
     px = np.kron(rnd.integers(0, 256, (h // block + 1, w // block + 1, 3)), np.ones((block, block, 1)))
     return px[:h, :w].astype(np.uint8)
 
@@ -43,7 +44,7 @@ class Base(unittest.TestCase):
         self.dir = d.name
 
     def run_it(self, data, *options, name='t', **env):
-        """Il codice d'uscita, il messaggio e il file scritto."""
+        """The exit code, the message and the file written."""
         path = data
         if isinstance(data, bytes):
             path = os.path.join(self.dir, name + '.dat')
@@ -60,9 +61,9 @@ class Sound(Base):
         rc, err, path, out = self.run_it(data, '-pcm', str(rate), str(channels), name=name)
         self.assertEqual((rc, err), (0, ''))
         want, got = mix(load(path), rate=rate), np.fromfile(out, '<i2').reshape(-1, channels)
-        self.assertLessEqual(abs(len(got) - len(want)), 1)      # mezzo campione: arrotondato in su o al pari
+        self.assertLessEqual(abs(len(got) - len(want)), 1)      # half sample: rounded up or to even
         n = min(len(got), len(want))
-        self.assertLessEqual(np.abs(got[:n].astype(int) - want[:n, :channels]).max(initial=0), 3)     # 1 per ogni suono insieme
+        self.assertLessEqual(np.abs(got[:n].astype(int) - want[:n, :channels]).max(initial=0), 3)     # 1 for each sound at once
         return want
 
     @unittest.skipUnless(os.path.exists(SAMPLE), 'manca tests/samples/natale.dat')
@@ -88,7 +89,7 @@ class Sound(Base):
         self.compare(bts2(blocks + [done(41, 20)], eclock=CLOCK))
 
     def test_many_sounds_at_once(self):
-        """Piu' forte di quanto ci stia: tutto ridotto allo stesso modo."""
+        """Louder than what fits: everything reduced in the same way."""
         tone = (np.sin(np.arange(16000) * 0.05) * 30000).astype('>i2').tobytes()
         want = self.compare(bts2([audi(0.01 * i, tone, 0x100 * (i + 1), 0, 8000) for i in range(30)] + [done(3, 60)],
                                  eclock=CLOCK))
@@ -103,7 +104,7 @@ class Sound(Base):
 class Movie(Base):
     def ffmpeg(self, *args):
         r = subprocess.run(['ffmpeg', '-v', 'error', *args, '-'], check=True, capture_output=True)
-        self.assertEqual(r.stderr.decode(), '')         # nemmeno un avviso dal decodificatore
+        self.assertEqual(r.stderr.decode(), '')         # not even a warning from the decoder
         return r.stdout
 
     def video(self, data, name='t', **size):
@@ -127,7 +128,7 @@ class Movie(Base):
         return [float(t) for t in self.probe(out, 'packet=pts_time')]
 
     def test_pictures_and_times(self):
-        """Ogni modifica diventa un'immagine, un po' prima di quando e' stata presa."""
+        """Each change becomes a picture, a little before the time it was taken."""
         rnd = np.random.default_rng(3)
         w, h = 100, 70
         screen, want, chunks = np.zeros((h, w, 3), np.uint8), [], []
@@ -140,7 +141,7 @@ class Movie(Base):
         out = self.video([*chunks, done(37, 740)], width=w, height=h)
         got = self.pictures(out, w, h)
         self.assertEqual(len(got), 60)
-        for a, b in zip(got, want):                     # nei quadretti la luce conta, il colore sfuma ai bordi
+        for a, b in zip(got, want):                     # light counts in the squares, colour blurs at the edges
             light = np.array([0.2126, 0.7152, 0.0722])
             self.assertLess(np.abs((a - b) @ light).mean(), 6)
         times = self.times(out)
@@ -148,10 +149,10 @@ class Movie(Base):
         np.testing.assert_allclose(times[1:], [0.02 + i * 0.6 - 0.025 for i in range(1, 60)], atol=0.001)
         self.assertAlmostEqual(float(self.probe(out, 'stream=duration')[0]), 37, delta=0.001)
         keys = [t for t, k in zip(times, self.probe(out, 'packet=flags')) if 'K' in k]
-        self.assertEqual(len(keys), 2)                  # si puo' saltare a un punto ogni mezzo minuto
+        self.assertEqual(len(keys), 2)                  # one point to jump to every half minute
 
     def test_what_does_not_change_stays_the_same(self):
-        """I quadrati fermi si saltano senza guardarli: restano uguali anche dopo tante immagini."""
+        """Still squares are skipped without a look: they stay the same even after many pictures."""
         rnd = np.random.default_rng(5)
         full = noise(rnd, 96, 96)
         chunks = [vide(0, rows(full))] + [vide(0.05 * i, rows(noise(rnd, 16, 16), 40, 40)) for i in range(1, 100)]
@@ -186,7 +187,7 @@ class Movie(Base):
     def test_flash_and_beep_stay_together(self):
         times = [0.4 + 1.13 * i for i in range(8)]
         beep = (np.sin(np.arange(2205) * 0.3) * 20000).astype('>i2').tobytes()
-        seen = lambda t: np.ceil(t * 25) / 25   # noqa: E731  ogni modifica si vede al fotogramma dopo
+        seen = lambda t: np.ceil(t * 25) / 25   # noqa: E731  each change shows in the next frame
         chunks = [vide(0, [(0, 0, bytes(3))])]
         for t in times:
             chunks += [vide(seen(t), [(y, 0, b'\xff' * 96) for y in range(32)]), audi(t, beep, freq=22050),
@@ -206,7 +207,7 @@ class Movie(Base):
         self.assertLess(abs(np.mean(errors)), 0.01)
 
     def test_sound_goes_on_without_pictures(self):
-        """Suono fino alla fine, in tutti e due i canali e nel lato giusto."""
+        """Sound up to the end, in both channels and on the right side."""
         tone = (np.sin(np.arange(4000) * 0.2) * 20000).astype('>i2').tobytes()
         out = self.video([vide(0, [(0, 0, bytes(6))])] + [audi(0.5 * i, tone, 0x100 + i % 2, 0x100 + (i + 1) % 2 if i else 0,
                                                               8000, 1, 0x10000, 0) for i in range(60)] + [done(30, 600)])
@@ -218,7 +219,7 @@ class Movie(Base):
         self.assertLess(power[:, 1].max(), 50)
 
     def test_always_black(self):
-        """Niente e' cambiato dal nero: la ripresa e' buona, con il suo audio."""
+        """Nothing has changed from black: the recording is good, with its audio."""
         tone = (np.sin(np.arange(8000) * 0.1) * 20000).astype('>i2').tobytes()
         out = self.video([audi(0, tone, freq=8000), done(1, 20)], width=32, height=32)
         self.assertEqual(self.probe(out, 'stream=codec_name,nb_frames,duration')[0], 'h264,1.000000,1')
@@ -226,7 +227,7 @@ class Movie(Base):
         self.assertGreater(np.abs(np.frombuffer(self.ffmpeg('-i', out, '-f', 's16le'), '<i2').astype(int)).max(), 15000)
 
     def test_silence_between_sounds(self):
-        """Il silenzio non si comprime ogni volta: i suoni dopo devono restare al loro posto e puliti."""
+        """Silence is not compressed each time: later sounds must stay in place and clean."""
         tone = (np.sin(np.arange(4410) * 0.1) * 20000).astype('>i2').tobytes()
         starts = 0.5, 3, 3.3, 9, 9.05, 14
         out = self.video([vide(0, [(0, 0, bytes(6))])] + [audi(t, tone, 0x100 + 8 * i, freq=22050)
@@ -240,7 +241,7 @@ class Movie(Base):
         self.assertEqual(np.abs(pcm[:n][quiet]).max(), 0)
 
     def test_file_has_nothing_strange(self):
-        """Le parti del file una dopo l'altra, e ogni pezzo dove le tabelle dicono."""
+        """The parts of the file one after the other, and each piece where the tables say."""
         tone = bytes(range(256)) * 40
         out = self.video([vide(0.3 * i, [(0, 0, bytes([i, 9, 9] * 2))]) for i in range(30)]
                          + [audi(1, tone, freq=22050), done(9, 180)])
@@ -300,7 +301,7 @@ class Trouble(Base):
             rnd = np.random.default_rng(seed)
             data = bytearray(old if seed % 4 == 0 else good)
             for _ in range(int(rnd.integers(1, 4))):
-                # soprattutto nelle intestazioni: li' stanno i numeri
+                # mostly in the headers: that is where the numbers are
                 at = int(rnd.integers(4, 160)) if rnd.random() < 0.7 else int(rnd.integers(4, len(data)))
                 data[at] = int(rnd.choice([0, 1, 127, 128, 255]))
             rc, err, _, out = self.run_it(bytes(data), name=f'r{seed}')
@@ -355,7 +356,7 @@ class Trouble(Base):
 
 @unittest.skipUnless(VAMOS and os.path.exists(os.path.join(BUILD, 'screentape-mp4')), 'serve vamos (o VAMOS=percorso)')
 class OnTheAmiga(Base):
-    """Il compilatore per l'Amiga puo' sbagliare: ne abbiamo visto uno (docs/architettura.md)."""
+    """The compiler for the Amiga can be wrong: we have seen one case (docs/architecture.md)."""
     def compare(self, data, name):
         rc, err, path, out = self.run_it(data, name=name)
         self.assertEqual((rc, err), (0, ''))

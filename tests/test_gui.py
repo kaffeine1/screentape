@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""La parte della GUI che non ha bisogno di un Amiga: nomi, argomenti, messaggi."""
+"""The part of the GUI that does not need an Amiga: names, arguments, messages."""
 import os
 import re
 import shutil
@@ -21,7 +21,7 @@ SPECIAL = "#?()|~[]%'*"
 
 
 def read_args(line):
-    """Le parole di una riga di comando, come le divide ReadArgs()."""
+    """The words of a command line, split the way ReadArgs() does."""
     assert line.endswith('\n')
     words, i = [], 0
     line = line[:-1]
@@ -47,7 +47,7 @@ def read_args(line):
 
 
 def matches(pattern, title):
-    """Il poco di AmigaDOS che serve: ' protegge, ? un carattere, #? qualsiasi cosa."""
+    """The little of AmigaDOS that is needed: ' escapes, ? one character, #? anything."""
     out, i = '', 0
     while i < len(pattern):
         c = pattern[i]
@@ -105,7 +105,7 @@ class Gui(unittest.TestCase):
                          '"RAM:a.dat" 10 25 WINDOW "Say" HOTKEY "Amiga R"\n')
 
     def test_video_name(self):
-        """Accanto alla ripresa, e mai piu' lungo dei 30 caratteri dei vecchi dischi."""
+        """Next to the recording, and never longer than the 30 characters of old disks."""
         for recording, n, video in (
                 ('Work:Film/Say-01.dat', 1, 'Work:Film/Say-01.mp4'), ('Work:Film/Say-01.dat', 2, 'Work:Film/Say-01-2.mp4'),
                 ('RAM:a.DAT', 1, 'RAM:a.mp4'), ('RAM:x.dat/film', 1, 'RAM:x.dat/film.mp4'), ('.dat', 1, '.mp4'),
@@ -133,7 +133,7 @@ class Gui(unittest.TestCase):
         self.call('recording', 7, 'W:a.mp4', 1, fails=True)
 
     def test_video_of_a_long_name(self):
-        """Il nome accorciato da video_name() si riconosce da quello della ripresa."""
+        """The name shortened by video_name() is recognised from that of the recording."""
         long = 'RAM:abcdefghijklmnopqrstuvwxyz.dat'
         for n in 2, 9, 10, 123:
             self.assertEqual(self.call('of', self.call('video', 256, long, n), long), 'yes')
@@ -155,7 +155,7 @@ class Gui(unittest.TestCase):
         self.call('make', len(line), a, b, fails=True)
 
     def test_area(self):
-        """Il riquadro tra due angoli, in qualunque ordine, resta nello schermo."""
+        """The box between two corners, in any order, stays inside the screen."""
         for corners, area in (((100, 50, 419, 289), (100, 50, 320, 240)), ((419, 289, 100, 50), (100, 50, 320, 240)),
                               ((100, 289, 419, 50), (100, 50, 320, 240)), ((-5, -9, 2000, 900), (0, 0, 1280, 720)),
                               ((1264, 704, 5000, 5000), (1264, 704, 16, 16)),
@@ -207,7 +207,7 @@ class Gui(unittest.TestCase):
         self.call('result', path, fails=True)
 
     def test_every_message_is_translated(self):
-        """Ogni frase che i programmi possono dire e' in ScreenTape.cd, o si salta di proposito."""
+        """Every sentence the programs can say is in ScreenTape.cd, or is skipped on purpose."""
         found = set()
         for name in 'main.c', 'hotkey.c', 'video.c':
             with open(os.path.join(AMIGA, 'src', name)) as f:

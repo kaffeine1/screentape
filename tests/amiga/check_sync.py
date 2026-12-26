@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""python3 check_sync.py VIDEO.mp4: distanza tra lampi e bip di synctest nel video montato."""
+"""python3 check_sync.py VIDEO.mp4: gap between flashes and beeps of synctest in the final MP4."""
 import subprocess
 import sys
 
@@ -14,7 +14,7 @@ def ffmpeg(*args):
                           check=True, capture_output=True).stdout
 
 
-# centro della finestra, un pixel per fotogramma
+# centre of the window, one pixel per frame
 luma = np.frombuffer(ffmpeg('-vf', f'fps={FPS},crop=iw/4:ih/4,scale=1:1', '-pix_fmt', 'gray',
                             '-f', 'rawvideo'), np.uint8).astype(int)
 pcm = np.abs(np.frombuffer(ffmpeg('-ac', '1', '-ar', str(RATE), '-f', 's16le'), '<i2').astype(int))

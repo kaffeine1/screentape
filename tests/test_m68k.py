@@ -1,8 +1,8 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Esegue patch.c, stub.s e audio.c veri su un 68040 emulato (tests/m68k).
+"""Runs the real patch.c, stub.s and audio.c on an emulated 68040 (tests/m68k).
 
-Serve qemu-system-m68k e il programma di prova gia' compilato: `make check`.
+Needs qemu-system-m68k and the test program already compiled: `make check`.
 """
 import os
 import shutil
@@ -17,7 +17,7 @@ BASE = 0x10000
 
 
 def relocate(exe, base):
-    """Carica un eseguibile hunk come farebbe LoadSeg(), tutto di seguito."""
+    """Loads a hunk executable as LoadSeg() would, all in one piece."""
     pos = 0
 
     def u32():

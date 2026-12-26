@@ -1,6 +1,6 @@
 // ScreenTape - Copyright (C) 2026 Michele Dipace
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Reads BTS1 and BTS2 recordings, see docs/formato.md. The same as host/screentape/parse.py: every
+// Reads BTS1 and BTS2 recordings, see docs/format.md. The same as host/screentape/parse.py: every
 // number of the file is checked, because Swift stops the program on an overflow.
 import Foundation
 

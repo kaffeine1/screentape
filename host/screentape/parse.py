@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Lettura delle riprese BTS1 e BTS2 (vedi docs/formato.md)."""
+"""Reading of BTS1 and BTS2 recordings (see docs/format.md)."""
 import struct
 from dataclasses import dataclass, field
 from typing import NamedTuple
@@ -11,21 +11,21 @@ BROKEN = 'damaged recording'
 
 
 class AudioBlock(NamedTuple):
-    time: float             # secondi dall'inizio della ripresa
-    type: int               # tipo AHI (1 = 16 bit mono)
+    time: float             # seconds from the start of the recording
+    type: int               # AHI type (1 = 16 bit mono)
     freq: int               # Hz
-    volume: int             # Fixed 16.16, 0x10000 = pieno
-    data: bytes             # campioni big endian, o una vista sul file
-    link: int               # ahir_Link: diverso da 0 se accodato a un altro blocco
-    position: int = 0x8000  # Fixed 16.16, 0x8000 = centro
-    request: int = 0        # indirizzo della richiesta, 0 se non si sa (BTS1)
-    port: int = 0           # porta di risposta: distingue i programmi
+    volume: int             # Fixed 16.16, 0x10000 = full
+    data: bytes             # big endian samples, or a view of the file
+    link: int               # ahir_Link: not 0 if queued after another block
+    position: int = 0x8000  # Fixed 16.16, 0x8000 = centre
+    request: int = 0        # address of the request, 0 if not known (BTS1)
+    port: int = 0           # reply port: tells the programs apart
 
 
 class Update(NamedTuple):
-    """Le parti di riga cambiate rispetto al fotogramma prima."""
+    """The parts of rows that changed since the frame before."""
     time: float
-    rows: list              # (y, x, pixel RGB); in BTS2 un Rows, che li legge dal file
+    rows: list              # (y, x, RGB pixels); in BTS2 a Rows, which reads them from the file
 
 
 @dataclass
@@ -35,15 +35,15 @@ class Recording:
     audio: list = field(default_factory=list)
     updates: list = field(default_factory=list)
     version: int = 1
-    complete: bool = True   # False se la ripresa si e' interrotta prima della fine
+    complete: bool = True   # False if the recording was cut short before the end
     duration: float = 0.0
-    frames: int = 0         # fotogrammi ripresi, anche quelli senza modifiche
+    frames: int = 0         # frames recorded, including those without changes
     lost_frames: int = 0
-    blocks: int = 0         # blocchi audio registrati secondo l'Amiga
+    blocks: int = 0         # audio blocks recorded according to the Amiga
     lost_blocks: int = 0
 
     def images(self):
-        """Una alla volta (tempo, immagine RGB intera): tutte insieme non stanno in memoria."""
+        """One at a time (time, whole RGB picture): all together they do not fit in memory."""
         stride = self.width * 3
         cur = bytearray(stride * self.height)
         for u in self.updates:
@@ -95,7 +95,7 @@ def _load2(d):
         kind, length = struct.unpack_from('>4sI', d, i)
         i += 8
         if i + length > len(d):
-            break                       # ripresa interrotta: quello che c'e' prima e' buono
+            break                       # recording cut short: what comes before is good
         if kind == b'AUDI':
             t, typ, freq, vol, pos, link, req, port = struct.unpack_from('>8I', d, i)
             rec.audio.append(AudioBlock(t / eclock, typ, freq, vol,
@@ -108,7 +108,7 @@ def _load2(d):
                 struct.unpack_from('>5I', d, i)
             rec.duration = t / eclock
             rec.complete = True
-        # gli altri tipi sono di versioni future: si saltano
+        # the other types are from future versions: they are skipped
         i += _align(length, 8)
     if not rec.complete:
         rec.frames = len(rec.updates)
@@ -118,7 +118,7 @@ def _load2(d):
 
 
 def _unpack(d, width):
-    """Tratto di riga compresso: vedi pack() in common/bts2.c."""
+    """Packed run of a row: see pack() in common/bts2.c."""
     out, i = bytearray(), 0
     while i < len(d):
         c = d[i]
@@ -134,8 +134,8 @@ def _unpack(d, width):
 
 
 class Rows:
-    """Le righe di un fotogramma BTS2, lette dal file solo quando servono: gia' espanse, dieci
-    minuti di una finestra che cambia tutta occuperebbero diversi GB."""
+    """The rows of a BTS2 frame, read from the file only when needed: already unpacked, ten
+    minutes of a window that changes completely would take several GB."""
 
     def __init__(self, d, n):
         self.d, self.n = d, n
@@ -162,7 +162,7 @@ class Rows:
 
 
 def _last_time(rec):
-    """Senza DONE: l'ultima immagine o la fine dell'ultimo suono."""
+    """Without DONE: the last picture or the end of the last sound."""
     return max([u.time for u in rec.updates[-1:]] + [sound_end(rec.audio)])
 
 

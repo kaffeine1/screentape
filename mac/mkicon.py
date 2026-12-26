@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Scrive l'icona dell'app: mkicon.py CARTELLA.iconset (poi iconutil ne fa un .icns)"""
+"""Writes the icon of the app: mkicon.py FOLDER.iconset (then iconutil makes an .icns of it)"""
 import os
 import struct
 import sys
@@ -10,7 +10,7 @@ import numpy as np
 
 
 def rounded(x, y, half, radius):
-    """Distanza dal bordo di un quadrato con gli angoli tondi, negativa dentro."""
+    """Distance from the edge of a square with round corners, negative inside."""
     dx, dy = np.abs(x) - half + radius, np.abs(y) - half + radius
     return np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0) - radius
 
@@ -27,7 +27,7 @@ def picture(size):
     r = np.hypot(x, y)
     shade = 1 - (y[..., None] + 0.4) * 0.35
     paint(rounded(x, y, 0.40, 0.09), np.array([62, 84, 122]) * shade)
-    paint(np.abs(r - 0.235) - 0.030, [245, 245, 245])       # il punto di chi registra
+    paint(np.abs(r - 0.235) - 0.030, [245, 245, 245])       # the dot that means recording
     paint(r - 0.145, [226, 62, 48])
     return np.uint8(np.clip(out * [1, 1, 1, 255], 0, 255).round())
 

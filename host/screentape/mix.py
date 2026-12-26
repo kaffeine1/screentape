@@ -1,14 +1,14 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Dai blocchi audio registrati a una traccia stereo allineata alle immagini.
+"""From the recorded audio blocks to a stereo track aligned with the pictures.
 
-La ripresa dice quando ogni blocco e' stato *inviato* ad AHI. Un blocco senza link suona
-subito; uno con link comincia quando finisce quello a cui e' legato. Una catena di blocchi
-legati e' quindi un suono continuo, un `Segment`.
+The recording says when each block was *sent* to AHI. A block without a link plays at once;
+one with a link starts when the block it is linked to ends. A chain of linked blocks is
+therefore one continuous sound, a `Segment`.
 
-Il suono vero non scorre esattamente alla frequenza dichiarata, e in dieci minuti la
-differenza si sente. Pero' un programma puo' riusare una richiesta solo quando il suo blocco
-e' finito: ogni riuso da' un limite alla fine vera, e da quelli si ricava la velocita'.
+The real sound does not run exactly at the declared frequency, and over ten minutes the
+difference can be heard. But a program can reuse a request only when its block has ended:
+each reuse gives a limit for the real end, and the speed is worked out from those.
 """
 import sys
 import wave
@@ -20,31 +20,31 @@ import numpy as np
 RATE = 48000
 CENTER = 0x8000
 
-# tipo AHI: (formato dei campioni, canali, valore massimo)
+# AHI type: (sample format, channels, maximum value)
 TYPES = {
     0: ('>i1', 1, 1 << 7), 1: ('>i2', 1, 1 << 15), 8: ('>i4', 1, 1 << 31),
     2: ('>i1', 2, 1 << 7), 3: ('>i2', 2, 1 << 15), 10: ('>i4', 2, 1 << 31),
 }
-GAP = 0.05          # s: un blocco legato inviato cosi' tardi comincia un suono nuovo
-WINDOW = 10.0       # s: sotto questa durata la velocita' non si misura
-MAX_DRIFT = 0.02    # una differenza maggiore non e' deriva dell'orologio
-SLICE = 10 * RATE   # campioni montati alla volta: un'ora intera non sta in memoria
+GAP = 0.05          # s: a linked block sent this late starts a new sound
+WINDOW = 10.0       # s: below this length the speed is not measured
+MAX_DRIFT = 0.02    # a larger difference is not clock drift
+SLICE = 10 * RATE   # samples mixed at a time: a whole hour does not fit in memory
 
 
 @dataclass
 class Segment:
     start: float
     freq: int
-    waits: bool = False     # comincia con un blocco legato a uno che non si conosce
-    parts: list = field(default_factory=list)   # (blocco, quanti campioni ne suonano)
-    length: int = 0                             # campioni in tutto
-    ends: list = field(default_factory=list)    # (campioni alla fine del blocco, riuso)
-    speed: float = 1.0                          # campioni veri al secondo / freq
-    uses: dict = field(default_factory=dict)    # richiesta: campioni alla fine del suo blocco
-    late: deque = field(default_factory=lambda: deque(maxlen=16))   # ultimi ritardi dei riusi
+    waits: bool = False     # starts with a block linked to one that is not known
+    parts: list = field(default_factory=list)   # (block, how many of its samples play)
+    length: int = 0                             # samples in all
+    ends: list = field(default_factory=list)    # (samples at the end of the block, reuse)
+    speed: float = 1.0                          # real samples per second / freq
+    uses: dict = field(default_factory=dict)    # request: samples at the end of its block
+    late: deque = field(default_factory=lambda: deque(maxlen=16))   # latest delays of the reuses
 
     def offset(self):
-        """Quanto il suono vero e' in ritardo, adesso, su quello calcolato."""
+        """How late the real sound is, right now, compared with the calculated one."""
         return min(self.late, default=0.0)
 
     def time_of(self, samples):
@@ -56,7 +56,7 @@ class Segment:
 
 
 def count(block):
-    """Campioni in un blocco; None se il tipo e' ignoto."""
+    """Samples in a block; None if the type is unknown."""
     if block.type not in TYPES:
         return None
     fmt, channels, _ = TYPES[block.type]
@@ -64,7 +64,7 @@ def count(block):
 
 
 def samples(block):
-    """Campioni stereo float di un blocco, con volume e posizione; None se il tipo e' ignoto."""
+    """Stereo float samples of a block, with volume and position; None if the type is unknown."""
     if block.type not in TYPES:
         return None
     fmt, channels, full = TYPES[block.type]
@@ -73,12 +73,12 @@ def samples(block):
     x = x.reshape(-1, channels).astype(np.float32) / full
     vol = np.int32(np.uint32(block.volume)) / 65536
     pos = min(block.position, 0x10000) / 65536
-    # come AHI, ma col centro a guadagno 1 su entrambi i lati
+    # like AHI, but with the centre at gain 1 on both sides
     return np.repeat(x, 2 // channels, axis=1) * np.float32([2 * vol * (1 - pos), 2 * vol * pos])
 
 
 def _reuse_times(audio):
-    """Per ogni blocco, quando la sua richiesta e' stata inviata di nuovo (o None)."""
+    """For each block, when its request was sent again (or None)."""
     out, nxt = [None] * len(audio), {}
     for i in range(len(audio) - 1, -1, -1):
         b = audio[i]
@@ -95,27 +95,27 @@ def segments(audio, quiet=False):
         if n is None or not b.freq:
             skipped += 1
             continue
-        # BTS1 non dice chi e' la richiesta: il link vale per l'ultimo suono con quel formato
+        # BTS1 does not say which request it is: the link means the last sound with that format
         prev = playing.get(b.link if b.request else (b.type, b.freq)) if b.link else None
         if prev and b.request and prev.uses.get(b.link) != prev.length:
-            prev = None         # non segue l'ultimo blocco: in mezzo se n'e' perso uno
+            prev = None         # does not follow the last block: one in between was lost
         me = b.request or (b.type, b.freq)
         prev_end = prev and prev.end + prev.offset()
         if prev and prev.freq == b.freq and b.time <= prev_end + GAP:
             seg = prev
             if b.request in seg.uses:
-                # solo dentro lo stesso suono: dopo una pausa il riuso non dice nulla
+                # only within the same sound: after a pause the reuse says nothing
                 seg.ends.append((seg.uses[b.request], b.time))
                 seg.late.append(b.time - seg.time_of(seg.uses[b.request]))
         else:
-            # legato a un suono di frequenza diversa: comincia quando quello finisce
+            # linked to a sound of a different frequency: starts when that one ends
             follows = prev and prev_end > b.time
             seg = Segment(prev_end if follows else b.time, b.freq,
                           bool(b.request and b.link and not follows))
             segs.append(seg)
         end = seg.time_of(seg.length + n) + seg.offset()
         if reuse is not None and reuse < end - GAP:
-            # richiesta ripresa molto prima della fine: il programma ha interrotto il suono
+            # request taken back long before the end: the program has cut the sound off
             n = max(0, min(n, int((reuse - seg.offset() - seg.time_of(seg.length)) * b.freq)))
         seg.parts.append((b, n))
         seg.length += n
@@ -132,8 +132,8 @@ def segments(audio, quiet=False):
 
 
 def _wait_for_the_unknown(seg):
-    """Il primo blocco ha aspettato la fine di uno che manca, inviato prima della ripresa o
-    perso. Quanto ha aspettato lo dicono i primi riusi, tutti in ritardo di quel tempo."""
+    """The first block waited for the end of one that is missing, sent before the recording or
+    lost. The first reuses tell how long it waited: they are all late by that time."""
     wait = min((t - seg.time_of(n) for n, t in seg.ends[:8]), default=0.0)
     if 0 < wait < seg.length / seg.freq:
         seg.start += wait
@@ -144,8 +144,9 @@ def sound_end(audio):
 
 
 def _measure_speed(seg):
-    """Il riuso arriva alla fine del blocco o poco dopo, mai prima: in un gruppo di blocchi il
-    ritardo minimo e' quello vero. Se cresce o cala lungo il suono, e' deriva."""
+    """The reuse comes at the end of the block or shortly after, never before: in a group of
+    blocks the smallest delay is the real one. If it grows or shrinks along the sound, it is
+    drift."""
     if not seg.ends or seg.ends[-1][0] / seg.freq < WINDOW:
         return
     n = np.array([e[0] for e in seg.ends]) / seg.freq
@@ -161,7 +162,7 @@ def _measure_speed(seg):
 
 
 def _slices(rec, start, end, rate):
-    """La traccia stereo float, un pezzo alla volta."""
+    """The stereo float track, one piece at a time."""
     total = max(0, round((end - start) * rate))
     segs = [(s, np.cumsum([0] + [n for _, n in s.parts])) for s in segments(rec.audio, quiet=True)
             if s.length]
@@ -173,7 +174,7 @@ def _slices(rec, start, end, rate):
             if b <= a:
                 continue
             at = (np.arange(a, b) / rate + start - seg.start) * seg.freq * seg.speed
-            # solo i blocchi che servono qui, con un campione in piu' per interpolare
+            # only the blocks needed here, with one more sample to interpolate
             i = max(0, np.searchsorted(bounds, int(at[0]), 'right') - 1)
             j = max(i + 1, np.searchsorted(bounds, int(at[-1]) + 2, 'left'))
             x = np.concatenate([samples(block)[:n] for block, n in seg.parts[i:j]])
@@ -186,9 +187,9 @@ def _slices(rec, start, end, rate):
 
 
 def pcm(rec, start=0.0, end=None, rate=RATE):
-    """Pezzi int16 della traccia stereo tra start ed end (secondi della ripresa)."""
+    """int16 pieces of the stereo track between start and end (seconds of the recording)."""
     end = rec.duration if end is None else end
-    # piu' programmi insieme possono superare il massimo: un giro per saperlo, uno per scrivere
+    # several programs together can exceed the maximum: one pass to find out, one to write
     peak = max((float(max(x.max(), -x.min())) for x in _slices(rec, start, end, rate)), default=0)
     for x in _slices(rec, start, end, rate):
         yield np.round(x / max(peak, 1) * 32767).astype(np.int16)

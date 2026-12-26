@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Test del lettore BTS1: file costruiti a mano e ripresa originale."""
+"""Tests of the BTS1 reader: files built by hand and the original recording."""
 import contextlib
 import hashlib
 import io
@@ -20,7 +20,7 @@ def pad4(b):
 
 
 def build(width, height, eclock, audio, frames, magic=b'BTS1'):
-    """audio: (tick, tipo, Hz, volume, dati, link); frames: (tick, {riga: rgb})."""
+    """audio: (tick, type, Hz, volume, data, link); frames: (tick, {row: rgb})."""
     a = b''.join(struct.pack('>6I', t, ty, hz, vol, len(d), link) + pad4(d)
                  for t, ty, hz, vol, d, link in audio)
     v = b''.join(struct.pack('>2I', t, len(rows))
@@ -38,7 +38,7 @@ class Synthetic(unittest.TestCase):
             return load(path)
 
     def test_only_changed_rows_are_updated(self):
-        # larghezza 1: 3 byte per riga, quindi serve l'allineamento a 4
+        # width 1: 3 bytes per row, so the alignment to 4 is needed
         rec = self.load_bytes(build(1, 2, 100, [], [
             (0, {0: b'abc', 1: b'def'}),
             (50, {1: b'xyz'}),
@@ -120,12 +120,12 @@ class Bts2(unittest.TestCase):
         self.assertEqual(self.run_main('video', '--scale', '-1', self.path, self.wav)[0], 2)
         self.assertEqual(self.run_main('audio', '--start', '5', self.path, self.wav)[0], 1)
         self.assertEqual(self.run_main('audio', self.path, self.path)[0], 1)
-        self.assertEqual(load(self.path).duration, 1.0)         # non sovrascritta
+        self.assertEqual(load(self.path).duration, 1.0)         # not overwritten
         self.assertEqual(self.run_main('audio', self.path, self.wav), (0, ''))
 
 
 class Sample(unittest.TestCase):
-    """La ripresa del 25.12.2026 deve dare sempre lo stesso risultato."""
+    """The recording of 25.12.2026 must always give the same result."""
 
     @classmethod
     def setUpClass(cls):

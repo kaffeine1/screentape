@@ -1,15 +1,15 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Compressione -lh5- di LHA: copie da una finestra di 8 KB, poi codici di Huffman a blocchi."""
+"""The -lh5- compression of LHA: copies from a window of 8 KB, then Huffman codes in blocks."""
 
-WINDOW, MIN, MAX = 8192, 3, 256     # quanto indietro si copia, e copie di quanti byte
-CHAIN = 64                          # posti provati per ogni copia
-BLOCK = 16384                       # codici per blocco: al massimo 65535
-CODES, POSITIONS, LENGTHS = 510, 14, 19     # quanti simboli hanno i tre alfabeti
+WINDOW, MIN, MAX = 8192, 3, 256     # how far back we copy, and copies of how many bytes
+CHAIN = 64                          # places tried for each copy
+BLOCK = 16384                       # codes in a block: at most 65535
+CODES, POSITIONS, LENGTHS = 510, 14, 19     # how many symbols the three alphabets have
 
 
 def tokens(data):
-    """Byte singoli come (byte, None), copie come (lunghezza + 253, distanza - 1)."""
+    """Single bytes as (byte, None), copies as (length + 253, distance - 1)."""
     last, before = {}, [-1] * len(data)
     end, at = len(data), 0
 
@@ -39,7 +39,7 @@ def tokens(data):
         learn(at)
         length, where = found
         following = longest(at + 1) if at + 1 < end else (0, 0)
-        if length and length >= following[0]:       # se la prossima copia e' piu' lunga, aspetta
+        if length and length >= following[0]:       # if the next copy is longer, wait
             yield length + 253, where
             for i in range(at + 1, at + length):
                 learn(i)
@@ -51,7 +51,7 @@ def tokens(data):
 
 
 def code_lengths(counts):
-    """Lunghezze dei codici di Huffman, al massimo 16 bit."""
+    """Lengths of the Huffman codes, at most 16 bits."""
     import heapq
     while True:
         heap = [(n, i, (i,)) for i, n in enumerate(counts) if n]
@@ -64,7 +64,7 @@ def code_lengths(counts):
             heapq.heappush(heap, (a[0] + b[0], a[1], a[2] + b[2]))
         if max(lengths) <= 16:
             return lengths
-        counts = [(n + 1) // 2 for n in counts]     # conteggi piu' simili, codici piu' corti
+        counts = [(n + 1) // 2 for n in counts]     # counts more alike, codes shorter
 
 
 def code_values(lengths):
@@ -103,8 +103,8 @@ def trimmed(lengths):
 
 
 def write_short_table(bits, lengths, size, only, gap):
-    """Lunghezze da 3 bit in su. gap: dopo i primi tre, 2 bit dicono quanti zeri seguono."""
-    if only is not None:                # un simbolo solo: non serve un codice
+    """Lengths of 3 bits and up. gap: after the first three, 2 bits say how many zeros follow."""
+    if only is not None:                # only one symbol: no code is needed
         bits.put(size, 0)
         bits.put(size, only)
         return
@@ -124,7 +124,7 @@ def write_short_table(bits, lengths, size, only, gap):
 
 
 def table_steps(lengths):
-    """La tabella dei 510 simboli, con le file di zeri accorciate: (simbolo, bit in piu', valore)."""
+    """The table of the 510 symbols, with the runs of zeros shortened: (symbol, extra bits, value)."""
     i, n = 0, trimmed(lengths)
     while i < n:
         k = lengths[i]
@@ -133,7 +133,7 @@ def table_steps(lengths):
             yield k + 2, 0, 0
             continue
         zeros = 1
-        while not lengths[i]:           # l'ultimo non e' mai zero
+        while not lengths[i]:           # the last one is never zero
             zeros, i = zeros + 1, i + 1
         if zeros == 19:
             yield 0, 0, 0

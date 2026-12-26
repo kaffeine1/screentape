@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Prova completa: dalla ripresa originale all'MP4."""
+"""Complete test: from the original recording to the MP4."""
 import json
 import os
 import shutil
@@ -49,10 +49,10 @@ class Render(unittest.TestCase):
         self.assertEqual((s['video']['width'], s['video']['height']), (802, 602))
 
     def test_flash_and_beep_stay_together(self):
-        """Un lampo e un suono nello stesso istante, ogni secondo e un po'."""
+        """A flash and a sound at the same instant, every second and a bit."""
         w, h, times = 32, 32, [0.4 + 1.13 * i for i in range(8)]
         beep = (np.sin(np.arange(2205) * 0.3) * 20000).astype('>i2').tobytes()
-        # ripresa a 25 fotogrammi/s: ogni modifica si vede al fotogramma dopo
+        # recording at 25 frames/s: each change shows in the next frame
         seen = lambda t: np.ceil(t * 25) / 25
         rec = Recording(w, h, duration=10.0, frames=250)
         for t in times:
@@ -75,12 +75,12 @@ class Render(unittest.TestCase):
         self.assertLess(abs(np.mean(errors)), 0.015)
 
     def luma(self):
-        """Luminosita' media di ogni fotogramma del video."""
+        """Average brightness of each frame of the video."""
         return np.frombuffer(ffmpeg('-i', self.out, '-vf', 'scale=1:1', '-pix_fmt', 'gray',
                                     '-f', 'rawvideo'), np.uint8)
 
     def test_interrupted_recording_keeps_its_times(self):
-        # senza DONE si conoscono solo i fotogrammi con modifiche, qui tre in 30 s
+        # without DONE only the frames with changes are known, here three in 30 s
         full, black = [(0, 0, b'\xff' * 48)], [(0, 0, bytes(48))]
         rec = Recording(16, 1, duration=30.0, frames=3, complete=False,
                         updates=[Update(0.0, black), Update(10.0, full), Update(20.0, black)])

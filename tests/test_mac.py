@@ -1,6 +1,6 @@
 # ScreenTape - Copyright (C) 2026 Michele Dipace
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""L'app per il Mac (`make app`) deve dare gli stessi risultati degli strumenti in host/."""
+"""The app for the Mac (`make app`) must give the same results as the tools in host/."""
 import os
 import platform
 import shutil
@@ -27,7 +27,7 @@ class Base(unittest.TestCase):
         self.dir = d.name
 
     def run_app(self, what, data, name='t'):
-        """Il codice d'uscita, il messaggio e il file scritto."""
+        """The exit code, the message and the file written."""
         path = data
         if isinstance(data, bytes):
             path = os.path.join(self.dir, name + '.dat')
@@ -78,7 +78,7 @@ class Same(Base):
                            [(0, {0: bytes(range(9)), 1: b'abcdefghi'}), (50, {1: b'123456789'})]))
 
     def test_packed_rows(self):
-        px = bytes([5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 1, 1, 2, 2, 2, 3, 3, 3, 255, 9, 8, 7])   # 6 diversi, 129 uguali
+        px = bytes([5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 1, 1, 2, 2, 2, 3, 3, 3, 255, 9, 8, 7])   # 6 different, 129 equal
         row = struct.pack('>2I4H', 0, 1, 1, 3, 6 + 129, len(px)) + px + bytes(-len(px) % 4)
         self.compare(bts2([(b'VIDE', row), done(1, 20)], width=140, eclock=CLOCK))
 
@@ -98,7 +98,7 @@ class Same(Base):
                 self.assertFalse(os.path.exists(out))
 
     def test_random_damage_never_crashes(self):
-        """Swift ferma il programma se un conto esce dai limiti: qui si vedrebbe un segnale."""
+        """Swift stops the program if a calculation goes out of range: a signal would show here."""
         rnd = np.random.default_rng(4)
         good = bts2([vide(0, [(0, 0, bytes(6)), (1, 1, bytes(3))]),
                      *(audi(0.1 * i, rnd.bytes(1600), 1 + i % 2, 2 - i % 2) for i in range(12)), done(2, 40)], eclock=CLOCK)
@@ -108,7 +108,7 @@ class Same(Base):
             rnd = np.random.default_rng(seed)
             data = bytearray(old if seed % 4 == 0 else good)
             for _ in range(int(rnd.integers(1, 4))):
-                # soprattutto nelle intestazioni: li' stanno i numeri
+                # mostly in the headers: that is where the numbers are
                 at = int(rnd.integers(4, 160)) if rnd.random() < 0.7 else int(rnd.integers(4, len(data)))
                 data[at] = int(rnd.choice([0, 1, 127, 128, 255]))
             return seed, *self.run_app(('--pcm', '--rgb')[seed % 2], bytes(data), f'r{seed}')[:2]
@@ -120,7 +120,7 @@ class Same(Base):
 @unittest.skipUnless(os.path.exists(APP) and shutil.which('ffmpeg'), 'servono make app e ffmpeg')
 class Movie(Base):
     def test_video_beside_the_recording(self):
-        """Nomi liberi, niente sovrascritto, niente lasciato a meta'."""
+        """Free names, nothing overwritten, nothing left half done."""
         def beside(name, stop=2):
             r = subprocess.run([APP, '--beside', os.path.join(self.dir, name), str(stop)], capture_output=True,
                                text=True, timeout=60, env={**os.environ, 'TMPDIR': tmp})
@@ -133,7 +133,7 @@ class Movie(Base):
             self.assertEqual([beside(n) for n in ('a.dat', 'a.dat', 'a.dat', 'gioco v1.2', 'B.DAT')],
                              ['a.mp4', 'a 2.mp4', 'a 3.mp4', 'gioco v1.2.mp4', 'B.mp4'])
             before = sorted(os.listdir(self.dir))
-            for stop in 0, 0.5, 1:              # anche dopo l'ultimo fotogramma
+            for stop in 0, 0.5, 1:              # also after the last frame
                 self.assertEqual(beside('a.dat', stop)[0], 1)
             if os.getuid():
                 os.chmod(self.dir, 0o555)
@@ -175,7 +175,7 @@ class Movie(Base):
     def test_flash_and_beep_stay_together(self):
         times = [0.4 + 1.13 * i for i in range(8)]
         beep = (np.sin(np.arange(2205) * 0.3) * 20000).astype('>i2').tobytes()
-        seen = lambda t: np.ceil(t * 25) / 25   # noqa: E731  ogni modifica si vede al fotogramma dopo
+        seen = lambda t: np.ceil(t * 25) / 25   # noqa: E731  each change shows in the next frame
         chunks = []
         for t in times:
             chunks += [vide(seen(t), [(y, 0, b'\xff' * 96) for y in range(32)]), audi(t, beep, freq=22050),

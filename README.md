@@ -77,7 +77,7 @@ From the Shell:
     make app      an app for macOS 13 or later that makes the video from a recording dropped on it
 
 `host/screentape` has command line tools in Python for the same job on a PC or Mac (they need numpy and ffmpeg). The
-source is commented in English and Italian; the notes in [docs](docs) and the changelog are in Italian.
+comments in the source, the notes in [docs](docs) and the changelog are in English.
 
 ## Support my work
 
