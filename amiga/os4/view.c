@@ -227,7 +227,11 @@ BOOL view_has_focus(enum Widget g)
 
 void view_status(const char *s)
 {
-    set(status, GA_TEXTEDITOR_Contents, s);
+    static char text[STATUS_SIZE + 2];
+
+    /* texteditor.gadget 53.32 does not draw bold letters. ESC h gives the line the colour for this. */
+    snprintf(text, sizeof(text), "%s%s", !strncmp(s, "\33b", 2) ? "\33h" : "", s);
+    set(status, GA_TEXTEDITOR_Contents, text);
     set(status, GA_TEXTEDITOR_CursorY, 0, GA_TEXTEDITOR_Prop_First, 0);
 }
 
