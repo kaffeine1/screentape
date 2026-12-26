@@ -409,6 +409,8 @@ void view_show(void)
         if (!open_window())
             return;
         post(EV_SHOWN);
+        ScreenToFront(window->WScreen);
+        return;             /* it is in front; WindowToFront() would work later, when the player is open too */
     }
     ScreenToFront(window->WScreen);
     WindowToFront(window);
