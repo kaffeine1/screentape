@@ -85,7 +85,7 @@ From the Shell:
     make          the three programs, in build/ (m68k-amigaos-gcc; make GCC=... for another path)
     make test     the tests that need no Amiga compiler
     make check    everything, with the patch on an emulated 68040 too (needs qemu)
-    make dist     the archive, with guide, icons, catalogs and source
+    make dist     the archive, with guide, icons and catalogs
     make os4      the three programs for AmigaOS 4, in build/os4/ (ppc-amigaos-gcc, or a container with Docker)
     make aminet-os4   the archive for AmigaOS 4
     make app      an app for macOS 13 or later that makes the video from a recording dropped on it

@@ -36,8 +36,8 @@
 
 To install it, copy the whole drawer to your hard disk. @{b}ScreenTape@{ub} looks for @{b}screentape-rec@{ub} and @{b}screentape-mp4@{ub} in its own drawer, then in C:.
 
-@OS3 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian need fonts with their letters, as in every other program.
-@OS4 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in @{b}source/catalogs@{ub}. Polish and Russian work only where the system is set to their characters; elsewhere the window takes the next language of your list.
+@OS3 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in the drawer @{b}catalogs@{ub} of the source, see @{"Licence" LINK Licence}. Polish and Russian need fonts with their letters, as in every other program.
+@OS4 The window speaks the language you chose in the Locale preferences, if the drawer @{b}Catalogs@{ub} beside ScreenTape has it; otherwise English. If something reads badly in your language, or it is missing, the texts are in the drawer @{b}catalogs@{ub} of the source, see @{"Licence" LINK Licence}. Polish and Russian work only where the system is set to their characters; elsewhere the window takes the next language of your list.
 @ENDNODE
 
 @NODE Window "The window"
@@ -158,9 +158,9 @@ Without the second name the video gets the name of the recording with .mp4. An e
 
 It can be made on another computer too:
 
-@{b}On a Mac@{ub} with macOS 13 or later there is a small app: drop the recording on its window and the MP4 video appears beside it. To build it, copy the drawer @{b}source@{ub} there and type @{b}make app@{ub}. This needs the command line tools of Apple and Python 3 with numpy.
+@{b}On a Mac@{ub} with macOS 13 or later there is a small app: drop the recording on its window and the MP4 video appears beside it. To build it, get the source there (its address is in @{"Licence" LINK Licence}) and type @{b}make app@{ub}. This needs the command line tools of Apple and Python 3 with numpy.
 
-@{b}With Python:@{ub} the drawer @{b}source/host@{ub} is for a PC or Mac with Python 3, numpy and ffmpeg. Copy it there with the recording. In that drawer:
+@{b}With Python:@{ub} the drawer @{b}host@{ub} of the source is for a PC or Mac with Python 3, numpy and ffmpeg. Copy the recording there and, in that drawer:
 
   python3 -m screentape info test.dat
   python3 -m screentape video test.dat test.mp4
@@ -196,10 +196,12 @@ This program is free software: you can redistribute it and/or modify it under th
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-@{b}screentape-mp4@{ub} also contains two libraries of others: vo-aacenc, Copyright 2003-2010 VisualOn, under the Apache License 2.0 (see source/mp4/vo-aacenc/COPYING and NOTICE), and minih264 by lieff, CC0. What was changed in them is in source/mp4/README.md.
+@{b}screentape-mp4@{ub} also contains two libraries of others: vo-aacenc, Copyright 2003-2010 VisualOn, under the Apache License 2.0 (see the file NOTICE), and minih264 by lieff, CC0. What was changed in them is in the file mp4/README.md of the source.
 
 @OS3 The window of ScreenTape uses MUI, MagicUserInterface, written by Stefan Stuntz. MUI is not included: it is on Aminet, util/libs/mui38usr.lha.
 @OS4 The window of ScreenTape uses ReAction, which is part of AmigaOS.
 
-The licence of ScreenTape is in the file COPYING, the complete source in the drawer source.
+The licence of ScreenTape is in the file COPYING. The complete source of this version is free to download at:
+
+  @SOURCE@
 @ENDNODE

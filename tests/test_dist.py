@@ -80,6 +80,8 @@ class Readme(unittest.TestCase):
     def check(self, data, architecture):
         self.assertNotIn(b'\r', data)
         self.assertNotIn(b'@OS', data)
+        self.assertIn(b'\n  @SOURCE@\n', data)      # the GPL wants it: the archive has only the programs
+        data = data.replace(b'@SOURCE@', b'https://github.com/kaffeine1/screentape/tree/v0.12')
         lines = data.decode('ascii').split('\n')
         self.assertLessEqual(max(map(len, lines)), 78)
         head = dict(re.fullmatch(r'(\w+): +(\S.*)', x).groups() for x in lines[:lines.index('')])
@@ -96,6 +98,8 @@ class Readme(unittest.TestCase):
             with self.subTest(name=name):
                 three, four = (only(name, x).decode('ascii') for x in '34')
                 self.assertNotIn('@OS', three + four)
+                self.assertNotRegex(three + four, r'source/|drawer (@\{b\})?source|in the archive')
+                self.assertEqual((three.count('@SOURCE@'), four.count('@SOURCE@')), (1, 1))
                 self.assertNotRegex(three, 'ReAction|Sam460|AmigaOS 4')
                 self.assertNotRegex(four, r'MUI|Vampire|680[2-8]0|AGA|cybergraphics|AmigaOS 3')
 

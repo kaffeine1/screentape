@@ -165,5 +165,5 @@ versione 3 o, a scelta, una successiva: vedi [COPYING](COPYING). Non c'e' alcuna
 2.0): vedi [mp4/README.md](mp4/README.md).
 
 Chi distribuisce ScreenTape, anche modificato, deve dare anche il sorgente con la stessa licenza.
-L'archivio di `make dist` lo contiene gia'. Le riprese e i video che fai con ScreenTape sono tuoi: la
-licenza riguarda solo il programma.
+Gli archivi di `make dist` non lo contengono: la guida e il readme dicono dove scaricarlo, alla tag della
+versione. Le riprese e i video che fai con ScreenTape sono tuoi: la licenza riguarda solo il programma.

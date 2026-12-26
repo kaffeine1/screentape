@@ -23,6 +23,8 @@
 - New icons for the program, the drawer and the guide: small, flat, in shades of blue; the drawer opens
   when it is selected. For Workbench versions up to 3.1 there is a version with four colours.
 - The About window and the readme have the addresses to support the project.
+- The archives are much smaller: the source is no longer inside, the guide and the readme say where to
+  download it.
 
 ## 0.11 (25.12.2026)
 

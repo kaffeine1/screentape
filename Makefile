@@ -152,24 +152,20 @@ endif
 # If a command fails, the half made file must not look finished (for example the unsigned app).
 .DELETE_ON_ERROR:
 
-# With the complete source, as the GPL asks. Without recordings, videos and private notes; the tests
-# that use the recording in tests/samples skip themselves.
+# The source is not in the archives: the texts give its address, as section 6d of the GPL allows. So
+# the tag of the version must be on GitHub before an archive goes out, and stay there.
 PACK   := $(BUILD)/pack
-NOTES  := docs/analisi.md docs/disco-maxtransfer.md
-SOURCE := Makefile README.md README.it.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
+SOURCE := https://github.com/kaffeine1/screentape/tree/v$(VERSION)
 # The guide and the readme are one file for all systems: lines that begin with @OS3 or @OS4 are only for
 # that one.
-text   = sed '/^@OS[^$(1)] /d; s/^@OS$(1) //; s/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g'
+text   = sed '/^@OS[^$(1)] /d; s/^@OS$(1) //; s/@VERSION@/$(VERSION)/g; s/@DATE@/$(DATE)/g; s|@SOURCE@|$(SOURCE)|g'
 # $(1): 3 or 4, $(2): where the programs are, $(3): the drawer to fill, $(4): the icon of the program
 define pack
 	rm -rf $(3)
-	mkdir -p $(3)/ScreenTape/source
+	mkdir -p $(3)/ScreenTape
 	cp -R $(CATALOGS) $(3)/ScreenTape/Catalogs
 	rm $(3)/ScreenTape/Catalogs/.done
-	cp $(2)/screentape-rec $(2)/screentape-mp4 $(2)/ScreenTape COPYING $(3)/ScreenTape/
-	find $(SOURCE) -type f ! -name '.*' ! -name '*.pyc' ! -name '*.local.md' ! -name '*.dat' $(NOTES:%=! -path %) \
-	  ! -name '*.mp4' ! -name '*.wav' ! -name '*.lha' | \
-	  while read f; do mkdir -p $(3)/ScreenTape/source/`dirname $$f` && cp $$f $(3)/ScreenTape/source/$$f; done
+	cp $(2)/screentape-rec $(2)/screentape-mp4 $(2)/ScreenTape COPYING mp4/vo-aacenc/NOTICE $(3)/ScreenTape/
 	$(call text,$(1)) dist/ScreenTape.guide > $(3)/ScreenTape/ScreenTape.guide
 	$(PYTHON) dist/mkicon.py guide $(3)/ScreenTape/ScreenTape.guide.info
 	$(PYTHON) dist/mkicon.py $(4) $(3)/ScreenTape/ScreenTape.info

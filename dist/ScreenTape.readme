@@ -72,7 +72,7 @@ PLEASE NOTE
 @OS3   whole screen of 1280x720 at about 4. The video takes from half to the whole
 @OS3   length of the recording. On a 68020 or 68030 it takes many times as long;
 @OS3   you can also copy the recording and make the video on a Mac or PC, with the
-@OS3   tools in the drawer source.
+@OS3   tools in the source (its address is below).
 @OS4 - On that Sam460 a window or an area of up to 640x400 is recorded at 20 frames
 @OS4   a second, a whole screen of 1920x1080 at about 3. The video of a window of
 @OS4   390x316 takes about a tenth of the length of the recording.
@@ -83,7 +83,7 @@ PLEASE NOTE
 - Programs that play through audio.device, or through the low level functions
   of ahi.device, are recorded without their sound.
 - The translations have not been checked by native speakers. Corrections are
-  welcome: the texts are in source/catalogs.
+  welcome: the texts are in the drawer catalogs of the source.
 
 
 INSTALLATION
@@ -103,11 +103,13 @@ The guide, ScreenTape.guide, explains everything else.
 LICENCE
 
 ScreenTape is free software: GNU General Public License, version 3 or later,
-without any warranty. The complete source is in the archive; its comments and
-the notes for programmers are in English.
+without any warranty. The complete source of this version, with notes for
+programmers in English, is free to download at:
+
+  @SOURCE@
 
 screentape-mp4 contains minih264 by lieff (CC0) and vo-aacenc, Copyright
-2003-2010 VisualOn (Apache License 2.0).
+2003-2010 VisualOn (Apache License 2.0, see the file NOTICE).
 
 @OS3 The window uses MUI, MagicUserInterface, written by Stefan Stuntz (not
 @OS3 included).
