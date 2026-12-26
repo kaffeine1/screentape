@@ -1,5 +1,9 @@
 # Changes
 
+## Next version, in progress
+
+- AmigaOS 4: native programs, with a ReAction window. Not published yet.
+
 ## 0.12 (26.12.2026), first public version
 
 - Amiga+R stops the recording, with either of the two Amiga keys, instead of Ctrl Alt R. If a program

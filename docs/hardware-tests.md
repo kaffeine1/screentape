@@ -286,3 +286,33 @@ faster, but a copy inside the card takes 1.3 ms: the picture is read from that c
 from the same instant.
 
 **Not tested.** Disk full, recorder that crashes during the recording, 15 and 16 bits, other cards.
+
+### The ReAction window, same day, same Sam460, in Italian
+
+| Test | Result |
+|---|---|
+| Guide opened and closed 22 times from the window with other windows changing, 7 times from the player while playing | No hang. Before `view_calm()` the whole system stopped at the second or third time |
+| Guide missing | Help shows nothing, not even a message; the window goes on |
+| Drawer typed by hand, drawer from the requester | Both kept; a missing drawer is created |
+| Question "Replace?" | Return and Esc keep the file, S replaces it |
+| Second start during a recording | The window comes back with Stop and the time |
+| Quit during a recording | It asks; Return goes on, F stops and quits: complete file, 314 frames, none lost |
+| Player with sound, 13 s | 270 pictures |
+| Iconify and double click on the icon with the player open | Both come back, the player in front |
+| Underlined letters, Tab, cursor keys, choosers | They work |
+| German | All the texts fit |
+| Russian | The system refuses the catalog, because the Sam uses western characters: the window takes the next language |
+| Start with `WBRun` | It works; about 28 KB of memory less afterwards, measured once |
+
+**Not tested.** Double click on the icon of the program in a Workbench drawer, Russian and Polish with
+their own characters, a small screen, other themes.
+
+## The MUI window after the split, 26.12.2026, Vampire (MUI 5, 21.227), in Italian
+
+| Test | Result |
+|---|---|
+| `screentape-rec` and `screentape-mp4` | Identical byte for byte to 0.12 |
+| Recording of a window with Return and Amiga+R, video | 85 pictures, none lost, MP4 made |
+| Area drawn with the mouse, second start and Quit during the recording, Return on the question | The recording goes on: 308 pictures, none lost |
+| Question "Replace?", player, guide, iconify and second start | As in 0.12 |
+| Memory for each start and end | 6 to 9 KB less, the same with the published 0.12; the MUI preferences alone lose 12 KB: it is not ScreenTape |

@@ -110,6 +110,16 @@ program without cleaning up.
   settings are in `ENVARC:ScreenTape.prefs`, the second start goes through application.library. The
   picture of the player is drawn only in the main loop: the hooks can run in another task and only
   send a signal.
+- **On AmigaOS 4 a gadget must not change while a guide opens.** amigaguide.datatype holds the
+  gadget lock of Intuition and then waits for its state lock; a program that changes a gadget at that
+  moment takes them in the opposite order, and the whole system stops, mouse included. Seen on the
+  Sam460 (Kickstart 54.57) with the owners of the locks read on the machine. It is a fault of the
+  system and any program can meet it. For the changes that ScreenTape makes only because time passes,
+  `view_calm()` waits until no window has opened, closed or changed title for 0.8 s, 5 s at most. This
+  makes it unlikely, not impossible.
+- **Questions with ReAction** have a window of their own: requester.class cannot make Return give the
+  safe answer. The drawer is a string gadget and a button that opens the ASL requester, because
+  getfile.gadget takes a drawer typed without a `/` at the end for a file.
 - **The recorder stays a separate program.** `ScreenTape` loads it and runs it with `RunCommand()`
   in a process that it creates itself: this way it knows the process to send CTRL-C to and gets the
   return code. The process ends under `Forbid()`, after it has sent the message: its code cannot be
