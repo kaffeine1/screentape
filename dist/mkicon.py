@@ -60,7 +60,7 @@ def smaller(p, n):
 
 
 def lit(p):
-    """L'icona scelta: il neon si accende, e la sua luce si allarga sulle parti scure."""
+    """L'icona scelta: si accende, e la sua luce si allarga sulle parti scure."""
     alpha = p[..., 3:]
     glow = p[..., :3] * alpha * (p[..., :3].max(2, keepdims=True) > 0.6)
     glow = np.pad(glow, ((12, 12), (12, 12), (0, 0)))       # la luce non rientra dal lato opposto
@@ -99,13 +99,13 @@ def on_grey(p):
 # ---- quattro colori ----
 
 def four(p, chosen):
-    """Un contorno nero; il corpo blu, il ciano e i riflessi bianchi, la spia rossa grigia.
+    """Un contorno nero; il corpo blu, l'azzurro chiaro e i riflessi bianchi, la spia rossa grigia.
     Nell'icona scelta il blu e il grigio si scambiano."""
     inside = np.pad(p[..., 3] >= 128, 1)
     edge = ~(inside[:-2, 1:-1] & inside[2:, 1:-1] & inside[1:-1, :-2] & inside[1:-1, 2:])
     c = on_grey(p)
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
-    pens = np.where(g > 165, 2, 3)
+    pens = np.where(g > 190, 2, 3)
     pens = np.where(c.max(2) < 120, 1, pens)
     pens = np.where((r > 150) & (g < 90) & (b < 90), 0, pens)
     if chosen:

@@ -7,7 +7,7 @@
 - "Guarda": un lettore dentro ScreenTape mostra la ripresa con il suo audio, con pausa e cursore per
   andare in un punto qualsiasi. Si puo' usare anche mentre si fa il video.
 - "Apri cartella" apre il cassetto con la ripresa e il video, in Directory Opus o nel Workbench.
-- Icone nuove, lucide e al neon, per il programma, il cassetto e la guida; quella scelta si accende.
+- Icone nuove, lucide, in azzurro e blu, per il programma, il cassetto e la guida; quella scelta si accende.
   Per i Workbench fino al 3.1 c'e' la versione a quattro colori.
 
 ## 0.11 (25.12.2026), prima versione pubblica
