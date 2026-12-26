@@ -17,8 +17,8 @@ CFLAGS ?= -O1 -noixemul -m68020 $(SAFE)
 WARN   ?= -Wall -Wextra
 PYTHON ?= python3
 
-VERSION := 0.11
-DATE    := 25.12.2026
+VERSION := 0.12
+DATE    := 26.12.2026
 
 BUILD   := build
 HEADERS := amiga/include/screentape.h amiga/include/ahireq.h common/bts2.h common/ring.h common/bytes.h
@@ -39,14 +39,14 @@ $(BUILD)/screentape-rec: $(OBJS)
 	$(GCC) $(CFLAGS) -o $@ $(OBJS)
 
 # Il video MP4. Le parti in minih264 e vo-aacenc non sono nostre (mp4/README.md). Lo stesso codice,
-# senza main.c, gira anche sul computer: build/host/screentape-mp4, per test_mp4.
+# senza main.c e io_amiga.c, gira anche sul computer: build/host/screentape-mp4, per test_mp4.
 AAC       := $(wildcard mp4/vo-aacenc/aacenc/src/*.c mp4/vo-aacenc/aacenc/basic_op/*.c) mp4/vo-aacenc/common/cmnMemory.c
 MP4_SRC   := $(addprefix mp4/,recording.c segments.c mix.c h264.c aac.c container.c movie.c)
 MP4_INC   := -Imp4 -Icommon -Iamiga/include $(addprefix -Imp4/vo-aacenc/,common/include aacenc/inc aacenc/basic_op)
 MP4_DEP   := $(wildcard mp4/*.h mp4/*/*.h mp4/vo-aacenc/*/*/*.h) common/bytes.h common/bts2.h amiga/include/progress.h Makefile
 MP4_FLAGS ?= -O2 -noixemul -m68020-60 $(SAFE)
-MP4_OBJS  := $(patsubst %.c,$(BUILD)/%.o,$(MP4_SRC) mp4/main.c $(AAC))
-HOST_OBJS := $(patsubst %.c,$(BUILD)/host/%.o,$(MP4_SRC) mp4/io_host.c $(AAC))
+MP4_OBJS  := $(patsubst %.c,$(BUILD)/%.o,$(MP4_SRC) mp4/main.c mp4/io_amiga.c $(AAC))
+HOST_OBJS := $(patsubst %.c,$(BUILD)/host/%.o,$(MP4_SRC) mp4/play.c mp4/io_host.c $(AAC))
 
 $(BUILD)/screentape-mp4: $(MP4_OBJS)
 	$(GCC) $(MP4_FLAGS) -o $@ $(MP4_OBJS) -lm
@@ -86,15 +86,16 @@ $(BUILD)/gui/texts.h: $(CD) dist/mkcat.py Makefile
 	@mkdir -p $(BUILD)/gui
 	$(PYTHON) dist/mkcat.py header $(CD) $(VERSION) $@
 
-# La finestra MUI.
-GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o text.o) $(BUILD)/clock.o
+# La finestra MUI, con il lettore, che legge le riprese come screentape-mp4.
+GUI_OBJS := $(addprefix $(BUILD)/gui/,main.o engine.o windows.o area.o logic.o text.o player.o open.o) \
+            $(BUILD)/clock.o $(BUILD)/cgx.o $(addprefix $(BUILD)/mp4/,play.o recording.o segments.o mix.o io_amiga.o)
 $(BUILD)/ScreenTape: $(GUI_OBJS)
-	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui
+	$(GCC) $(CFLAGS) -o $@ $(GUI_OBJS) -lmui -lm
 
-$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h $(BUILD)/gui/texts.h amiga/include/progress.h $(HEADERS) Makefile
+$(BUILD)/gui/%.o: amiga/gui/%.c amiga/gui/gui.h amiga/gui/logic.h $(BUILD)/gui/texts.h amiga/include/progress.h $(wildcard mp4/*.h) $(HEADERS) Makefile
 	@mkdir -p $(BUILD)/gui
 	$(GCC) $(CFLAGS) $(WARN) -Wno-pointer-sign \
-	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Iamiga/gui -I$(BUILD)/gui -c -o $@ $<
+	  -DVERSION='"$(VERSION)"' -DDATE='"$(DATE)"' -Iamiga/include -Icommon -Imp4 -Iamiga/gui -I$(BUILD)/gui -c -o $@ $<
 
 # Gira per ogni riga di ogni fotogramma.
 $(BUILD)/bts2.o: CFLAGS := $(subst -O1,-O2,$(CFLAGS))

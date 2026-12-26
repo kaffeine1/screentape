@@ -5,6 +5,7 @@
 #include "bytes.h"
 #include "recording.h"
 
+#define HEADS  512              /* read at once while only the heads of chunks matter */
 #define BUFFER 32768            /* more than the longest packed piece of data that is needed at once */
 
 int read_at(struct Recording *r, uint32_t at, void *buf, uint32_t n)
@@ -187,12 +188,17 @@ void recording_close(struct Recording *r)
 
 /* ---- the pictures ---- */
 
+void reader_rewind(struct Reader *v)
+{
+    v->at = v->r->video_at;
+    v->left = v->r->updates;
+}
+
 enum Error reader_open(struct Reader *v, struct Recording *r)
 {
     memset(v, 0, sizeof(*v));
     v->r = r;
-    v->at = r->video_at;
-    v->left = r->updates;
+    reader_rewind(v);
     return (v->buf = mem_get(BUFFER)) ? OK : E_MEMORY;
 }
 
@@ -202,16 +208,16 @@ void reader_close(struct Reader *v)
     v->buf = NULL;
 }
 
-/* n bytes of the file, at most BUFFER; NULL if they are not there. */
-static const uint8_t *look(struct Reader *v, uint32_t at, uint32_t n)
+/* n bytes of the file, at most BUFFER; NULL if they are not there. Reads up to `room` bytes. */
+static const uint8_t *look_in(struct Reader *v, uint32_t at, uint32_t n, uint32_t room)
 {
     if (at < v->buf_at || at - v->buf_at > v->buf_fill || v->buf_fill - (at - v->buf_at) < n) {
         uint32_t fill = v->r->size - at;
 
         if (at > v->r->size || n > fill)
             return NULL;
-        if (fill > BUFFER)
-            fill = BUFFER;
+        if (fill > room)
+            fill = room;
         v->buf_fill = 0;
         if (!read_at(v->r, at, v->buf, fill))
             return NULL;
@@ -219,6 +225,11 @@ static const uint8_t *look(struct Reader *v, uint32_t at, uint32_t n)
         v->buf_fill = fill;
     }
     return v->buf + (at - v->buf_at);
+}
+
+static const uint8_t *look(struct Reader *v, uint32_t at, uint32_t n)
+{
+    return look_in(v, at, n, BUFFER);
 }
 
 /* Pixels from the file into the picture. */
@@ -273,36 +284,58 @@ static int unpack(struct Reader *v, uint32_t at, uint32_t packed, uint8_t *out, 
     return out == end;
 }
 
-/* The next chunk with pictures: where its rows are and where it ends. */
-static enum Error find_update(struct Reader *v, uint32_t *tick, uint32_t *rows, uint32_t *end)
+/* Goes to the next chunk with pictures. */
+static enum Error find_update(struct Reader *v, uint32_t most, int *found)
 {
     const uint8_t *h;
-    uint32_t kind, n;
 
-    if (v->r->version == 1) {
-        if (!(h = look(v, v->at, 8)))
+    for (*found = v->r->version == 1; !*found; most--) {
+        if (!(h = look_in(v, v->at, 8, HEADS)))
             return bad();
-        *tick = get32(h);
-        *rows = get32(h + 4);
-        v->at += 8;
-        *end = v->at + *rows * (4 + ALIGN4(v->r->width * 3));
-        return OK;
+        if (get32(h) == BTS_VIDEO)
+            *found = 1;
+        else if (!most)
+            return OK;
+        else
+            v->at += 8 + ALIGN8(get32(h + 4));
     }
-    for (;;) {
+    return OK;
+}
+
+enum Error reader_peek(struct Reader *v, uint32_t *tick, uint32_t most, int *found)
+{
+    const uint8_t *h;
+    enum Error e = find_update(v, most, found);
+
+    if (e || !*found)
+        return e;
+    if (!(h = look(v, v->at + (v->r->version == 1 ? 0 : 8), 4)))
+        return bad();
+    *tick = get32(h);
+    return OK;
+}
+
+/* The head of that chunk: how many rows there are, and where it ends. */
+static enum Error read_head(struct Reader *v, uint32_t *tick, uint32_t *rows, uint32_t *end)
+{
+    const uint8_t *h;
+    int found;
+    enum Error e = find_update(v, NONE, &found);
+    uint32_t n = 0;
+
+    if (e)
+        return e;
+    if (v->r->version != 1) {
         if (!(h = look(v, v->at, 8)))
             return bad();
-        kind = get32(h);
         n = get32(h + 4);
         v->at += 8;
-        if (kind == BTS_VIDEO)
-            break;
-        v->at += ALIGN8(n);
     }
     if (!(h = look(v, v->at, 8)))
         return bad();
     *tick = get32(h);
     *rows = get32(h + 4);
-    *end = v->at + n;
+    *end = v->r->version == 1 ? v->at + 8 + *rows * (4 + ALIGN4(v->r->width * 3)) : v->at + n;
     v->at += 8;
     return OK;
 }
@@ -310,7 +343,7 @@ static enum Error find_update(struct Reader *v, uint32_t *tick, uint32_t *rows, 
 enum Error reader_next(struct Reader *v, struct Picture *p, uint32_t *tick)
 {
     uint32_t rows = 0, end = 0, at, i;
-    enum Error e = find_update(v, tick, &rows, &end);
+    enum Error e = read_head(v, tick, &rows, &end);
 
     if (e)
         return e;

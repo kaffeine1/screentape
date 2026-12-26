@@ -16,8 +16,8 @@ import sys
 # I numeri IANA che locale.library usa per i caratteri; 0 e' quello normale dell'Amiga.
 CODESETS = {0: 'latin-1', 5: 'iso8859-2', 7: 'iso8859-5', 10: 'iso8859-7', 12: 'iso8859-9', 2104: 'cp1251'}
 # In MUI, ogni lettera di T_KEYS apre la sua scelta; quelle dei pulsanti seguono un _.
-KEYED = 'T_DRAWER', 'T_NAME', 'T_QUALITY', 'T_LENGTH', 'T_VIDEO'
-BUTTONS = 'T_DRAW', 'T_RECORD', 'T_STOP'
+KEYED = 'T_DRAWER', 'T_NAME', 'T_QUALITY', 'T_LENGTH', 'T_VIDEO', 'T_STOP_KEY'
+BUTTONS = 'T_DRAW', 'T_RECORD', 'T_STOP', 'T_PLAY', 'T_OPEN_DRAWER'
 FILE_NAMES = 'T_SCREEN_NAME', 'T_AREA_NAME'
 
 
@@ -105,7 +105,7 @@ def check(cd, path):
                 bad.append(f'{name}: due pulsanti con la stessa lettera')
         width = 50 if name == 'T_READY' else 54 if name.startswith('T_HELP_') else 1000
         for line in text.split('\n'):
-            if len(re.sub('\33.', '', line)) > width:
+            if len(re.sub('\33.', '', line).replace('%s', 'Amiga F10')) > width:
                 bad.append(f'{name}: riga di piu\' di {width} caratteri: {line}')
     for name in FILE_NAMES:
         if not re.fullmatch(r'[A-Za-z]+', texts[name]):
@@ -115,8 +115,8 @@ def check(cd, path):
         if key not in texts[name].lower():
             bad.append(f'T_KEYS: "{key}" non e\' in "{texts[name]}"')
     letters = keys + ''.join(texts[name].partition('_')[2][:1].lower() for name in BUTTONS)
-    if len(set(letters)) != 8 or letters != letters.lower() or not letters.isalpha():
-        bad.append(f'T_KEYS e i pulsanti: 8 lettere minuscole diverse, non {letters}')
+    if len(set(letters)) != len(KEYED + BUTTONS) or letters != letters.lower() or not letters.isalpha():
+        bad.append(f'T_KEYS e i pulsanti: {len(KEYED + BUTTONS)} lettere minuscole diverse, non {letters}')
     return bad
 
 

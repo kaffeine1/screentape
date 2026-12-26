@@ -89,6 +89,8 @@ terminare il programma senza pulizia.
 | `amiga/gui/engine.c` | Avvia screentape-rec o screentape-mp4 in un processo proprio, lo ferma, raccoglie il risultato |
 | `amiga/gui/windows.c` | Elenco delle finestre dello schermo pubblico |
 | `amiga/gui/area.c` | Il riquadro disegnato con il mouse |
+| `amiga/gui/player.c` | Il lettore: finestra, disegno, suono con ahi.device, tempo |
+| `amiga/gui/open.c` | Apre il cassetto in Directory Opus o nel Workbench |
 | `amiga/gui/logic.c` | Nomi, aree, argomenti, lettura del risultato: senza parti Amiga, provato sul Mac |
 | `amiga/gui/text.c` | I testi: inglesi nel programma, o dal catalogo |
 | `catalogs/ScreenTape.cd`, `*.ct` | Tutti i testi inglesi, e una traduzione per lingua |
@@ -120,12 +122,26 @@ terminare il programma senza pulizia.
   e' limitato a 120 caratteri: oltre, il resto del titolo puo' essere qualunque cosa. I numeri del
   titolo valgono per qualunque numero, perche' lettori musicali e dischi li cambiano di continuo;
   la finestra scelta viene portata davanti, e screentape-rec prende la prima.
+- **Il lettore legge la ripresa, non l'MP4.** Decodificare H.264 e' troppo per un 68k, mentre la ripresa
+  contiene gia' i punti da disegnare. Usa gli stessi file del video MP4 per leggere e mescolare
+  (`recording.c`, `segments.c`, `mix.c`) e `mp4/play.c`, provato sul computer da `test_play.py`.
+- **Il tempo del lettore segue il suono.** Due richieste ad ahi.device, collegate, contengono mezzo
+  secondo ciascuna; quando una finisce si sa a che punto e' il suono e l'orologio si corregge. Le
+  immagini in ritardo si applicano ma non si disegnano. Senza AHI resta l'orologio.
+- **Con `GetAttr()` la variabile e' sempre un `ULONG`.** Scrive 4 byte: con un `BOOL` ne rovina due vicini.
+- **In `MUIM_AskMinMax` il puntatore alle misure si legge dopo la chiamata alla classe superiore.** Con
+  MUI 5 prima e' NULL: leggerlo prima vuol dire scrivere all'indirizzo zero, e l'Amiga riparte.
+- **`lister new` di Directory Opus vuole il nome senza virgolette**, anche con gli spazi.
+- **I tasti per fermare** passano da un solo CxObject per ogni tasto Amiga: `amiga r` diventa
+  `lcommand r` e `rcommand r`. La descrizione si mette in minuscolo, perche' per commodities.library
+  una R maiuscola vuol dire Shift+R, e il Caps Lock si ignora.
 
 ## Il video MP4
 
 | File | Compito |
 |---|---|
-| `mp4/main.c` | Argomenti, file, memoria e CTRL-C sull'Amiga |
+| `mp4/main.c` | Argomenti e CTRL-C sull'Amiga |
+| `mp4/io_amiga.c` | File e memoria sull'Amiga, anche per il lettore |
 | `mp4/io_host.c` | Le stesse funzioni sul computer, per i test |
 | `mp4/recording.c` | Legge BTS1 e BTS2 a pezzi; ogni numero del file viene controllato prima di usarlo |
 | `mp4/segments.c`, `mix.c` | Unisce l'audio, come `host/screentape/mix.py`, un pezzo alla volta |

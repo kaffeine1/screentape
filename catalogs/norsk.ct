@@ -45,6 +45,10 @@ T_LENGTH
 Varighet
 ; Length
 ;
+T_STOP_KEY
+Stopptast
+; Stop key
+;
 T_LIGHT
 Enkel (10 bilder i sekundet)
 ; Light (10 frames a second)
@@ -89,6 +93,14 @@ T_STOP
 _Stopp
 ; _Stop
 ;
+T_PLAY
+Spill _av
+; _Play
+;
+T_OPEN_DRAWER
+Åpne sk_uff
+; _Open drawer
+;
 T_CHOOSE
 \33bHva vil du ta opp?\33n\nVelg i listen, eller tegn et område med musen.
 ; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
@@ -102,12 +114,12 @@ Dra fra et hjørne til det motsatte. Esc eller høyre museknapp avbryter.
 ; Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY
-\33bKlar.\33n Dette vinduet skjules så lenge.\nStopp med \33bCtrl Alt R\33n.\nGlemt tastene? Start ScreenTape på nytt.
-; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bKlar.\33n Dette vinduet skjules så lenge.\nStopp med \33b%s\33n.\nGlemt tastene? Start ScreenTape på nytt.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING
-\33bTar opp.\33n\nTrykk på Stopp eller Ctrl Alt R for å stoppe.
-; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bTar opp.\33n\nTrykk på Stopp eller %s for å stoppe.
+; \33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING
 \33bGjør ferdig filen...\33n
@@ -245,9 +257,21 @@ T_MENU_VIDEO
 Lag en video av et opptak...
 ; Make a video from a recording...
 ;
+T_MENU_PLAY
+Spill av et opptak...
+; Play a recording...
+;
 T_CHOOSE_RECORDING
 Hvilket opptak?
 ; Which recording?
+;
+T_CANNOT_PLAY
+Filen kan ikke spilles av:\n%s
+; This file cannot be played:\n%s
+;
+T_ONLY_VIDEO
+Spilleren viser opptak (.dat), og det som hører til\ndenne videoen, finnes ikke lenger:\n%s
+; The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 T_MAKING
 %ld %%%%
@@ -294,8 +318,8 @@ Videoen ligger i %s
 ; It is in %s
 ;
 T_KEYS
-lnbvm
-; inmlv
+lnbvmp
+; inmlvk
 ;
 T_HELP_DRAW
 Skjuler dette vinduet. Dra fra et hjørne\ntil det motsatte; Esc avbryter.
@@ -314,8 +338,20 @@ Opptaket beholdes alltid. Uten hake kan du\nlage videoen senere fra menyen Prosj
 ; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP
-Stopper opptaket eller videoen.\nCtrl Alt R stopper også opptaket.
-; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Stopper opptaket eller videoen.\nStopptasten stopper også opptaket.
+; Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY
+Stopper et opptak, med en av Amiga-tastene.\nVelg en annen hvis et program bruker den.
+; Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY
+Viser det siste opptaket med lyd.\nFinnes det ikke, velger du filen selv.
+; Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN
+Åpner skuffen med opptakene\nog videoene.
+; Opens the drawer with the recordings\nand the videos.
 ;
 M_NO_CGX
 Krever cybergraphics.library 40 eller nyere.
@@ -358,8 +394,8 @@ Et annet opptak pågår allerede.
 ; another screentape-rec is recording
 ;
 M_BAD_KEY
-HOTKEY er ikke en gyldig hurtigtast: prøv for eksempel "ctrl alt r".
-; HOTKEY is not a valid key, try for example "ctrl alt r"
+HOTKEY er ikke en gyldig hurtigtast: prøv for eksempel "amiga r".
+; HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN
 ahi.device er lastet på nytt siden forrige opptak: start Amigaen på nytt.

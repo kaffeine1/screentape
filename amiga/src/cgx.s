@@ -17,6 +17,19 @@ _cgx_ReadPixelArray:
 	movem.l	(sp)+,d2-d7/a2-a6
 	rts
 
+| ULONG cgx_WritePixelArray(src, sx, sy, mod, rp, dx, dy, w, h, fmt)     LVO -126
+	.globl	_cgx_WritePixelArray
+_cgx_WritePixelArray:
+	movem.l	d2-d7/a2-a6,-(sp)
+	movea.l	48(sp),a0
+	movem.l	52(sp),d0-d2
+	movea.l	64(sp),a1
+	movem.l	68(sp),d3-d7
+	movea.l	_CyberGfxBase,a6
+	jsr	-126(a6)
+	movem.l	(sp)+,d2-d7/a2-a6
+	rts
+
 | ULONG cgx_GetCyberMapAttr(bitmap, attr)                                LVO -96
 	.globl	_cgx_GetCyberMapAttr
 _cgx_GetCyberMapAttr:

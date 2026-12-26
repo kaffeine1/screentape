@@ -45,6 +45,10 @@ T_LENGTH
 Duur
 ; Length
 ;
+T_STOP_KEY
+Stoptoets
+; Stop key
+;
 T_LIGHT
 Zuinig (10 beelden per seconde)
 ; Light (10 frames a second)
@@ -89,6 +93,14 @@ T_STOP
 _Stoppen
 ; _Stop
 ;
+T_PLAY
+_Afspelen
+; _Play
+;
+T_OPEN_DRAWER
+_Lade openen
+; _Open drawer
+;
 T_CHOOSE
 \33bWat wil je opnemen?\33n\nKies het in de lijst of teken een gebied met de muis.
 ; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
@@ -102,12 +114,12 @@ Sleep van de ene hoek naar de andere. Esc of rechtermuisknop: terug.
 ; Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY
-\33bGereed.\33n Dit venster verdwijnt dan even.\nOm te stoppen: \33bCtrl Alt R\33n.\nToetsen vergeten? Start ScreenTape nog eens.
-; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bGereed.\33n Dit venster verdwijnt dan even.\nOm te stoppen: \33b%s\33n.\nToetsen vergeten? Start ScreenTape nog eens.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING
-\33bDe opname loopt.\33n\nKlaar? Druk op Stoppen of op Ctrl Alt R.
-; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bDe opname loopt.\33n\nKlaar? Druk op Stoppen of op %s.
+; \33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING
 \33bHet bestand wordt afgerond...\33n
@@ -245,9 +257,21 @@ T_MENU_VIDEO
 Video van een opname maken...
 ; Make a video from a recording...
 ;
+T_MENU_PLAY
+Een opname afspelen...
+; Play a recording...
+;
 T_CHOOSE_RECORDING
 Welke opname?
 ; Which recording?
+;
+T_CANNOT_PLAY
+Dit bestand kan niet worden afgespeeld:\n%s
+; This file cannot be played:\n%s
+;
+T_ONLY_VIDEO
+De speler toont opnamen (.dat), en die van deze video\nis er niet meer:\n%s
+; The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 T_MAKING
 %ld%%%%
@@ -294,8 +318,8 @@ Te vinden in %s
 ; It is in %s
 ;
 T_KEYS
-pnbdv
-; inmlv
+pnbdve
+; inmlvk
 ;
 T_HELP_DRAW
 Verbergt dit venster. Sleep van de ene hoek\nnaar de andere; met Esc ga je terug.
@@ -314,8 +338,20 @@ De opname blijft altijd bewaard. Zonder vinkje kun\nje de video later maken via 
 ; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP
-Stopt de opname of de video.\nEen opname stop je ook met Ctrl Alt R.
-; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Stopt de opname of de video.\nEen opname stop je ook met de stoptoets.
+; Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY
+Stopt een opname, met een van de Amiga-toetsen.\nKies een andere als een programma deze nodig heeft.
+; Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY
+Toont de laatste opname, met geluid.\nIs die er niet, dan kies je het bestand.
+; Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN
+Opent de lade met de opnamen\nen de video's.
+; Opens the drawer with the recordings\nand the videos.
 ;
 M_NO_CGX
 Hiervoor is cybergraphics.library 40 of nieuwer nodig.
@@ -358,8 +394,8 @@ Er loopt al een andere opname.
 ; another screentape-rec is recording
 ;
 M_BAD_KEY
-Deze toetscombinatie is niet geldig. Probeer bijvoorbeeld "ctrl alt r".
-; HOTKEY is not a valid key, try for example "ctrl alt r"
+Deze toetscombinatie is niet geldig. Probeer bijvoorbeeld "amiga r".
+; HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN
 ahi.device is na de vorige opname opnieuw geladen: herstart de Amiga.

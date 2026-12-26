@@ -7,6 +7,7 @@
 
   @{"What it needs     " LINK Needs}
   @{"The window        " LINK Window}
+  @{"The player        " LINK Player}
   @{"In the Shell      " LINK Use}
   @{"Arguments         " LINK Args}
   @{"Messages and codes" LINK Codes}
@@ -39,10 +40,13 @@ Start @{b}ScreenTape@{ub} with a double click.
 1. Choose a window or the whole screen in the list, or press @{b}Draw an area with the mouse@{ub}: the area then stands in the list too, already chosen. The list follows what is open.
 2. Choose where to save; at first this is the drawer of ScreenTape. A free name is proposed, you can type another one.
 3. Press @{b}Record@{ub}. A window you chose comes to the front and ScreenTape hides, so that it is not in the picture.
-4. @{b}Ctrl Alt R@{ub} stops the recording. ScreenTape comes back and tells what was recorded.
+4. @{b}Amiga R@{ub} stops the recording: hold the left or the right Amiga key and press R. ScreenTape comes back and tells what was recorded.
 5. The MP4 video is made at once, beside the recording. A bar takes the place of the Record button and shows how long it takes. @{b}Stop@{ub} ends it; the recording is kept.
+6. @{b}Play@{ub} shows the recording, see @{"The player" LINK Player}. You need not wait for the video. @{b}Open drawer@{ub} opens the drawer with the recording and the video.
 
 @{b}Draw an area with the mouse@{ub} hides ScreenTape and shows a still picture of the screen. Drag with the left mouse button from one corner to the other; the size is shown in a bar at the top or the bottom. When you release the button, ScreenTape comes back with that area chosen. Esc or the right button go back without a change. The area is a fixed place on the screen: whatever is there is recorded, and a window is not followed when it moves. It is kept until you quit ScreenTape.
+
+@{b}Stop key@{ub} is for programs that need Amiga R themselves: take Amiga S, Amiga Esc or Amiga F10 instead. If a key does not stop the recording, some other program took it first: try it with the other Amiga key, or choose another here. While a recording runs, the programs do not see the key you chose.
 
 If you forget the key, start ScreenTape again, or double click its icon on the Workbench screen: it comes back with a @{b}Stop@{ub} button.
 
@@ -53,6 +57,21 @@ If you forget the key, start ScreenTape again, or double click its icon on the W
 Without the mouse: the cursor keys choose in the list, Return goes on to @{b}Record@{ub}, and Return again starts. A double click in the list goes on to @{b}Record@{ub} too. Tab goes through all the choices, the underlined letters reach them at once. The Help key opens this page.
 
 Your choices are kept for the next time.
+@ENDNODE
+
+@NODE Player "The player"
+
+@{b}Play@{ub} in the window shows the last recording, with its sound. If you have not recorded anything since you started ScreenTape, it asks for a file. @{b}Play a recording...@{ub} in the Project menu always asks.
+
+The three buttons are play, pause and stop, as on a tape recorder; stop goes back to the beginning. The slider goes to any place. Space is play and pause, the cursor keys move the slider, Esc closes the window.
+
+The player reads the recording, the file that ends in .dat, not the MP4 video: an Amiga is too slow to decode one. The pictures are the same, before they are compressed, and so is the sound. If you choose an .mp4 file, it shows the recording beside it. When you have deleted the recording, use another program or another computer for the video.
+
+A picture larger than the screen is shown at half the size, or less. Going back in a long recording can take a moment, because the player has to go through it again from the beginning. If the Amiga cannot keep up, pictures are left out and the sound goes on. Without AHI there is no sound.
+
+The player closes when a recording starts, so that its sound is not recorded.
+
+@{b}Open drawer@{ub} opens a lister if Directory Opus is running, otherwise a window of the Workbench with all files. Before AmigaOS 3.5 the Workbench cannot do this for other programs: then the files are shown in a requester, and the one you choose is played.
 @ENDNODE
 
 @NODE Use "In the Shell"
@@ -73,7 +92,7 @@ In the background, waiting for the hotkey:
 
   @{b}Run >NIL: screentape-rec Work:test.dat WINDOW "My window" WAIT@{ub}
 
-@{b}Ctrl Alt R@{ub} stops the recording, and starts it with WAIT. CTRL-C and Remove in Exchange stop it too.
+@{b}Amiga R@{ub}, with either Amiga key, stops the recording, and starts it with WAIT. CTRL-C and Remove in Exchange stop it too.
 
 A window is followed when it moves. The picture keeps the size the window had at the start. When the window closes, the recording ends and the file is complete.
 
@@ -96,7 +115,7 @@ FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N,WIDTH/K/N,HEIGHT/K/
 
 @{b}LEFT, TOP, WIDTH, HEIGHT@{ub}  An area of the screen. Without WIDTH or HEIGHT: up to the edge. Not together with WINDOW.
 
-@{b}HOTKEY@{ub}  Another key, written as for other commodities. Without it: ctrl alt r.
+@{b}HOTKEY@{ub}  Another key, written as for other commodities, for example "ctrl alt s". The word amiga at the beginning means either Amiga key. Without it: amiga r.
 
 @{b}WAIT@{ub}  Wait for the hotkey before starting.
 @ENDNODE

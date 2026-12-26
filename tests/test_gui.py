@@ -100,9 +100,9 @@ class Gui(unittest.TestCase):
             self.assertEqual(self.call('next', name, typed), base)
 
     def test_command(self):
-        self.assertEqual(self.call('command', 1000, 'RAM:a.dat', 3600, 20), '"RAM:a.dat" 3600 20\n')
+        self.assertEqual(self.call('command', 1000, 'RAM:a.dat', 3600, 20), '"RAM:a.dat" 3600 20 HOTKEY "Amiga R"\n')
         self.assertEqual(self.call('command', 1000, 'RAM:a.dat', 10, 25, 'Say'),
-                         '"RAM:a.dat" 10 25 WINDOW "Say"\n')
+                         '"RAM:a.dat" 10 25 WINDOW "Say" HOTKEY "Amiga R"\n')
 
     def test_video_name(self):
         """Accanto alla ripresa, e mai piu' lungo dei 30 caratteri dei vecchi dischi."""
@@ -118,6 +118,34 @@ class Gui(unittest.TestCase):
                 self.assertEqual(self.call('video', 256, recording, n), video)
         self.assertEqual(self.call('video', 10, 'RAM:a.dat', 1), 'RAM:a.mp4')
         self.call('video', 9, 'RAM:a.dat', 1, fails=True)
+
+    def test_recording_of_a_video(self):
+        for file, places in (('Work:a/Say-01.dat', ['Work:a/Say-01.dat']), ('RAM:film', ['RAM:film']),
+                             ('Work:a/Say-01.mp4', ['Work:a/Say-01.dat']),
+                             ('Work:a/Say-01-2.MP4', ['Work:a/Say-01-2.dat', 'Work:a/Say-01.dat']),
+                             ('W:x-123.mp4', ['W:x-123.dat', 'W:x.dat']), ('W:x-1.mp4', ['W:x-1.dat']),
+                             ('W:-2.mp4', ['W:-2.dat']), ('W:d/-2.mp4', ['W:d/-2.dat']), ('22.mp4', ['22.dat'])):
+            with self.subTest(file=file):
+                for n, place in enumerate(places, 1):
+                    self.assertEqual(self.call('recording', 256, file, n), place)
+                self.call('recording', 256, file, len(places) + 1, fails=True)
+        self.assertEqual(self.call('recording', 8, 'W:a.mp4', 1), 'W:a.dat')
+        self.call('recording', 7, 'W:a.mp4', 1, fails=True)
+
+    def test_video_of_a_long_name(self):
+        """Il nome accorciato da video_name() si riconosce da quello della ripresa."""
+        long = 'RAM:abcdefghijklmnopqrstuvwxyz.dat'
+        for n in 2, 9, 10, 123:
+            self.assertEqual(self.call('of', self.call('video', 256, long, n), long), 'yes')
+        for file, recording, answer in (('RAM:ABCDEFGHIJKLMNOPQRSTUVWX-2.MP4', long, 'yes'),
+                                        ('RAM:abcdefghijklmnopqrstuvwx.mp4', long, 'no'),
+                                        ('RAM:abcdefghijklmnopqrstuvwx-1.mp4', long, 'no'),
+                                        ('RAM:abcdefghijklmnopqrstuvwy-2.mp4', long, 'no'),
+                                        ('RAM:a-2.mp4', 'RAM:a.dat', 'yes'), ('RAM:a-2.mp4', 'RAM:a.txt', 'no'),
+                                        ('RAM:a_2.mp4', 'RAM:a.dat', 'no'), ('RAM:-2.mp4', 'RAM:.dat', 'yes'),
+                                        ('.mp4', '.dat', 'no'), ('a@-2.mp4', 'a`.dat', 'no')):
+            with self.subTest(file=file):
+                self.assertEqual(self.call('of', file, recording), answer)
 
     def test_video_command(self):
         a, b = 'Work:una "strana" *cartella*/x.dat', 'Work:una "strana" *cartella*/x-2.mp4'
@@ -135,7 +163,8 @@ class Gui(unittest.TestCase):
             with self.subTest(corners=corners):
                 words = read_args(self.call('area', *corners, 1280, 720))
                 self.assertEqual(words, ['RAM:a', '5', '20', 'LEFT', str(area[0]), 'TOP', str(area[1]),
-                                         'WIDTH', str(area[2]), 'HEIGHT', str(area[3])])
+                                         'WIDTH', str(area[2]), 'HEIGHT', str(area[3]),
+                                         'HOTKEY', 'Amiga Esc'])
         for click in (100, 100, 100, 100), (100, 100, 114, 114), (100, 100, 399, 102), (1278, 0, 5000, 99):
             self.call('area', *click, 1280, 720, fails=True)
 
@@ -147,7 +176,7 @@ class Gui(unittest.TestCase):
                 file = 'Work:una "strana" *cartella*/x.dat'
                 words = read_args(self.call('command', 1000, file, 5, 20, title))
                 self.assertEqual(words[:4], [file, '5', '20', 'WINDOW'])
-                self.assertEqual(len(words), 5)
+                self.assertEqual(words[5:], ['HOTKEY', 'Amiga R'])
                 self.assertLessEqual(len(words[4]) * 2 + 2, 256)
                 self.assertTrue(matches(words[4], title))
                 self.assertFalse(matches(words[4], 'altro ' + title))

@@ -45,6 +45,10 @@ T_LENGTH
 Längd
 ; Length
 ;
+T_STOP_KEY
+Stopptangent
+; Stop key
+;
 T_LIGHT
 Enkel (10 bilder per sekund)
 ; Light (10 frames a second)
@@ -89,6 +93,14 @@ T_STOP
 S_toppa
 ; _Stop
 ;
+T_PLAY
+Spela _upp
+; _Play
+;
+T_OPEN_DRAWER
+Öppna lå_dan
+; _Open drawer
+;
 T_CHOOSE
 \33bVad vill du spela in?\33n\nVälj i listan, eller rita ett område med musen.
 ; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
@@ -102,12 +114,12 @@ Dra från ett hörn till det motsatta. Esc eller höger musknapp avbryter.
 ; Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY
-\33bRedo.\33n Det här fönstret göms så länge.\nStoppa med \33bCtrl Alt R\33n.\nGlömt tangenterna? Starta ScreenTape igen.
-; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bRedo.\33n Det här fönstret göms så länge.\nStoppa med \33b%s\33n.\nGlömt tangenterna? Starta ScreenTape igen.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING
-\33bSpelar in.\33n\nTryck på Stoppa eller Ctrl Alt R för att stoppa.
-; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bSpelar in.\33n\nTryck på Stoppa eller %s för att stoppa.
+; \33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING
 \33bSkriver klart filen...\33n
@@ -245,9 +257,21 @@ T_MENU_VIDEO
 Skapa en video av en inspelning...
 ; Make a video from a recording...
 ;
+T_MENU_PLAY
+Spela upp en inspelning...
+; Play a recording...
+;
 T_CHOOSE_RECORDING
 Vilken inspelning?
 ; Which recording?
+;
+T_CANNOT_PLAY
+Filen kan inte spelas upp:\n%s
+; This file cannot be played:\n%s
+;
+T_ONLY_VIDEO
+Spelaren visar inspelningar (.dat), och den som hör till\nden här videon finns inte längre:\n%s
+; The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 T_MAKING
 %ld %%%%
@@ -294,8 +318,8 @@ Videon ligger i %s
 ; It is in %s
 ;
 T_KEYS
-pnelv
-; inmlv
+pnelva
+; inmlvk
 ;
 T_HELP_DRAW
 Gömmer det här fönstret. Dra från ett hörn\ntill det motsatta; Esc avbryter.
@@ -314,8 +338,20 @@ Inspelningen sparas alltid. Utan bock kan du\nskapa videon senare från menyn Pr
 ; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP
-Stoppar inspelningen eller videon.\nÄven Ctrl Alt R stoppar inspelningen.
-; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Stoppar inspelningen eller videon.\nÄven stopptangenten stoppar inspelningen.
+; Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY
+Stoppar en inspelning, med någon av Amiga-tangenterna.\nVälj en annan om ett program behöver den.
+; Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY
+Visar den senaste inspelningen med ljud.\nFinns ingen får du välja filen.
+; Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN
+Öppnar lådan med inspelningarna\noch videorna.
+; Opens the drawer with the recordings\nand the videos.
 ;
 M_NO_CGX
 cybergraphics.library 40 eller senare krävs.
@@ -358,8 +394,8 @@ En annan inspelning pågår redan.
 ; another screentape-rec is recording
 ;
 M_BAD_KEY
-HOTKEY är inget giltigt kortkommando: prova till exempel "ctrl alt r".
-; HOTKEY is not a valid key, try for example "ctrl alt r"
+HOTKEY är inget giltigt kortkommando: prova till exempel "amiga r".
+; HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN
 ahi.device har laddats om sedan förra inspelningen: starta om Amigan.

@@ -30,6 +30,11 @@ void add_suffix(char *name, uint32_t size);
 /* The nth name to try for the video of a recording: Say-01.mp4, Say-01-2.mp4... beside it.
  * Returns 0 if there is not enough room. */
 int video_name(char *out, uint32_t size, const char *recording, uint32_t n);
+/* The nth place where the recording of a video can be, the other way round: beside Say-01-2.mp4 it is
+ * Say-01-2.dat or Say-01.dat. Any other file is itself a recording. 0: there is no nth place. */
+int recording_name(char *out, uint32_t size, const char *file, uint32_t n);
+/* 1: video_name() makes this file name from the recording. For names that it had to cut. */
+int is_video_of(const char *file, const char *recording);
 /* The arguments of screentape-mp4, with a line feed at the end. 0: not enough room. */
 int make_video_command(char *out, uint32_t size, const char *from, const char *to);
 
@@ -46,10 +51,11 @@ int area_between(struct Area *a, int x1, int y1, int x2, int y2, int width, int 
 int area_fits(const struct Area *a, int width, int height);
 
 /* The arguments of screentape-rec, with a line feed at the end. title is NULL for the area,
- * and without an area too it is the whole screen. The title is taken literally, but any number matches where it has one: players and
- * disks change theirs all the time. Returns 0 if there is not enough room. */
+ * and without an area too it is the whole screen. The title is taken literally, but any number
+ * matches where it has one: players and disks change theirs all the time. Returns 0 if there is
+ * not enough room. */
 int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint32_t fps,
-                 const char *title, const struct Area *area);
+                 const char *title, const struct Area *area, const char *hotkey);
 
 struct Result {
     uint32_t seconds, frames, frames_lost, blocks, blocks_lost;

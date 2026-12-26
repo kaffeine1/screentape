@@ -39,6 +39,9 @@ Motion
 T_LENGTH (//12)
 Length
 ;
+T_STOP_KEY (//12)
+Stop key
+;
 ; Choices for T_QUALITY
 T_LIGHT (//36)
 Light (10 frames a second)
@@ -68,14 +71,22 @@ T_5_MIN (//)
 T_30_MIN (//)
 30 minutes
 ;
-; The two buttons at the bottom
+; The buttons at the bottom
 T_RECORD (//16)
 _Record
 ;
 T_STOP (//12)
 _Stop
 ;
-; Messages in the window: \33b is bold, \33n is normal, \n a new line. T_READY: each of its three lines at most 48 characters
+; Shows the last recording
+T_PLAY (//16)
+_Play
+;
+; Shows the files on the Workbench
+T_OPEN_DRAWER (//18)
+_Open drawer
+;
+; Messages in the window: \33b is bold, \33n is normal, \n a new line. T_READY: each of its three lines at most 48 characters, with "Amiga F10" as %s
 T_CHOOSE (//)
 \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
 ;
@@ -87,10 +98,10 @@ T_DRAG (//80)
 Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY (//)
-\33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING (//)
-\33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING (//)
 \33bFinishing the file...\33n
@@ -203,9 +214,19 @@ make it right after the recording
 T_MENU_VIDEO (//)
 Make a video from a recording...
 ;
+T_MENU_PLAY (//)
+Play a recording...
+;
 ; Title of a file requester
 T_CHOOSE_RECORDING (//)
 Which recording?
+;
+; Followed by the reason, from M_NO_CGX on
+T_CANNOT_PLAY (//)
+This file cannot be played:\n%s
+;
+T_ONLY_VIDEO (//)
+The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 ; In the bar. Keep the four %
 T_MAKING (//)
@@ -241,9 +262,9 @@ T_MAKING_TITLE (//)
 T_BESIDE (//)
 It is in %s
 ;
-; The keys for T_DRAWER, T_NAME, T_QUALITY, T_LENGTH and T_VIDEO: five small letters, each one from its label, all different and different from those of T_DRAW, T_RECORD and T_STOP
-T_KEYS (/5/5)
-inmlv
+; The keys for T_DRAWER, T_NAME, T_QUALITY, T_LENGTH, T_VIDEO and T_STOP_KEY: six small letters, each one from its label, all different and different from those of T_DRAW, T_RECORD, T_STOP, T_PLAY and T_OPEN_DRAWER
+T_KEYS (/6/6)
+inmlvk
 ;
 ; Help bubbles: lines of at most 52 characters
 T_HELP_DRAW (//)
@@ -259,7 +280,16 @@ T_HELP_VIDEO (//)
 The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP (//)
-Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY (//)
+Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY (//)
+Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN (//)
+Opens the drawer with the recordings\nand the videos.
 ;
 ; What the programs that record and make the video say. Their own words are always English.
 M_NO_CGX (//)
@@ -293,7 +323,7 @@ M_OTHER_RUNS (//)
 another screentape-rec is recording
 ;
 M_BAD_KEY (//)
-HOTKEY is not a valid key, try for example "ctrl alt r"
+HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN (//)
 ahi.device was loaded again since the last run, restart the Amiga

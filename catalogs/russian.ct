@@ -45,6 +45,10 @@ T_LENGTH
 Длительность
 ; Length
 ;
+T_STOP_KEY
+Стоп-клавиша
+; Stop key
+;
 T_LIGHT
 Низкая (10 кадров в секунду)
 ; Light (10 frames a second)
@@ -89,6 +93,14 @@ T_STOP
 _Остановить
 ; _Stop
 ;
+T_PLAY
+П_росмотр
+; _Play
+;
+T_OPEN_DRAWER
+Открыть _ящик
+; _Open drawer
+;
 T_CHOOSE
 \33bЧто вы хотите записать?\33n\nВыберите в списке или выделите область мышью.
 ; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
@@ -102,12 +114,12 @@ T_DRAG
 ; Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY
-\33bМожно записывать.\33n Окно пока скроется.\nОстановка: \33bCtrl Alt R\33n.\nЗабыли клавиши? Запустите ScreenTape снова.
-; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bМожно записывать.\33n Окно пока скроется.\nОстановка: \33b%s\33n.\nЗабыли клавиши? Запустите ScreenTape снова.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING
-\33bИдёт запись.\33n\nЧтобы закончить, нажмите «Остановить» или Ctrl Alt R.
-; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bИдёт запись.\33n\nЧтобы закончить, нажмите «Остановить» или %s.
+; \33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING
 \33bСохранение файла...\33n
@@ -245,9 +257,21 @@ T_MENU_VIDEO
 Создать видео из записи...
 ; Make a video from a recording...
 ;
+T_MENU_PLAY
+Просмотреть запись...
+; Play a recording...
+;
 T_CHOOSE_RECORDING
 Выберите запись
 ; Which recording?
+;
+T_CANNOT_PLAY
+Не удаётся показать этот файл:\n%s
+; This file cannot be played:\n%s
+;
+T_ONLY_VIDEO
+Здесь можно смотреть записи (.dat), а записи этого видео\nуже нет:\n%s
+; The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 T_MAKING
 %ld%%%%
@@ -294,8 +318,8 @@ T_BESIDE
 ; It is in %s
 ;
 T_KEYS
-сипдв
-; inmlv
+сипдвк
+; inmlvk
 ;
 T_HELP_DRAW
 Это окно скроется. Растяните рамку от угла\nк углу; Esc: отмена.
@@ -314,8 +338,20 @@ T_HELP_VIDEO
 ; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP
-Останавливает запись или создание видео.\nCtrl Alt R тоже останавливает запись.
-; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Останавливает запись или создание видео.\nСтоп-клавиша тоже останавливает запись.
+; Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY
+Останавливает запись, с любой клавишей Amiga.\nВыберите другую, если она нужна программе.
+; Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY
+Показывает последнюю запись со звуком.\nЕсли её нет, предлагает выбрать файл.
+; Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN
+Открывает ящик с записями\nи видео.
+; Opens the drawer with the recordings\nand the videos.
 ;
 M_NO_CGX
 Нужна cybergraphics.library 40 или новее.
@@ -358,8 +394,8 @@ M_OTHER_RUNS
 ; another screentape-rec is recording
 ;
 M_BAD_KEY
-Недопустимая клавиша в HOTKEY, попробуйте, например, "ctrl alt r".
-; HOTKEY is not a valid key, try for example "ctrl alt r"
+Недопустимая клавиша в HOTKEY, попробуйте, например, "amiga r".
+; HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN
 После прошлой записи ahi.device был загружен заново: перезагрузите Amiga.

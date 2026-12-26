@@ -1,7 +1,7 @@
 /* ScreenTape - Copyright (C) 2026 Michele Dipace
  * SPDX-License-Identifier: GPL-3.0-or-later */
-/* ScreenTape: a window to choose what is recorded. The recording is done by the program
- * screentape-rec and the MP4 video by screentape-mp4, see engine.c. */
+/* ScreenTape: a window to choose what is recorded, and another one to look at it (player.c). The
+ * recording is done by the program screentape-rec and the MP4 video by screentape-mp4, see engine.c. */
 #include <dos/dos.h>
 #include <libraries/asl.h>
 #include <libraries/gadtools.h>
@@ -13,7 +13,6 @@
 #include <proto/exec.h>
 #include <proto/icon.h>
 #include <proto/intuition.h>
-#include <proto/locale.h>
 #include <proto/muimaster.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,6 +20,10 @@
 #include "gui.h"
 #include "logic.h"
 #include "progress.h"
+/* A name of our own: with the usual one libnix would open the library too, and need it. */
+#define LOCALE_BASE_NAME locale_base
+static struct LocaleBase *locale_base;
+#include <proto/locale.h>
 
 /* MUI makes a commodity of this name. It must differ from the one of screentape-rec, which would
  * find it and say that it is running already. */
@@ -37,15 +40,15 @@ extern void __stkinit(void);
 void *const use_stkinit __attribute__((used)) = __stkinit;
 
 enum { ID_RECORD = 1, ID_STOP, ID_SELECT, ID_ABOUT, ID_ABOUT_MUI, ID_MUI_PREFS, ID_CLOSE, ID_AGAIN,
-       ID_DRAW, ID_SHOWN, ID_VIDEO, ID_CHOSEN };
+       ID_DRAW, ID_SHOWN, ID_VIDEO, ID_CHOSEN, ID_PLAY, ID_PLAY_FILE, ID_OPEN, ID_KEY };
 
 struct Library *MUIMasterBase;
 
 static const char version[] __attribute__((used)) =
     "$VER: " TITLE " " VERSION " (" DATE ") (C) Michele Dipace, GPL 3 or later";
 
-static Object *app, *win, *view, *list, *draw, *popup, *drawer, *name, *quality, *length, *video, *status;
-static Object *slot, *gauge, *record, *stop;
+static Object *app, *win, *view, *list, *draw, *popup, *drawer, *name, *quality, *length, *stop_key, *video;
+static Object *status, *slot, *gauge, *record, *stop, *play, *open;
 static struct DiskObject *icon;
 
 static struct Entry entries[MAX_WINDOWS], fresh[MAX_WINDOWS];
@@ -62,6 +65,8 @@ static BOOL has_summary;        /* the last result is shown: leave it there */
 static char auto_name[40];      /* the last name we proposed */
 static char path[PATH_SIZE];    /* of the running recording */
 static char video_path[PATH_SIZE];      /* of the video that is being made */
+static char latest[PATH_SIZE];  /* the recording that is played, or empty */
+static char latest_drawer[PATH_SIZE];   /* what the gadget said then */
 static char saved[120], facts[1500];    /* about the last recording, or empty */
 static ULONG wanted;            /* its length in seconds, 0 for "until I stop it" */
 static BOOL just_back;          /* the buttons have just changed by themselves: ignore old keys */
@@ -70,6 +75,7 @@ static char arguments[PATH_SIZE * 2 + 400];
 
 static const ULONG fps_of[] = { 10, 20, 25 };
 static const ULONG seconds_of[] = { 3600, 10, 30, 60, 300, 1800 };
+static const char *const stop_keys[] = { "Amiga R", "Amiga S", "Amiga Esc", "Amiga F10", NULL };
 
 /* ---- small helpers ---- */
 
@@ -98,7 +104,7 @@ static LONG ask(enum Text buttons, enum Text format, const char *arg)
                        (CONST_STRPTR)text(format), (ULONG)arg);
 }
 
-static void tell(enum Text format, const char *arg)
+void tell(enum Text format, const char *arg)
 {
     MUI_Request(app, win, 0, (CONST_STRPTR)TITLE, (CONST_STRPTR)"*_OK", (CONST_STRPTR)text(format), (ULONG)arg);
 }
@@ -112,7 +118,6 @@ static BOOL exists(const char *file)
     return lock != 0;
 }
 
-struct LocaleBase *LocaleBase;
 static struct Catalog *catalog;
 
 static const char *from_catalog(enum Text id, const char *english)
@@ -136,7 +141,7 @@ static void open_language(void)
     struct Locale *l;
     int i;
 
-    if (!(LocaleBase = (struct LocaleBase *)OpenLibrary((CONST_STRPTR)"locale.library", 38)))
+    if (!(locale_base = (struct LocaleBase *)OpenLibrary((CONST_STRPTR)"locale.library", 38)))
         return;
     if (!(l = OpenLocale(NULL)))
         return;
@@ -155,9 +160,9 @@ static void open_language(void)
 static void close_language(void)
 {
     translate = NULL;
-    if (LocaleBase) {
+    if (locale_base) {
         CloseCatalog(catalog);
-        CloseLibrary((struct Library *)LocaleBase);
+        CloseLibrary((struct Library *)locale_base);
     }
 }
 
@@ -172,7 +177,7 @@ static BOOL busy(void)
 static void update_gadgets(void)
 {
     static BOOL page;           /* 0: the button, 1: the bar in its place */
-    Object *const choices[] = { view, draw, popup, name, quality, length, video };
+    Object *const choices[] = { view, draw, popup, name, quality, length, stop_key, video };
     ULONG i;
 
     /* One by one: a whole group would get a grey patch, labels and all. */
@@ -180,11 +185,13 @@ static void update_gadgets(void)
         set(choices[i], MUIA_Disabled, busy());
     set(record, MUIA_Disabled, busy() || !have_chosen);
     set(stop, MUIA_Disabled, !busy() || stopping);
+    set(play, MUIA_Disabled, recording);        /* its sound would be in the recording */
     if (page != busy()) {
         page = busy();
         set(slot, MUIA_Group_ActivePage, page);
     }
     DoMethod(win, MUIM_Window_SetMenuState, ID_VIDEO, !busy());
+    DoMethod(win, MUIM_Window_SetMenuState, ID_PLAY_FILE, !recording);
 }
 
 static int find_chosen(void)
@@ -199,9 +206,25 @@ static int find_chosen(void)
     return NO_ENTRY;
 }
 
+static const char *stop_key_name(void)
+{
+    return stop_keys[value(stop_key, MUIA_Cycle_Active)];
+}
+
+/* With the key in its place. */
+static void show_with_key(enum Text format)
+{
+    static char messages[2][300];       /* two: MUI does not look again at the same address */
+    static int which;
+
+    which ^= 1;
+    sprintf(messages[which], text(format), stop_key_name());
+    show(messages[which]);
+}
+
 static void show_ready(void)
 {
-    show(text(T_READY));
+    show_with_key(T_READY);
     update_gadgets();
 }
 
@@ -379,6 +402,7 @@ static void start_drawing(void)
         tell(T_CLOSE_REQUESTER, NULL);
         return;
     }
+    player_close();
     drawing = HIDING;
     set(app, MUIA_Application_Iconified, TRUE);
     clock_alarm(clock_rate / 2);        /* the windows behind ours need time to redraw */
@@ -473,11 +497,13 @@ static void start_recording(void)
     }
     fps = fps_of[value(quality, MUIA_Cycle_Active)];
     if (!make_command(arguments, sizeof(arguments), path, seconds_of[value(length, MUIA_Cycle_Active)],
-                      fps, chosen.window ? chosen.title : NULL, chosen.is_area ? &area : NULL)) {
+                      fps, chosen.window ? chosen.title : NULL, chosen.is_area ? &area : NULL,
+                      stop_key_name())) {
         tell(T_NO_NAME, n);
         return;
     }
     save_settings();
+    player_close();                     /* or its sound would be recorded */
     if (!engine_start(RECORDER, program, arguments)) {
         tell(T_NO_START, NULL);
         return;
@@ -487,7 +513,7 @@ static void start_recording(void)
     clock_start();
     wanted = value(length, MUIA_Cycle_Active) ? seconds_of[value(length, MUIA_Cycle_Active)] : 0;
     set(gauge, MUIA_Gauge_Max, wanted ? wanted : 100);
-    show(text(T_RECORDING));
+    show_with_key(T_RECORDING);
     show_progress();
     focus(NULL);                        /* or a grey gadget would keep the frame */
     update_gadgets();
@@ -604,39 +630,139 @@ static const char *start_video(const char *from)
     return NULL;
 }
 
-/* From the menu: for a recording that is there already. */
-static void choose_video(void)
+/* A recording that is there already. The answer is in `from`. */
+static BOOL ask_for_file(char *from, const char *pattern)
 {
-    static char from[PATH_SIZE];
     struct FileRequester *r;
-    const char *problem;
     BOOL ok = FALSE;
 
-    if (busy() || drawing != NOT_DRAWING)
-        return;
     if (value(popup, MUIA_Popasl_Active)) {
         tell(T_CLOSE_REQUESTER, NULL);
-        return;
+        return FALSE;
     }
     set(app, MUIA_Application_Sleep, TRUE);
     r = MUI_AllocAslRequestTags(ASL_FileRequest, ASLFR_TitleText, (ULONG)text(T_CHOOSE_RECORDING),
                                 ASLFR_Window, value(win, MUIA_Window_Window),
                                 ASLFR_InitialDrawer, value(drawer, MUIA_String_Contents),
-                                ASLFR_InitialPattern, (ULONG)"#?.dat", ASLFR_DoPatterns, TRUE,
+                                ASLFR_InitialPattern, (ULONG)pattern, ASLFR_DoPatterns, TRUE,
                                 ASLFR_RejectIcons, TRUE, TAG_DONE);
     if (r) {
         if (MUI_AslRequestTags(r, TAG_DONE) && *r->fr_File) {
-            strncpy(from, (const char *)r->fr_Drawer, sizeof(from) - 1);
-            ok = AddPart((STRPTR)from, r->fr_File, sizeof(from)) != 0;
+            strncpy(from, (const char *)r->fr_Drawer, PATH_SIZE - 1);
+            from[PATH_SIZE - 1] = 0;
+            ok = AddPart((STRPTR)from, r->fr_File, PATH_SIZE) != 0;
         }
         MUI_FreeAslRequest(r);
     }
     set(app, MUIA_Application_Sleep, FALSE);
-    if (!ok)
+    return ok;
+}
+
+/* The one that the buttons for playing and for the drawer mean. */
+static void set_latest(const char *file)
+{
+    strcpy(latest, file);
+    strcpy(latest_drawer, (const char *)value(drawer, MUIA_String_Contents));
+}
+
+static char video_from[PATH_SIZE];      /* chosen in the menu; it counts once the video is good */
+
+/* From the menu. */
+static void choose_video(void)
+{
+    static char from[PATH_SIZE];
+    const char *problem;
+
+    if (busy() || drawing != NOT_DRAWING || !ask_for_file(from, "#?.dat"))
         return;
     *saved = *facts = 0;
     if ((problem = start_video(from)))
         show_result(problem, FALSE, NULL);
+    else
+        strcpy(video_from, from);
+}
+
+/* ---- looking at the result ---- */
+
+/* A video of a recording with a long name has only the first part of that name. */
+static BOOL find_recording(char *out, const char *file)
+{
+    struct FileInfoBlock *fib = AllocDosObject(DOS_FIB, NULL);
+    BPTR lock = 0;
+    ULONG n = (char *)PathPart((CONST_STRPTR)file) - file;
+    BOOL found = FALSE;
+
+    memcpy(out, file, n);
+    out[n] = 0;
+    if (fib && (lock = Lock((CONST_STRPTR)out, ACCESS_READ)) && Examine(lock, fib))
+        while (!found && ExNext(lock, fib)) {
+            out[n] = 0;
+            found = fib->fib_DirEntryType < 0
+                && AddPart((STRPTR)out, (CONST_STRPTR)fib->fib_FileName, PATH_SIZE)
+                && is_video_of(file, out);
+        }
+    if (lock)
+        UnLock(lock);
+    if (fib)
+        FreeDosObject(DOS_FIB, fib);
+    return found;
+}
+
+static void play_file(const char *file)
+{
+    static char recording_of[PATH_SIZE];
+    struct Screen *s = (struct Screen *)value(win, MUIA_Window_Screen);
+    BOOL found = FALSE;
+    ULONG n;
+
+    /* The screen is NULL when the window has just been hidden. */
+    if (recording || drawing != NOT_DRAWING || !s)
+        return;
+    for (n = 1; !found && recording_name(recording_of, sizeof(recording_of), file, n); n++)
+        found = exists(recording_of);
+    if (!found && !find_recording(recording_of, file))
+        tell(T_ONLY_VIDEO, file);
+    else if (player_open(app, recording_of, s))
+        set_latest(recording_of);
+}
+
+static void choose_play(void)
+{
+    static char from[PATH_SIZE];
+
+    if (!recording && drawing == NOT_DRAWING && ask_for_file(from, "#?.(dat|mp4)"))
+        play_file(from);
+}
+
+static void play_latest(void)
+{
+    if (recording || drawing != NOT_DRAWING)
+        return;
+    if (*latest && exists(latest))
+        play_file(latest);
+    else
+        choose_play();
+}
+
+/* The one with the latest recording, unless the user has typed another one since. */
+static void show_drawer(void)
+{
+    static char dir[PATH_SIZE], file[PATH_SIZE];
+    const char *typed = (const char *)value(drawer, MUIA_String_Contents);
+
+    if (*latest && !strcmp(typed, latest_drawer)) {
+        strcpy(dir, latest);
+        *PathPart((STRPTR)dir) = 0;
+    } else
+        strcpy(dir, typed);
+    if (!have_drawer(dir))
+        tell(T_NO_DRAWER, dir);
+    else if (!open_drawer(dir)) {                                           /* before OS 3.5 */
+        if (recording || drawing != NOT_DRAWING)
+            DisplayBeep(NULL);
+        else if (ask_for_file(file, "#?.(dat|mp4)"))
+            play_file(file);
+    }
 }
 
 static void video_finished(const struct EngineEnd *end)
@@ -650,6 +776,8 @@ static void video_finished(const struct EngineEnd *end)
     if (end->rc == -1)
         Fault(end->error, NULL, (STRPTR)report, sizeof(report));
     if (end->rc == RETURN_OK) {
+        if (*video_from)
+            set_latest(video_from);
         sprintf(headline, text(T_VIDEO_READY), FilePart((CONST_STRPTR)video_path));
         *PathPart((STRPTR)video_path) = 0;
         sprintf(place, text(T_BESIDE), video_path);
@@ -660,6 +788,7 @@ static void video_finished(const struct EngineEnd *end)
         sprintf(headline, *report ? "%s\n%s" : "%s", text(T_VIDEO_FAILED), report);
         show_result(headline, TRUE, NULL);
     }
+    *video_from = 0;
     focus(NULL);
     update_gadgets();
     if (!quitting) {
@@ -697,11 +826,13 @@ static void recording_finished(const struct EngineEnd *end)
             p += sprintf(p, "%s", text(T_NOTHING_LOST));
         if (*report)
             sprintf(p, "\n%s", report);
+        set_latest(path);
         propose_next_name();
         good = TRUE;
     } else {
         if (was_cut_short(printed)) {
             sprintf(headline, text(T_CUT_SHORT), FilePart((CONST_STRPTR)path));
+            set_latest(path);
             propose_next_name();
         } else
             sprintf(headline, "\33b%s\33n", text(T_FAILED));
@@ -761,7 +892,7 @@ static Object *button(enum Text label)
 static BOOL build(void)
 {
     const UBYTE *key = (const UBYTE *)text(T_KEYS);     /* one letter for each choice */
-    static struct NewMenu menu[12];
+    static struct NewMenu menu[13];
     static const char *motions[4], *lengths[7];
     static char dir[PATH_SIZE];
     int i;
@@ -775,6 +906,7 @@ static BOOL build(void)
 #define MENU(t, l, k, id) (menu[i].nm_Type = (t), menu[i].nm_Label = (STRPTR)(l), \
                            menu[i].nm_CommKey = (STRPTR)(k), menu[i++].nm_UserData = (APTR)(id))
     MENU(NM_TITLE, text(T_MENU_PROJECT), NULL, 0);
+    MENU(NM_ITEM, text(T_MENU_PLAY), "P", ID_PLAY_FILE);
     MENU(NM_ITEM, text(T_MENU_VIDEO), "M", ID_VIDEO);
     MENU(NM_ITEM, NM_BARLABEL, NULL, 0);
     MENU(NM_ITEM, text(T_MENU_ABOUT), "?", ID_ABOUT);
@@ -861,6 +993,13 @@ static BOOL build(void)
                         MUIA_ObjectID, 3,
                         MUIA_ControlChar, key[3],
                     End),
+                    Child, (ULONG)KeyLabel1(text(T_STOP_KEY), key[5]),
+                    Child, (ULONG)(stop_key = CycleObject,
+                        MUIA_CycleChain, TRUE,
+                        MUIA_Cycle_Entries, (ULONG)stop_keys,
+                        MUIA_ObjectID, 5,
+                        MUIA_ControlChar, key[5],
+                    End),
                     Child, (ULONG)KeyLabel1(text(T_VIDEO), key[4]),
                     Child, (ULONG)(HGroup,
                         MUIA_Group_HorizSpacing, 6,
@@ -895,6 +1034,11 @@ static BOOL build(void)
                         End),
                         Child, (ULONG)(stop = button(T_STOP)),
                     End),
+                    Child, (ULONG)(HGroup,
+                        MUIA_Group_SameWidth, TRUE,
+                        Child, (ULONG)(play = button(T_PLAY)),
+                        Child, (ULONG)(open = button(T_OPEN_DRAWER)),
+                    End),
                 End),
             End),
         End),
@@ -910,7 +1054,10 @@ static BOOL build(void)
     set(popup, MUIA_ShortHelp, (ULONG)text(T_HELP_DRAWER));
     set(quality, MUIA_ShortHelp, (ULONG)text(T_HELP_QUALITY));
     set(video, MUIA_ShortHelp, (ULONG)text(T_HELP_VIDEO));
+    set(stop_key, MUIA_ShortHelp, (ULONG)text(T_HELP_STOP_KEY));
     set(stop, MUIA_ShortHelp, (ULONG)text(T_HELP_STOP));
+    set(play, MUIA_ShortHelp, (ULONG)text(T_HELP_PLAY));
+    set(open, MUIA_ShortHelp, (ULONG)text(T_HELP_OPEN));
     DoMethod(win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_CLOSE);
     DoMethod(app, MUIM_Notify, MUIA_Application_DoubleStart, TRUE,
@@ -931,6 +1078,12 @@ static BOOL build(void)
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_RECORD);
     DoMethod(stop, MUIM_Notify, MUIA_Pressed, FALSE,
              (ULONG)app, 2, MUIM_Application_ReturnID, ID_STOP);
+    DoMethod(play, MUIM_Notify, MUIA_Pressed, FALSE,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_PLAY);
+    DoMethod(open, MUIM_Notify, MUIA_Pressed, FALSE,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_OPEN);
+    DoMethod(stop_key, MUIM_Notify, MUIA_Cycle_Active, MUIV_EveryTime,
+             (ULONG)app, 2, MUIM_Application_ReturnID, ID_KEY);
     DoMethod(app, MUIM_Application_Load, (ULONG)MUIV_Application_Load_ENV);
     return TRUE;
 }
@@ -962,7 +1115,8 @@ static BOOL may_leave(void)
 
 static void handle(ULONG id)
 {
-    if (just_back && (id == ID_RECORD || id == ID_STOP || id == ID_DRAW || id == ID_CHOSEN))
+    if (just_back && (id == ID_RECORD || id == ID_STOP || id == ID_DRAW || id == ID_CHOSEN || id == ID_PLAY
+                      || id == ID_OPEN))
         return;
     switch (id) {
     case ID_CLOSE:
@@ -991,6 +1145,19 @@ static void handle(ULONG id)
     case ID_DRAW:
         start_drawing();
         break;
+    case ID_PLAY:
+        play_latest();
+        break;
+    case ID_PLAY_FILE:
+        choose_play();
+        break;
+    case ID_OPEN:
+        show_drawer();
+        break;
+    case ID_KEY:                /* it is in the message */
+        if (!busy() && have_chosen && !has_summary)
+            show_ready();
+        break;
     case ID_SHOWN:              /* from Exchange, or by ID_AGAIN */
         if (drawing != NOT_DRAWING)
             stop_drawing();
@@ -1016,12 +1183,15 @@ static void loop(void)
 {
     struct EngineEnd end;
     ULONG sigs = 0;
+    BOOL hurry;
 
     while (!may_leave()) {
         handle(DoMethod(app, MUIM_Application_NewInput, (ULONG)&sigs));
         if (!sigs || may_leave())
             continue;
-        sigs = Wait(sigs | engine_signal | clock_signal | area_signal | SIGBREAKF_CTRL_C);
+        hurry = player_poll();
+        sigs |= engine_signal | clock_signal | area_signal | player_signal | SIGBREAKF_CTRL_C;
+        sigs = hurry ? SetSignal(0, sigs) & sigs : Wait(sigs);
         if (sigs & SIGBREAKF_CTRL_C) {
             quitting = TRUE;
             stop_work();
@@ -1071,6 +1241,7 @@ int main(void)
         }
     }
     area_close();
+    player_close();
     if (app)
         MUI_DisposeObject(app);
     if (icon)

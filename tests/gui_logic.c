@@ -35,11 +35,16 @@ int main(int argc, char **argv)
         add_suffix(strcpy(buf, argv[3]), (uint32_t)atoi(argv[4]));
     else if (!strcmp(what, "command")) {
         if (!make_command(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5]),
-                          (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL, NULL))
+                          (uint32_t)atoi(argv[6]), argc > 7 ? argv[7] : NULL, NULL, "Amiga R"))
             return 1;
     } else if (!strcmp(what, "video")) {        /* size recording number */
         if (!video_name(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5])))
             return 1;
+    } else if (!strcmp(what, "recording")) {    /* size file number */
+        if (!recording_name(buf, (uint32_t)atoi(argv[3]), argv[4], (uint32_t)atoi(argv[5])))
+            return 1;
+    } else if (!strcmp(what, "of")) {           /* file recording */
+        strcpy(buf, is_video_of(argv[3], argv[4]) ? "yes" : "no");
     } else if (!strcmp(what, "make")) {         /* size from to */
         if (!make_video_command(buf, (uint32_t)atoi(argv[3]), argv[4], argv[5]))
             return 1;
@@ -58,7 +63,7 @@ int main(int argc, char **argv)
         area_between(&a, n[0], n[1], n[2], n[3], n[4], n[5]);
         if (!ok)
             return 1;
-        make_command(buf, sizeof(buf), "RAM:a", 5, 20, NULL, &a);
+        make_command(buf, sizeof(buf), "RAM:a", 5, 20, NULL, &a, "Amiga Esc");
     } else if (!strcmp(what, "report"))
         make_report(buf, (uint32_t)atoi(argv[3]), argv[4]);
     else if (!strcmp(what, "result")) {

@@ -72,7 +72,7 @@ class Catalogs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, 'x.ct')
             for pattern, new in ((r'\nT_NAME\n.*', ''), (r'\nT_FACTS\n.*', r'\nT_FACTS\n%s s, %ld'),
-                                 (r'\nT_STOP\n.*', r'\nT_STOP\nStop'), (r'\nT_KEYS\n.*', r'\nT_KEYS\naaaaa'),
+                                 (r'\nT_STOP\n.*', r'\nT_STOP\nStop'), (r'\nT_KEYS\n.*', r'\nT_KEYS\naaaaaa'),
                                  (r'\nT_NAME\n.*', r'\nT_NAME\nun nome troppo lungo'), (r'\nT_NAME\n.*', r'\nT_NAME\nИмя'),
                                  (r'\nT_READY\n.*', r'\nT_READY\nPronto'), (r'\nT_AREA_NAME\n.*', r'\nT_AREA_NAME\nZona 1'),
                                  (r'\nT_EXISTS_BUTTONS\n.*', r'\nT_EXISTS_BUTTONS\n_Si|*_Sospendi')):

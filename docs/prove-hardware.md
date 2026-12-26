@@ -237,3 +237,26 @@ andati bene.
 nella cartella estratta sono tutti identici a quelli di partenza. Da li': avvio come dal Workbench,
 finestra in italiano, guida, ripresa di 4 s dell'orologio (88 immagini, nessuna persa) e video MP4.
 Senza suono: l'audio era stato provato con il pacchetto precedente della 0.11.
+
+## Lettore, cartella, tasto stop e icone (0.12), 26.12.2026, stesso Vampire (MUI 5, AHI 4.180, Directory Opus 5)
+
+| Prova | Risultato |
+|---|---|
+| `synctest` ripreso a 25 fps, guardato nel lettore, e la finestra del lettore ripresa a 50 fps | Immagine rispetto al suono da +10 a +49 ms (nella ripresa di partenza da -14 a +17) |
+| Pausa, stop, spazio, cursore avanti e indietro, Esc | Funzionano, l'immagine e' sempre quella del momento |
+| Fine della ripresa, poi ancora play | Si ferma sul tempo totale e riparte da capo |
+| Tutto lo schermo a 1280x720, mentre si fa il suo MP4 | Mostrato a meta' misura, il video si completa |
+| Iconify e uscita durante la riproduzione | Il lettore torna, in pausa; l'uscita e' pulita |
+| Un .mp4 senza la sua ripresa | Messaggio chiaro |
+| "Apri cartella" con Directory Opus | Si apre la cartella giusta, anche con spazi nel nome |
+| Ripresa dalla finestra fermata con Amiga+R | File completo, il video parte da solo |
+| Con `HOTKEY`: Amiga sinistro e destro con R, Esc, F10 | Fermano la ripresa |
+| "Tasto stop" su Amiga S | Il destro ferma; il sinistro no, perche' AmiKit lo prende prima di ogni commodity e apre una Shell |
+| Memoria e librerie dopo una riproduzione intera | 4,5 KB in meno, nessuna libreria rimasta aperta |
+| Icona nuova sulla scrivania di Opus | A colori, con i bordi sfumati |
+
+Prima di arrivarci la macchina e' ripartita da sola piu' volte: due errori del lettore, scritti in
+`architettura.md` (`GetAttr()` e `MUIM_AskMinMax`), corretti.
+
+**Non provato.** "Apri cartella" con il Workbench vero, il lettore senza AHI o con un disco lento, le
+icone a quattro colori su un Workbench 3.1, MUI 3.8, il Caps Lock con il tasto stop.

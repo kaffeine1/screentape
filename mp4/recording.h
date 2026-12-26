@@ -67,8 +67,12 @@ struct Reader {
     uint32_t buf_at, buf_fill;
 };
 enum Error reader_open(struct Reader *v, struct Recording *r);
+/* When the next one was taken, without drawing it. Like reader_next(), only while left is not 0.
+ * Passes over `most` chunks of sound; *found is 0 if there are more: then call it again. */
+enum Error reader_peek(struct Reader *v, uint32_t *tick, uint32_t most, int *found);
 /* Draws the next one. Call it only while left is not 0. */
 enum Error reader_next(struct Reader *v, struct Picture *p, uint32_t *tick);
+void       reader_rewind(struct Reader *v);     /* the first one is the next again */
 void       reader_close(struct Reader *v);
 
 #endif

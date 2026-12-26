@@ -88,12 +88,21 @@ void strip_number(char *name)
         name[i - 1] = 0;
 }
 
+static int ends_with(const char *name, const char *suffix)      /* .xyz in small letters */
+{
+    uint32_t n = strlen(name), i;
+
+    if (n < 4 || name[n - 4] != '.')
+        return 0;
+    for (i = 1; i < 4; i++)
+        if ((name[n - 4 + i] | 32) != (suffix[i] | 32))
+            return 0;
+    return 1;
+}
+
 static int has_suffix(const char *name)
 {
-    uint32_t n = strlen(name);
-
-    return n >= 4 && name[n - 4] == '.' && (name[n - 3] | 32) == 'd' && (name[n - 2] | 32) == 'a'
-           && (name[n - 1] | 32) == 't';
+    return ends_with(name, ".dat");
 }
 
 void next_base(char *name, int typed)
@@ -110,6 +119,7 @@ void add_suffix(char *name, uint32_t size)
         strcat(name, ".dat");
 }
 
+#define LONGEST_PATH 512
 #define FILE_MAX 30             /* characters in a name on old filesystems */
 
 int video_name(char *out, uint32_t size, const char *recording, uint32_t n)
@@ -135,6 +145,49 @@ int video_name(char *out, uint32_t size, const char *recording, uint32_t n)
     }
     put_text(&o, ".mp4");
     return !o.full;
+}
+
+int recording_name(char *out, uint32_t size, const char *file, uint32_t n)
+{
+    struct Out o = out_open(out, size);
+    uint32_t len = strlen(file), k;
+
+    if (!ends_with(file, ".mp4")) {
+        put_text(&o, file);
+        return n == 1 && !o.full;
+    }
+    len -= 4;
+    if (n == 2) {                       /* the number that video_name() can have added, 2 or more */
+        for (k = len; k && is_digit(file[k - 1]); k--)
+            ;
+        if (k == len || file[k] == '0' || (len - k == 1 && file[k] == '1') || k < 2 || file[k - 1] != '-'
+            || file[k - 2] == '/' || file[k - 2] == ':')
+            return 0;
+        len = k - 1;
+    }
+    for (k = 0; k < len; k++)
+        put_char(&o, file[k]);
+    put_text(&o, ".dat");
+    return n <= 2 && !o.full;
+}
+
+int is_video_of(const char *file, const char *recording)
+{
+    char name[LONGEST_PATH];
+    uint32_t len = strlen(file), k, n = 0;
+
+    if (!has_suffix(recording) || !ends_with(file, ".mp4"))
+        return 0;
+    for (k = len - 4; k && is_digit(file[k - 1]); k--)
+        ;
+    for (; is_digit(file[k]) && n < 100000; k++)
+        n = n * 10 + (uint32_t)(file[k] - '0');
+    if (n < 2 || !video_name(name, sizeof(name), recording, n) || strlen(name) != len)
+        return 0;
+    for (k = 0; k < len; k++)           /* the filesystems do not look at the case either */
+        if (file[k] != name[k] && ((file[k] | 32) != (name[k] | 32) || (file[k] | 32) < 'a' || (file[k] | 32) > 'z'))
+            return 0;
+    return 1;
 }
 
 /* ---- areas ---- */
@@ -173,7 +226,7 @@ static void put_quoted(struct Out *o, char c)
 }
 
 int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint32_t fps,
-                 const char *title, const struct Area *area)
+                 const char *title, const struct Area *area, const char *hotkey)
 {
     struct Out o = out_open(out, size);
     uint32_t used = 0;
@@ -222,6 +275,9 @@ int make_command(char *out, uint32_t size, const char *file, uint32_t secs, uint
         put_text(&o, " HEIGHT ");
         put_number(&o, area->height);
     }
+    put_text(&o, " HOTKEY \"");
+    put_text(&o, hotkey);
+    put_char(&o, '"');
     put_char(&o, '\n');
     return !o.full;
 }

@@ -25,14 +25,18 @@ Sul Mac, compilare (crea `screentape-rec`, `screentape-mp4` e `ScreenTape` in `b
 
 Sull'Amiga, con la finestra (serve MUI 3.8 o successivo): doppio clic su `ScreenTape`, scegliere
 una finestra dell'elenco o tutto lo schermo, oppure disegnare un'area con il mouse, e premere
-Registra. Da tastiera: frecce, Invio, Invio. ScreenTape si nasconde; `ctrl alt r` ferma la ripresa e
-lo fa tornare con il riepilogo. Se si dimentica il tasto basta avviarlo di nuovo: torna con il
+Registra. Da tastiera: frecce, Invio, Invio. ScreenTape si nasconde; Amiga+R, con uno dei due
+tasti Amiga, ferma la ripresa e lo fa tornare con il riepilogo. Se R serve a un programma si sceglie
+un altro tasto nella finestra. Se si dimentica il tasto basta avviarlo di nuovo: torna con il
 pulsante Ferma.
 
 Poi ScreenTape fa da solo il video MP4, accanto alla ripresa. La ripresa `.dat` resta finche' non la si
 cancella: se il video viene interrotto si rifa' dal menu Progetto. Chi preferisce farlo sul Mac
 spegne la casella "Video MP4". I programmi `screentape-rec` e `screentape-mp4` devono stare nella
 stessa cartella di ScreenTape, o in `C:`.
+
+"Guarda" mostra la ripresa in una finestra, con il suo audio: legge il file `.dat`, non l'MP4, perche'
+decodificare H.264 e' troppo per un 68k. "Apri cartella" apre il posto dove sono ripresa e video.
 
 Dalla Shell:
 
@@ -43,7 +47,7 @@ Dalla Shell:
     screentape-rec Work:prova.dat WINDOW Say                 una finestra
     screentape-rec Work:prova.dat 20 25 WINDOW "Say#?"       20 s a 25 fotogrammi/s
     screentape-rec Work:prova.dat LEFT 0 TOP 0 WIDTH 640 HEIGHT 400
-    Run >NIL: screentape-rec Work:prova.dat WINDOW Say WAIT  parte quando si preme il tasto
+    Run >NIL: screentape-rec Work:prova.dat WINDOW Say WAIT  parte quando si preme Amiga+R
 
 | Argomento | Significato | Se manca |
 |---|---|---|
@@ -52,7 +56,7 @@ Dalla Shell:
 | `WINDOW` | Titolo nella barra della finestra, tutto intero o con i caratteri jolly di AmigaDOS (`"#?parte#?"`). Se ce n'e' piu' d'una, quella davanti | Tutto lo schermo |
 | `PUBSCREEN` | Nome dello schermo pubblico | Quello predefinito |
 | `LEFT` `TOP` `WIDTH` `HEIGHT` | Area dello schermo | Fino al bordo |
-| `HOTKEY` | Tasto che ferma la ripresa | `ctrl alt r` |
+| `HOTKEY` | Tasto che ferma la ripresa; `amiga` vale per tutti e due i tasti Amiga | `amiga r` |
 | `WAIT` | Aspetta il tasto anche per cominciare | Comincia subito |
 
 La finestra viene seguita quando si sposta. L'immagine ha la misura che la finestra aveva

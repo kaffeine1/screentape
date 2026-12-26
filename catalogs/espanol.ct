@@ -45,6 +45,10 @@ T_LENGTH
 Duración
 ; Length
 ;
+T_STOP_KEY
+Tecla de fin
+; Stop key
+;
 T_LIGHT
 Ligero (10 imágenes por segundo)
 ; Light (10 frames a second)
@@ -89,6 +93,14 @@ T_STOP
 _Parar
 ; _Stop
 ;
+T_PLAY
+_Reproducir
+; _Play
+;
+T_OPEN_DRAWER
+_Abrir cajón
+; _Open drawer
+;
 T_CHOOSE
 \33b¿Qué quieres grabar?\33n\nElige en la lista o dibuja un área con el ratón.
 ; \33bWhat do you want to record?\33n\nChoose it in the list, or draw an area with the mouse.
@@ -102,12 +114,12 @@ Arrastra de una esquina a otra. Esc o botón derecho: volver.
 ; Drag from one corner to the other. Esc or right button: go back.
 ;
 T_READY
-\33bListo.\33n Esta ventana se oculta al grabar.\nPara terminar: \33bCtrl Alt R\33n.\nSi olvidas las teclas, reabre ScreenTape.
-; \33bReady.\33n This window hides while recording.\nTo stop: \33bCtrl Alt R\33n.\nIf you forget the key, start ScreenTape again.
+\33bListo.\33n Esta ventana se oculta al grabar.\nPara terminar: \33b%s\33n.\nSi olvidas las teclas, reabre ScreenTape.
+; \33bReady.\33n This window hides while recording.\nTo stop: \33b%s\33n.\nIf you forget the key, start ScreenTape again.
 ;
 T_RECORDING
-\33bGrabando.\33n\nPara terminar, pulsa Parar o Ctrl Alt R.
-; \33bRecording.\33n\nTo stop, press Stop or Ctrl Alt R.
+\33bGrabando.\33n\nPara terminar, pulsa Parar o %s.
+; \33bRecording.\33n\nTo stop, press Stop or %s.
 ;
 T_STOPPING
 \33bFinalizando el archivo...\33n
@@ -245,9 +257,21 @@ T_MENU_VIDEO
 Crear el vídeo de una grabación...
 ; Make a video from a recording...
 ;
+T_MENU_PLAY
+Reproducir una grabación...
+; Play a recording...
+;
 T_CHOOSE_RECORDING
 ¿Qué grabación?
 ; Which recording?
+;
+T_CANNOT_PLAY
+No se puede reproducir este archivo:\n%s
+; This file cannot be played:\n%s
+;
+T_ONLY_VIDEO
+Aquí se ven las grabaciones (.dat), y la de este vídeo\nya no está:\n%s
+; The player shows recordings (.dat), and the one of this video\nis not there any more:\n%s
 ;
 T_MAKING
 %ld%%%%
@@ -294,8 +318,8 @@ El vídeo está en %s
 ; It is in %s
 ;
 T_KEYS
-enmuv
-; inmlv
+enmuvt
+; inmlvk
 ;
 T_HELP_DRAW
 Oculta esta ventana. Arrastra de una esquina a otra;\nEsc para volver.
@@ -314,8 +338,20 @@ La grabación siempre se conserva. Si no lo marcas,\nel vídeo se puede crear de
 ; The recording is kept in any case. Without the mark,\nthe Project menu can make the video later.
 ;
 T_HELP_STOP
-Termina la grabación o el vídeo.\nCtrl Alt R también termina la grabación.
-; Ends the recording or the video.\nCtrl Alt R ends a recording too.
+Termina la grabación o el vídeo.\nLa tecla de fin también termina la grabación.
+; Ends the recording or the video.\nThe stop key ends a recording too.
+;
+T_HELP_STOP_KEY
+Termina la grabación, con cualquier tecla Amiga.\nElige otra si algún programa la necesita.
+; Stops a recording, with either Amiga key.\nChoose another one if a program needs it.
+;
+T_HELP_PLAY
+Muestra la última grabación, con su sonido.\nSi no hay ninguna, pregunta por el archivo.
+; Shows the last recording, with its sound.\nWithout one it asks for the file.
+;
+T_HELP_OPEN
+Abre el cajón con las grabaciones\ny los vídeos.
+; Opens the drawer with the recordings\nand the videos.
 ;
 M_NO_CGX
 Se necesita cybergraphics.library 40 o posterior.
@@ -358,8 +394,8 @@ Ya hay otra grabación en curso.
 ; another screentape-rec is recording
 ;
 M_BAD_KEY
-La combinación de teclas no es válida: prueba por ejemplo "ctrl alt r".
-; HOTKEY is not a valid key, try for example "ctrl alt r"
+La combinación de teclas no es válida: prueba por ejemplo "amiga r".
+; HOTKEY is not a valid key, try for example "amiga r"
 ;
 M_AHI_AGAIN
 ahi.device se ha vuelto a cargar después de la última grabación: reinicia el Amiga.

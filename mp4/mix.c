@@ -156,8 +156,8 @@ static enum Error mix(struct Mixer *m, uint32_t n)
     for (v = m->voices; v; v = v->next)
         count++;
     for (; m->next < m->seg_count && m->segs[m->next].begin < end; m->next++) {
-        if (count >= VOICES)
-            continue;
+        if (count >= VOICES || (m->segs[m->next].end <= m->at && m->segs[m->next].begin < m->at))
+            continue;                   /* the second: over already, after mixer_seek() */
         if (!(v = mem_get(sizeof(*v))))
             return E_MEMORY;
         v->s = &m->segs[m->next];
@@ -309,7 +309,7 @@ enum Error mixer_open(struct Mixer *m, uint32_t rate, uint32_t channels)
     }
     if (!(m->sum = mem_get(MIX_PIECE * m->channels * sizeof(*m->sum))))
         return E_MEMORY;
-    return loud ? find_loudest(m) : OK;
+    return loud && !m->quick ? find_loudest(m) : OK;
 }
 
 enum Error mixer_read(struct Mixer *m, int16_t *out, uint32_t n)
@@ -317,8 +317,10 @@ enum Error mixer_read(struct Mixer *m, int16_t *out, uint32_t n)
     enum Error e = mix(m, n);
     uint32_t i;
 
-    if (e)
+    if (e) {
+        mixer_seek(m, m->at);           /* the voices are somewhere in between: they start again */
         return e;
+    }
     for (i = 0; i < n * m->channels; i++) {
         int32_t x = m->sum[i];
 
@@ -328,6 +330,12 @@ enum Error mixer_read(struct Mixer *m, int16_t *out, uint32_t n)
         out[i] = (int16_t)(x > 32767 ? 32767 : x < -32768 ? -32768 : x);
     }
     return OK;
+}
+
+void mixer_seek(struct Mixer *m, uint32_t at)
+{
+    rewind_mixer(m);
+    m->at = at < m->total ? at : m->total;
 }
 
 void mixer_close(struct Mixer *m)

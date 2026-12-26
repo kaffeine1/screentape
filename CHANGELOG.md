@@ -1,5 +1,15 @@
 # Modifiche
 
+## 0.12 (26.12.2026)
+
+- La ripresa si ferma con Amiga+R, con uno qualsiasi dei due tasti Amiga, invece di Ctrl Alt R. Se un
+  programma usa quel tasto, "Tasto stop" ne offre altri tre. Vale anche per `HOTKEY`: `amiga s`.
+- "Guarda": un lettore dentro ScreenTape mostra la ripresa con il suo audio, con pausa e cursore per
+  andare in un punto qualsiasi. Si puo' usare anche mentre si fa il video.
+- "Apri cartella" apre il cassetto con la ripresa e il video, in Directory Opus o nel Workbench.
+- Icone nuove, a colori e con i bordi sfumati, per il programma, il cassetto e la guida. Per i
+  Workbench fino al 3.1 c'e' la versione a quattro colori.
+
 ## 0.11 (25.12.2026), prima versione pubblica
 
 - `make aminet` prepara i due file per Aminet; l'archivio ora e' compresso (720 KB invece di 2,1 MB).

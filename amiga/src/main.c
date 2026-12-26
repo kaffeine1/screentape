@@ -14,7 +14,7 @@
 #define TEMPLATE "FILE/A,SECONDS/N,FPS/N,WINDOW/K,PUBSCREEN/K,LEFT/K/N,TOP/K/N," \
                  "WIDTH/K/N,HEIGHT/K/N,HOTKEY/K,WAIT/S"
 #define DEFAULT_FPS  20
-#define DEFAULT_KEY  "ctrl alt r"
+#define DEFAULT_KEY  "amiga r"
 #define AUDIO_BYTES  (1024 * 1024)
 #define VIDEO_BYTES  (8 * 1024 * 1024)
 #define MAX_SECONDS  3600       /* the 32 bit tick counter wraps after 6000 */
