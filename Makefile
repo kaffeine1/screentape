@@ -149,7 +149,7 @@ endif
 # che usano la ripresa in tests/samples si saltano da soli.
 PACK   := $(BUILD)/pack
 NOTES  := docs/analisi.md docs/disco-maxtransfer.md
-SOURCE := Makefile README.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
+SOURCE := Makefile README.md README.it.md CHANGELOG.md COPYING amiga catalogs common dist docs host mac mp4 tests
 dist: all
 	rm -rf $(PACK) $(BUILD)/ScreenTape-$(VERSION).lha
 	mkdir -p $(PACK)/ScreenTape/source
